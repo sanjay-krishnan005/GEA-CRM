@@ -1,0 +1,118 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-geist-mono);
+  --font-heading: var(--font-sans);
+
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+
+  --color-success-bg: #ddf3e3;
+  --color-success-text: #237a43;
+  --color-warning-bg: #fff0d6;
+  --color-warning-text: #9a6819;
+  --color-info-bg: #e6eeff;
+  --color-info-text: #315fb8;
+  --color-danger-bg: #fce8e8;
+  --color-danger-text: #b42318;
+
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+}
+
+:root {
+  --background: #f2f2f0;
+  --foreground: #171717;
+  --card: #ffffff;
+  --card-foreground: #171717;
+  --popover: #ffffff;
+  --popover-foreground: #171717;
+  --primary: #171717;
+  --primary-foreground: #ffffff;
+  --secondary: #f6f6f4;
+  --secondary-foreground: #171717;
+  --muted: #ecece9;
+  --muted-foreground: #777777;
+  --accent: #f2f2ef;
+  --accent-foreground: #171717;
+  --destructive: #b42318;
+  --border: #e8e8e6;
+  --input: #e8e8e6;
+  --ring: #171717;
+  --chart-1: #171717;
+  --chart-2: #315fb8;
+  --chart-3: #237a43;
+  --chart-4: #9a6819;
+  --chart-5: #777777;
+  --radius: 0.75rem;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/30;
+  }
+
+  html,
+  body {
+    background-color: #f2f2f0;
+    color: #171717;
+    font-family: var(--font-sans), -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+}
+
+@layer utilities {
+  .crm-card {
+    background-color: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid #e8e8e6;
+    box-shadow: 0 2px 12px rgba(23, 23, 23, 0.035), 0 1px 2px rgba(23, 23, 23, 0.02);
+  }
+
+  .crm-header {
+    background-color: rgba(255, 255, 255, 0.94);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-bottom: 1px solid #e8e8e6;
+    box-shadow: 0 1px 0 rgba(23, 23, 23, 0.03), 0 4px 16px rgba(23, 23, 23, 0.035);
+  }
+
+  .crm-pill {
+    background-color: rgba(255, 255, 255, 0.8);
+    backdrop-filter: blur(10px);
+    border: 1px solid #e8e8e6;
+  }
+}
