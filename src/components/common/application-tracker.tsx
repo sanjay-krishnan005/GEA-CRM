@@ -1,7 +1,23 @@
 import React from "react";
-import { AlertCircle, Check, Circle } from "lucide-react";
-import type { ApplicationStatus, UserRole } from "@/types/crm";
+import { Building2, GraduationCap, Handshake } from "lucide-react";
+import type { ApplicationStatus, ApplicationType, UserRole } from "@/types/crm";
 import { cn } from "cn";
+
+export function ApplicationTypeIcon({
+  type,
+  className = "size-3.5 text-[#777777]",
+}: {
+  type: ApplicationType;
+  className?: string;
+}) {
+  if (type === "Student Dossier") {
+    return <GraduationCap className={className} />;
+  }
+  if (type === "B2B Partner Case") {
+    return <Handshake className={className} />;
+  }
+  return <Building2 className={className} />;
+}
 
 export function getNextRequiredAction(
   status: ApplicationStatus,
@@ -11,182 +27,110 @@ export function getNextRequiredAction(
   if (role === "master_admin") {
     switch (status) {
       case "Draft":
-        return "Waiting for vendor to finish and submit";
+        return "Draft";
       case "Submitted":
-        return hasReviewer
-          ? "Ready for verification review"
-          : "Assign a verification reviewer";
+        return hasReviewer ? "In queue" : "Assign reviewer";
       case "Under Review":
-        return "Verification reviewer is evaluating";
+        return "Reviewing";
       case "Awaiting Clarification":
-        return "Waiting for vendor response";
+        return "Waiting vendor";
       case "Approved":
-        return "Completed — approved";
+        return "Approved";
       case "Rejected":
-        return "Completed — rejected";
+        return "Rejected";
     }
   }
 
   if (role === "vendor") {
     switch (status) {
       case "Draft":
-        return "Finish form and submit application";
+        return "Finish draft";
       case "Submitted":
-        return "Waiting for reviewer assignment";
+        return "Queued";
       case "Under Review":
-        return "Wait for verification decision";
+        return "Reviewing";
       case "Awaiting Clarification":
-        return "Answer question and upload updated file";
+        return "Reply needed";
       case "Approved":
-        return "No action needed — approved";
+        return "Done";
       case "Rejected":
-        return "Review decision notes or contact support";
+        return "Closed";
     }
   }
 
   if (role === "sub_vendor") {
     switch (status) {
       case "Draft":
-        return "Complete assigned fields";
+        return "Complete task";
       case "Submitted":
       case "Under Review":
-        return "Submitted — waiting on review";
+        return "Submitted";
       case "Awaiting Clarification":
-        return "Upload corrected document version";
+        return "Fix & upload";
       case "Approved":
-        return "Completed — approved";
+        return "Done";
       case "Rejected":
-        return "Check notes with parent vendor";
+        return "Closed";
     }
   }
 
-  // c_verification
   switch (status) {
     case "Submitted":
     case "Under Review":
-      return "Start step-by-step review";
+      return "Start review";
     case "Awaiting Clarification":
-      return "Waiting for applicant update";
+      return "Waiting reply";
     case "Approved":
-      return "Decision recorded — approved";
+      return "Approved";
     case "Rejected":
-      return "Decision recorded — rejected";
+      return "Rejected";
     default:
       return "Pending";
   }
 }
 
-const PROGRESSION_STEPS = [
-  "Draft",
-  "Submitted",
-  "Under Review",
-  "Decision",
-] as const;
-
 export function StatusProgressionBar({
   status,
-  compact = false,
+  className,
 }: {
   status: ApplicationStatus;
   compact?: boolean;
+  className?: string;
 }) {
-  const currentIndex =
+  const filledCount =
     status === "Draft"
-      ? 0
+      ? 1
       : status === "Submitted"
-        ? 1
+        ? 2
         : status === "Under Review" || status === "Awaiting Clarification"
-          ? 2
-          : 3;
+          ? 3
+          : 4;
 
-  const finalLabel =
+  const activeColor =
     status === "Approved"
-      ? "Approved"
+      ? "bg-[#237A43]"
       : status === "Rejected"
-        ? "Rejected"
-        : "Approved / Rejected";
+        ? "bg-[#B42318]"
+        : status === "Awaiting Clarification"
+          ? "bg-[#9A6819]"
+          : status === "Submitted" || status === "Under Review"
+            ? "bg-[#315FB8]"
+            : "bg-[#171717]";
 
   return (
-    <div className="space-y-1.5">
-      <div className="grid grid-cols-2 gap-2 sm:flex sm:items-center sm:gap-1.5">
-        {PROGRESSION_STEPS.map((step, index) => {
-          const isCompleted =
-            index < currentIndex ||
-            (index === 3 && (status === "Approved" || status === "Rejected"));
-          const isActive = index === currentIndex && status !== "Approved" && status !== "Rejected";
-          const isRejectedFinal = index === 3 && status === "Rejected";
-          const isApprovedFinal = index === 3 && status === "Approved";
-          const isClarification =
-            index === 2 && status === "Awaiting Clarification";
-
-          const label = index === 3 ? finalLabel : step;
-
-          return (
-            <React.Fragment key={step}>
-              <div className="flex items-center gap-1.5 min-w-0">
-                <span
-                  className={cn(
-                    "flex size-5 shrink-0 items-center justify-center rounded-full text-[10px] font-semibold",
-                    isApprovedFinal && "bg-[#DDF3E3] text-[#237A43]",
-                    isRejectedFinal && "bg-[#FCE8E8] text-[#B42318]",
-                    isClarification && "bg-[#FFF0D6] text-[#9A6819]",
-                    !isApprovedFinal &&
-                      !isRejectedFinal &&
-                      !isClarification &&
-                      isCompleted &&
-                      "bg-[#171717] text-white",
-                    !isApprovedFinal &&
-                      !isRejectedFinal &&
-                      !isClarification &&
-                      isActive &&
-                      "bg-[#E6EEFF] text-[#315FB8] ring-1 ring-[#315FB8]/40",
-                    !isCompleted &&
-                      !isActive &&
-                      !isApprovedFinal &&
-                      !isRejectedFinal &&
-                      !isClarification &&
-                      "bg-[#EFEFED] text-[#888885]"
-                  )}
-                >
-                  {isCompleted ? (
-                    <Check className="size-3" />
-                  ) : isClarification ? (
-                    <AlertCircle className="size-3" />
-                  ) : (
-                    <Circle className="size-2 fill-current" />
-                  )}
-                </span>
-                {!compact && (
-                  <span
-                    className={cn(
-                      "text-[11px] font-medium truncate sm:whitespace-nowrap",
-                      isCompleted || isActive || isApprovedFinal || isRejectedFinal
-                        ? "text-[#171717]"
-                        : "text-[#888885]"
-                    )}
-                  >
-                    {label}
-                  </span>
-                )}
-              </div>
-              {index < PROGRESSION_STEPS.length - 1 && (
-                <div
-                  className={cn(
-                    "hidden sm:block h-px flex-1 min-w-3",
-                    index < currentIndex ? "bg-[#171717]" : "bg-[#E8E8E6]"
-                  )}
-                />
-              )}
-            </React.Fragment>
-          );
-        })}
-      </div>
-      {status === "Awaiting Clarification" && (
-        <p className="inline-flex items-center gap-1 text-[11px] font-medium text-[#9A6819]">
-          <AlertCircle className="size-3" />
-          Action Required — clarification requested before final decision
-        </p>
-      )}
+    <div
+      aria-label={`Progress: ${status}`}
+      className={cn("grid w-full max-w-[140px] grid-cols-4 gap-1", className)}
+    >
+      {[1, 2, 3, 4].map((segment) => (
+        <span
+          key={segment}
+          className={cn(
+            "h-1.5 rounded-full transition-colors",
+            segment <= filledCount ? activeColor : "bg-[#E8E8E6]"
+          )}
+        />
+      ))}
     </div>
   );
 }

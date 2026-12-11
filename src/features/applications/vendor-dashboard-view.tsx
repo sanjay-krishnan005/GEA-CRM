@@ -3,19 +3,18 @@
 import Link from "next/link";
 import {
   AlertTriangle,
-  ArrowRight,
   Clock,
   FileEdit,
-  FileText,
   Plus,
   Send,
 } from "lucide-react";
 import { MOCK_APPLICATIONS } from "@/features/applications/mock-applications";
 import {
-  getNextRequiredAction,
+  ApplicationTypeIcon,
   StatusProgressionBar,
 } from "@/components/common/application-tracker";
 import { PageHeader } from "@/components/common/page-header";
+import { RecordDetailSheet } from "@/components/common/record-detail-sheet";
 import { ApplicationStatusBadge } from "@/components/common/status-badge";
 import { StatCard } from "@/components/dashboard/stat-card";
 import { Button } from "@/components/ui/button";
@@ -37,14 +36,13 @@ export function VendorDashboardView() {
   const draftApps = vendorApps.filter((a) => a.status === "Draft");
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <PageHeader
         title="Welcome back"
-        description="Track your company applications, check what needs your attention, or start a new 5-step application."
         actions={
           <Button
             render={<Link href="/vendor/applications/new" />}
-            className="h-10 rounded-xl bg-[#171717] px-4 text-xs font-medium text-white hover:bg-[#2B2B2B]"
+            className="h-9 rounded-xl bg-[#171717] px-4 text-xs font-medium text-white hover:bg-[#2B2B2B]"
           >
             <Plus className="mr-1.5 size-4" />
             Create New Application
@@ -52,106 +50,90 @@ export function VendorDashboardView() {
         }
       />
 
-      {/* 1. What is my current status? */}
-      <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <section className="grid grid-cols-2 gap-3.5 xl:grid-cols-4">
         <StatCard
           title="Draft Applications"
           value={draftCount}
-          subtitle="Saved and ready to continue"
+          subtitle="Saved"
           icon={FileEdit}
           tone="neutral"
         />
         <StatCard
           title="Submitted Applications"
           value={submittedCount}
-          subtitle="Waiting to start review"
+          subtitle="Queued"
           icon={Send}
           tone="info"
         />
         <StatCard
           title="Under Review"
           value={underReviewCount}
-          subtitle="Currently being checked"
+          subtitle="In review"
           icon={Clock}
           tone="info"
         />
         <StatCard
           title="Action Required"
           value={actionRequiredApps.length}
-          subtitle="Needs your answer or update"
+          subtitle="Needs update"
           icon={AlertTriangle}
           tone="warning"
         />
       </section>
 
-      {/* 2. What do I need to do next? */}
       {(actionRequiredApps.length > 0 || draftApps.length > 0) && (
-        <section className="crm-card rounded-2xl p-5 sm:p-6">
-          <h2 className="text-base font-semibold text-[#171717]">
-            What You Need to Do Next
+        <section className="crm-card rounded-2xl p-5 space-y-3">
+          <h2 className="text-sm font-semibold text-[#171717]">
+            Needs Attention
           </h2>
-          <p className="mt-0.5 text-xs text-[#777777]">
-            Complete these items first to keep your applications moving forward.
-          </p>
-
-          <div className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
             {actionRequiredApps.map((app) => (
               <div
                 key={app.applicationId}
-                className="flex flex-col justify-between gap-3 rounded-xl border border-[#F5DFAF] bg-[#FFF0D6]/50 p-4"
+                className="flex items-center justify-between gap-3 rounded-xl border border-[#F5DFAF] bg-[#FFF0D6]/50 px-4 py-3"
               >
-                <div className="space-y-1.5">
-                  <div className="flex items-center justify-between gap-2">
+                <div className="min-w-0 space-y-1">
+                  <div className="flex items-center gap-2">
                     <span className="font-mono text-xs font-semibold text-[#171717]">
                       {app.applicationId}
                     </span>
                     <ApplicationStatusBadge status={app.status} />
                   </div>
-                  <p className="text-xs font-semibold text-[#171717]">
-                    {app.title}
-                  </p>
-                  <p className="text-xs text-[#6E490D]">
+                  <p className="truncate text-xs text-[#6E490D]">
                     {app.clarificationNote}
                   </p>
                 </div>
-                <Button
-                  size="sm"
-                  render={<Link href="/vendor/documents" />}
-                  className="h-9 w-fit rounded-xl bg-[#171717] text-xs text-white"
-                >
-                  Update & Upload File
-                  <ArrowRight className="ml-1.5 size-3.5" />
-                </Button>
+                <RecordDetailSheet
+                  application={app}
+                  role="vendor"
+                  triggerLabel="Update"
+                />
               </div>
             ))}
 
             {draftApps.map((app) => (
               <div
                 key={app.applicationId}
-                className="flex flex-col justify-between gap-3 rounded-xl border border-[#E8E8E6] bg-[#FAFAF8] p-4"
+                className="flex items-center justify-between gap-3 rounded-xl border border-[#E8E8E6] bg-[#FAFAF8] px-4 py-3"
               >
-                <div className="space-y-1.5">
-                  <div className="flex items-center justify-between gap-2">
+                <div className="min-w-0 space-y-1">
+                  <div className="flex items-center gap-2">
                     <span className="font-mono text-xs font-semibold text-[#171717]">
                       {app.applicationId}
                     </span>
                     <ApplicationStatusBadge status={app.status} />
                   </div>
-                  <p className="text-xs font-semibold text-[#171717]">
+                  <p className="truncate text-xs font-medium text-[#171717]">
                     {app.title}
-                  </p>
-                  <p className="text-xs text-[#777777]">
-                    Your draft is saved. Continue the guided steps whenever you are ready.
                   </p>
                 </div>
                 <Button
                   size="sm"
                   variant="outline"
                   render={<Link href="/vendor/applications/new" />}
-                  className="h-9 w-fit rounded-xl border-[#E8E8E6] bg-white text-xs font-medium"
+                  className="h-8 shrink-0 rounded-xl border-[#E8E8E6] bg-white text-xs font-medium"
                 >
-                  Continue Draft
-                  <ArrowRight className="ml-1.5 size-3.5" />
+                  Continue
                 </Button>
               </div>
             ))}
@@ -159,72 +141,50 @@ export function VendorDashboardView() {
         </section>
       )}
 
-      {/* 3. Clear Application Tracking List */}
-      <section className="crm-card rounded-2xl p-5 sm:p-6">
-        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <h2 className="text-base font-semibold text-[#171717]">
-              Application Tracking
-            </h2>
-            <p className="text-xs text-[#777777]">
-              Follow every application from Draft through Submitted, Under Review, and Decision.
-            </p>
-          </div>
+      <section className="crm-card rounded-2xl p-5 space-y-3">
+        <div className="flex items-center justify-between">
+          <h2 className="text-sm font-semibold text-[#171717]">
+            My Applications
+          </h2>
           <Link
             href="/vendor/applications"
-            className="inline-flex items-center gap-1 text-xs font-semibold text-[#171717] hover:underline"
+            className="text-xs font-medium text-[#777777] hover:text-[#171717]"
           >
-            <FileText className="size-3.5" />
-            View all applications
+            View all
           </Link>
         </div>
 
-        <div className="mt-4 space-y-3">
+        <div className="divide-y divide-[#E8E8E6]/70">
           {vendorApps.map((app) => (
             <div
               key={app.applicationId}
-              className="rounded-xl border border-[#E8E8E6] bg-[#FAFAF8] p-4 space-y-3"
+              className="flex flex-col gap-3 py-3 first:pt-1 last:pb-1 sm:flex-row sm:items-center sm:justify-between"
             >
-              <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-                <div>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-mono text-xs font-semibold text-[#171717]">
-                      {app.applicationId}
-                    </span>
-                    <ApplicationStatusBadge status={app.status} />
-                  </div>
-                  <p className="mt-1 text-sm font-semibold text-[#171717]">
-                    {app.title}
-                  </p>
+              <div className="min-w-0 flex-1 space-y-1">
+                <div className="flex items-center gap-2">
+                  <ApplicationTypeIcon type={app.applicationType} />
+                  <span className="font-mono text-xs font-semibold text-[#171717]">
+                    {app.applicationId}
+                  </span>
+                  <span className="text-[11px] text-[#777777]">
+                    {formatDateShort(app.updatedAt)}
+                  </span>
                 </div>
-                <div className="text-xs text-[#777777] sm:text-right">
-                  <p>
-                    Application date:{" "}
-                    <span className="font-medium text-[#171717]">
-                      {formatDateShort(app.submittedAt ?? app.updatedAt)}
-                    </span>
-                  </p>
-                  <p>
-                    Last updated:{" "}
-                    <span className="font-medium text-[#171717]">
-                      {formatDateShort(app.updatedAt)}
-                    </span>
-                  </p>
-                </div>
+                <p className="truncate text-xs font-semibold text-[#171717]">
+                  {app.title}
+                </p>
               </div>
 
-              <StatusProgressionBar status={app.status} />
-
-              <div className="flex flex-col gap-2 border-t border-[#E8E8E6]/80 pt-2.5 sm:flex-row sm:items-center sm:justify-between">
-                <p className="text-xs text-[#555553]">
-                  <span className="font-semibold text-[#171717]">Next step: </span>
-                  {getNextRequiredAction(app.status, "vendor")}
-                </p>
-                <span className="text-[11px] text-[#777777]">
-                  {app.assignedSubVendorName
-                    ? `Helper assigned: ${app.assignedSubVendorName}`
-                    : "Handled directly by your team"}
-                </span>
+              <div className="flex items-center justify-between gap-4 sm:justify-end">
+                <div className="space-y-1.5">
+                  <ApplicationStatusBadge status={app.status} />
+                  <StatusProgressionBar status={app.status} />
+                </div>
+                <RecordDetailSheet
+                  application={app}
+                  role="vendor"
+                  triggerLabel="Open"
+                />
               </div>
             </div>
           ))}

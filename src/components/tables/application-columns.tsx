@@ -2,7 +2,11 @@
 
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { getNextRequiredAction } from "@/components/common/application-tracker";
+import {
+  ApplicationTypeIcon,
+  StatusProgressionBar,
+} from "@/components/common/application-tracker";
+import { RecordDetailSheet } from "@/components/common/record-detail-sheet";
 import {
   ApplicationStatusBadge,
   NeutralToneBadge,
@@ -16,42 +20,33 @@ export function getAdminApplicationColumns(): CrmColumnDef<VendorApplication>[] 
   return [
     {
       accessorKey: "applicationId",
-      header: "Application ID",
+      header: "ID",
       cell: ({ row }) => (
-        <div>
+        <div className="flex items-center gap-2">
+          <ApplicationTypeIcon type={row.original.applicationType} />
           <span className="font-mono text-xs font-semibold text-[#171717]">
             {row.original.applicationId}
           </span>
-          <p className="text-[11px] text-[#777777]">{row.original.title}</p>
         </div>
       ),
     },
     {
-      accessorKey: "vendorCompanyName",
-      header: "Vendor",
+      accessorKey: "title",
+      header: "Record",
       cell: ({ row }) => (
-        <span className="text-xs font-semibold text-[#171717]">
-          {row.original.vendorCompanyName}
-        </span>
+        <div className="max-w-[240px]">
+          <p className="truncate text-xs font-semibold text-[#171717]">
+            {row.original.vendorCompanyName}
+          </p>
+          <p className="truncate text-[11px] text-[#777777]">
+            {row.original.title}
+          </p>
+        </div>
       ),
-    },
-    {
-      accessorKey: "submittedAt",
-      header: "Application Date",
-      cell: ({ row }) => (
-        <span className="text-xs text-[#777777] whitespace-nowrap">
-          {formatDateShort(row.original.submittedAt ?? row.original.updatedAt)}
-        </span>
-      ),
-    },
-    {
-      accessorKey: "status",
-      header: "Current Status",
-      cell: ({ row }) => <ApplicationStatusBadge status={row.original.status} />,
     },
     {
       accessorKey: "updatedAt",
-      header: "Last Updated",
+      header: "Updated",
       cell: ({ row }) => (
         <span className="text-xs text-[#777777] whitespace-nowrap">
           {formatDateShort(row.original.updatedAt)}
@@ -59,16 +54,26 @@ export function getAdminApplicationColumns(): CrmColumnDef<VendorApplication>[] 
       ),
     },
     {
-      id: "nextAction",
-      header: "Next Required Action",
+      accessorKey: "status",
+      header: "Status",
       cell: ({ row }) => (
-        <span className="text-xs text-[#555553]">
-          {getNextRequiredAction(
-            row.original.status,
-            "master_admin",
-            Boolean(row.original.assignedReviewerId)
-          )}
-        </span>
+        <div className="space-y-1.5">
+          <ApplicationStatusBadge status={row.original.status} />
+          <StatusProgressionBar status={row.original.status} />
+        </div>
+      ),
+    },
+    {
+      id: "action",
+      header: "",
+      cell: ({ row }) => (
+        <div className="flex justify-end">
+          <RecordDetailSheet
+            application={row.original}
+            role="master_admin"
+            triggerLabel="Open"
+          />
+        </div>
       ),
     },
   ];
@@ -78,33 +83,28 @@ export function getVendorApplicationColumns(): CrmColumnDef<VendorApplication>[]
   return [
     {
       accessorKey: "applicationId",
-      header: "Application ID",
+      header: "ID",
       cell: ({ row }) => (
-        <div>
+        <div className="flex items-center gap-2">
+          <ApplicationTypeIcon type={row.original.applicationType} />
           <span className="font-mono text-xs font-semibold text-[#171717]">
             {row.original.applicationId}
           </span>
-          <p className="text-[11px] text-[#777777]">{row.original.title}</p>
         </div>
       ),
     },
     {
-      accessorKey: "submittedAt",
-      header: "Application Date",
+      accessorKey: "title",
+      header: "Application",
       cell: ({ row }) => (
-        <span className="text-xs text-[#777777] whitespace-nowrap">
-          {formatDateShort(row.original.submittedAt ?? row.original.updatedAt)}
-        </span>
+        <p className="max-w-[260px] truncate text-xs font-semibold text-[#171717]">
+          {row.original.title}
+        </p>
       ),
     },
     {
-      accessorKey: "status",
-      header: "Current Status",
-      cell: ({ row }) => <ApplicationStatusBadge status={row.original.status} />,
-    },
-    {
       accessorKey: "updatedAt",
-      header: "Last Updated",
+      header: "Updated",
       cell: ({ row }) => (
         <span className="text-xs text-[#777777] whitespace-nowrap">
           {formatDateShort(row.original.updatedAt)}
@@ -112,12 +112,26 @@ export function getVendorApplicationColumns(): CrmColumnDef<VendorApplication>[]
       ),
     },
     {
-      id: "nextAction",
-      header: "Next Required Action",
+      accessorKey: "status",
+      header: "Status",
       cell: ({ row }) => (
-        <span className="text-xs font-medium text-[#171717]">
-          {getNextRequiredAction(row.original.status, "vendor")}
-        </span>
+        <div className="space-y-1.5">
+          <ApplicationStatusBadge status={row.original.status} />
+          <StatusProgressionBar status={row.original.status} />
+        </div>
+      ),
+    },
+    {
+      id: "action",
+      header: "",
+      cell: ({ row }) => (
+        <div className="flex justify-end">
+          <RecordDetailSheet
+            application={row.original}
+            role="vendor"
+            triggerLabel="Open"
+          />
+        </div>
       ),
     },
   ];
@@ -127,33 +141,28 @@ export function getSubVendorApplicationColumns(): CrmColumnDef<VendorApplication
   return [
     {
       accessorKey: "applicationId",
-      header: "Application ID",
+      header: "ID",
       cell: ({ row }) => (
-        <div>
+        <div className="flex items-center gap-2">
+          <ApplicationTypeIcon type={row.original.applicationType} />
           <span className="font-mono text-xs font-semibold text-[#171717]">
             {row.original.applicationId}
           </span>
-          <p className="text-[11px] text-[#777777]">{row.original.title}</p>
         </div>
       ),
     },
     {
-      accessorKey: "submittedAt",
-      header: "Assigned Date",
+      accessorKey: "title",
+      header: "Task",
       cell: ({ row }) => (
-        <span className="text-xs text-[#777777] whitespace-nowrap">
-          {formatDateShort(row.original.submittedAt ?? row.original.updatedAt)}
-        </span>
+        <p className="max-w-[260px] truncate text-xs font-semibold text-[#171717]">
+          {row.original.title}
+        </p>
       ),
     },
     {
-      accessorKey: "status",
-      header: "Current Status",
-      cell: ({ row }) => <ApplicationStatusBadge status={row.original.status} />,
-    },
-    {
       accessorKey: "updatedAt",
-      header: "Last Updated",
+      header: "Updated",
       cell: ({ row }) => (
         <span className="text-xs text-[#777777] whitespace-nowrap">
           {formatDateShort(row.original.updatedAt)}
@@ -161,12 +170,26 @@ export function getSubVendorApplicationColumns(): CrmColumnDef<VendorApplication
       ),
     },
     {
-      id: "nextAction",
-      header: "Next Required Action",
+      accessorKey: "status",
+      header: "Status",
       cell: ({ row }) => (
-        <span className="text-xs font-medium text-[#171717]">
-          {getNextRequiredAction(row.original.status, "sub_vendor")}
-        </span>
+        <div className="space-y-1.5">
+          <ApplicationStatusBadge status={row.original.status} />
+          <StatusProgressionBar status={row.original.status} />
+        </div>
+      ),
+    },
+    {
+      id: "action",
+      header: "",
+      cell: ({ row }) => (
+        <div className="flex justify-end">
+          <RecordDetailSheet
+            application={row.original}
+            role="sub_vendor"
+            triggerLabel="Open"
+          />
+        </div>
       ),
     },
   ];
@@ -174,44 +197,35 @@ export function getSubVendorApplicationColumns(): CrmColumnDef<VendorApplication
 
 /**
  * Confidential columns for C Verification.
- * Never displays vendor identity or contact details.
+ * Zero vendor identity or contact details.
  */
 export function getVerificationCaseColumns(): CrmColumnDef<AnonymizedVerificationCase>[] {
   return [
     {
       accessorKey: "applicationId",
-      header: "Application ID",
+      header: "Case ID",
       cell: ({ row }) => (
-        <div>
-          <div className="flex items-center gap-2">
-            <span className="font-mono text-xs font-semibold text-[#171717]">
-              {row.original.applicationId}
-            </span>
-            <NeutralToneBadge label={row.original.anonymizedRef} tone="neutral" />
-          </div>
-          <p className="mt-0.5 text-[11px] text-[#777777]">
-            {row.original.applicationScope}
-          </p>
+        <div className="flex items-center gap-2">
+          <ApplicationTypeIcon type={row.original.applicationType} />
+          <span className="font-mono text-xs font-semibold text-[#171717]">
+            {row.original.applicationId}
+          </span>
+          <NeutralToneBadge label={row.original.anonymizedRef} tone="neutral" />
         </div>
       ),
     },
     {
-      accessorKey: "submittedAt",
-      header: "Application Date",
+      accessorKey: "applicationScope",
+      header: "Summary",
       cell: ({ row }) => (
-        <span className="text-xs text-[#777777] whitespace-nowrap">
-          {formatDateShort(row.original.submittedAt ?? row.original.updatedAt)}
-        </span>
+        <p className="max-w-[260px] truncate text-xs font-medium text-[#171717]">
+          {row.original.applicationScope}
+        </p>
       ),
     },
     {
-      accessorKey: "status",
-      header: "Current Status",
-      cell: ({ row }) => <ApplicationStatusBadge status={row.original.status} />,
-    },
-    {
       accessorKey: "updatedAt",
-      header: "Last Updated",
+      header: "Updated",
       cell: ({ row }) => (
         <span className="text-xs text-[#777777] whitespace-nowrap">
           {formatDateShort(row.original.updatedAt)}
@@ -219,29 +233,42 @@ export function getVerificationCaseColumns(): CrmColumnDef<AnonymizedVerificatio
       ),
     },
     {
-      id: "nextAction",
-      header: "Next Required Action",
+      accessorKey: "status",
+      header: "Status",
+      cell: ({ row }) => (
+        <div className="space-y-1.5">
+          <ApplicationStatusBadge status={row.original.status} />
+          <StatusProgressionBar status={row.original.status} />
+        </div>
+      ),
+    },
+    {
+      id: "action",
+      header: "",
       cell: ({ row }) => {
         const canReview =
           row.original.status === "Under Review" ||
           row.original.status === "Submitted";
-        return canReview ? (
-          <Button
-            size="sm"
-            render={
-              <Link
-                href={`/verification/pending-reviews?case=${row.original.applicationId}`}
-              />
-            }
-            className="h-8 rounded-xl bg-[#171717] px-3 text-xs font-medium text-white hover:bg-[#2B2B2B]"
-          >
-            Start Review
-            <ArrowRight className="ml-1.5 size-3.5" />
-          </Button>
-        ) : (
-          <span className="text-xs text-[#777777]">
-            {getNextRequiredAction(row.original.status, "c_verification")}
-          </span>
+        return (
+          <div className="flex justify-end">
+            <Button
+              size="sm"
+              variant={canReview ? "default" : "outline"}
+              render={
+                <Link
+                  href={`/verification/pending-reviews?case=${row.original.applicationId}`}
+                />
+              }
+              className={
+                canReview
+                  ? "h-8 rounded-xl bg-[#171717] px-3 text-xs font-medium text-white"
+                  : "h-8 rounded-xl border-[#E8E8E6] bg-white px-3 text-xs font-medium"
+              }
+            >
+              {canReview ? "Start Review" : "View"}
+              {canReview && <ArrowRight className="ml-1 size-3.5" />}
+            </Button>
+          </div>
         );
       },
     },

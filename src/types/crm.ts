@@ -4,6 +4,11 @@ export type UserRole =
   | "sub_vendor"
   | "c_verification";
 
+export type ApplicationType =
+  | "Company Registration"
+  | "Student Dossier"
+  | "B2B Partner Case";
+
 export type ApplicationStatus =
   | "Draft"
   | "Submitted"
@@ -49,6 +54,9 @@ export interface VendorAccount {
   country: string;
   industrySector: string;
   accountStatus: "Active" | "Pending Onboarding" | "Suspended";
+  /** Privately mapped C Verification reviewer assigned when Master Admin creates the vendor */
+  assignedReviewerId?: string;
+  assignedReviewerName?: string;
   subVendorCount: number;
   applicationsCount: number;
   createdAt: string;
@@ -85,14 +93,86 @@ export interface ApplicationRevision {
   statusAtRevision: ApplicationStatus;
 }
 
+export interface ApplicationDocument {
+  id: string;
+  label: string;
+  originalFileName: string;
+  redactedFileName: string;
+  version: number;
+  fileSizeLabel: string;
+  uploadedAt: string;
+  uploadedByRole: "vendor" | "sub_vendor";
+  reviewStatus: DocumentReviewStatus;
+  mimeType: string;
+  previewSummary: string;
+}
+
+export interface StudentDossierDetails {
+  studentFullName: string;
+  dateOfBirth: string;
+  gender: string;
+  nationality: string;
+  fatherName: string;
+  motherName: string;
+  phone: string;
+  email: string;
+  address: string;
+  passportOrIdNumber: string;
+  studentReferenceId: string;
+  institutionOrProgram: string;
+  academicYear: string;
+  previousQualification: string;
+  marksheetScoreSummary: string;
+}
+
+export interface CompanyApplicationDetails {
+  legalName: string;
+  registrationNumber: string;
+  incorporationDate: string;
+  country: string;
+  address: string;
+  website?: string;
+  primaryContactName: string;
+  primaryContactEmail: string;
+  primaryContactPhone: string;
+  authorizedSignatory: string;
+  businessType: string;
+  annualTurnover?: string;
+}
+
+export interface PartnerCaseDetails {
+  partnerName: string;
+  tradeLicenseNumber: string;
+  country: string;
+  contactName: string;
+  contactEmail: string;
+  contactPhone: string;
+  serviceScope: string;
+  operatingRegion: string;
+  partnershipTier: string;
+}
+
+export interface BankPayoutDetails {
+  bankName: string;
+  accountHolderName: string;
+  accountOrIban: string;
+  maskedAccountLabel: string;
+  swiftCode: string;
+  taxOrVatId: string;
+  payoutCurrency: "USD" | "EUR" | "GBP" | "SEK";
+}
+
 export interface VendorApplication {
   /** Stable across all revisions: e.g. GEA-2026-000001 */
   applicationId: string;
   /** Blinded reference code used exclusively in C Verification views */
   anonymizedRef: string;
+  applicationType: ApplicationType;
   vendorId: string;
   vendorCompanyName: string;
   vendorContactEmail: string;
+  submittedByRole: "vendor" | "sub_vendor";
+  submittedByName: string;
   assignedSubVendorId?: string;
   assignedSubVendorName?: string;
   assignedReviewerId?: string;
@@ -100,6 +180,13 @@ export interface VendorApplication {
   title: string;
   businessCategory: string;
   regionTier: string;
+  b2bScopeSummary: string;
+  authorizedSignatory: string;
+  companyDetails?: CompanyApplicationDetails;
+  studentDetails?: StudentDossierDetails;
+  partnerDetails?: PartnerCaseDetails;
+  bankPayoutDetails: BankPayoutDetails;
+  attachedDocuments: ApplicationDocument[];
   currentVersion: number;
   status: ApplicationStatus;
   completionPercentage: number;
@@ -116,14 +203,42 @@ export interface VendorApplication {
 
 /**
  * Strict anonymized projection exposed to C Verification.
- * Intentionally omits vendorId, vendorCompanyName, vendorContactEmail, and vendor-to-reviewer mappings.
+ * Strips vendor identity, email, student/parent PII, and raw bank account numbers.
  */
 export interface AnonymizedVerificationCase {
   applicationId: string;
   anonymizedRef: string;
+  applicationType: ApplicationType;
   applicationScope: string;
   businessCategory: string;
   regionTier: string;
+  anonymizedDetailsSummary: string;
+  anonymizedAcademicSummary?: {
+    program: string;
+    academicYear: string;
+    previousQualification: string;
+    marksheetResult: string;
+    nationalityTier: string;
+  };
+  anonymizedEntitySummary?: {
+    businessType: string;
+    region: string;
+    tierOrTurnover: string;
+  };
+  anonymizedPayoutSummary: {
+    currency: string;
+    maskedAccountLabel: string;
+    taxStatusLabel: string;
+  };
+  anonymizedDocuments: Array<{
+    id: string;
+    label: string;
+    anonymizedFileName: string;
+    version: number;
+    fileSizeLabel: string;
+    uploadedAt: string;
+    previewSummary: string;
+  }>;
   currentVersion: number;
   status: ApplicationStatus;
   redactedDocsCount: number;
@@ -165,9 +280,9 @@ export interface PaymentRecord {
   applicationId: string;
   vendorId: string;
   vendorCompanyName: string;
-  paymentType: "Onboarding Fee" | "Annual Compliance" | "B2B Escrow Deposit";
+  paymentType: "Bank Payout Setup" | "Tax & IBAN Verification" | "Vendor Settlement";
   amountUsd: number;
-  method: "Wire Transfer" | "ACH" | "Corporate Card";
+  method: "Wire / IBAN" | "ACH" | "SWIFT";
   status: PaymentStatus;
   recordedAt: string;
 }

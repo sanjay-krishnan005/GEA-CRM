@@ -52,7 +52,7 @@ export const ROLE_PERMISSIONS: Record<UserRole, RolePermissions> = {
     canViewVendorIdentity: true,
     canViewReviewerIdentity: false,
     canViewOriginalDocuments: true,
-    canViewPaymentRecords: false,
+    canViewPaymentRecords: true,
     canCreateSubVendors: false,
     canSubmitApplications: true,
     canIssueVerificationDecision: false,
@@ -75,7 +75,7 @@ export const ROLE_PERMISSIONS: Record<UserRole, RolePermissions> = {
 
 /**
  * Projects a full application record into a strictly anonymized dossier for C Verification.
- * Ensures vendor identity, email, and payment metadata are stripped at the data layer.
+ * Strips vendor identity, email, student/parent PII, and raw bank account numbers at the data layer.
  */
 export function projectAnonymizedCase(
   app: VendorApplication,
@@ -89,13 +89,55 @@ export function projectAnonymizedCase(
   return {
     applicationId: app.applicationId,
     anonymizedRef: app.anonymizedRef,
+    applicationType: app.applicationType,
     applicationScope: app.title,
     businessCategory: app.businessCategory,
     regionTier: app.regionTier,
+    anonymizedDetailsSummary: app.b2bScopeSummary,
+    anonymizedAcademicSummary: app.studentDetails
+      ? {
+          program: app.studentDetails.institutionOrProgram,
+          academicYear: app.studentDetails.academicYear,
+          previousQualification: app.studentDetails.previousQualification,
+          marksheetResult: app.studentDetails.marksheetScoreSummary,
+          nationalityTier: app.studentDetails.nationality,
+        }
+      : undefined,
+    anonymizedEntitySummary:
+      app.companyDetails
+        ? {
+            businessType: app.companyDetails.businessType,
+            region: app.companyDetails.country,
+            tierOrTurnover: app.companyDetails.annualTurnover ?? "Registered Entity",
+          }
+        : app.partnerDetails
+          ? {
+              businessType: app.partnerDetails.serviceScope,
+              region: app.partnerDetails.operatingRegion,
+              tierOrTurnover: app.partnerDetails.partnershipTier,
+            }
+          : undefined,
+    anonymizedPayoutSummary: {
+      currency: app.bankPayoutDetails.payoutCurrency,
+      maskedAccountLabel: app.bankPayoutDetails.maskedAccountLabel,
+      taxStatusLabel:
+        app.paymentStatus === "Verified"
+          ? "Tax & Payout Account Verified"
+          : "Payout Account Submitted (Masked)",
+    },
+    anonymizedDocuments: app.attachedDocuments.map((doc) => ({
+      id: doc.id,
+      label: doc.label,
+      anonymizedFileName: doc.redactedFileName,
+      version: doc.version,
+      fileSizeLabel: doc.fileSizeLabel,
+      uploadedAt: doc.uploadedAt,
+      previewSummary: doc.previewSummary,
+    })),
     currentVersion: app.currentVersion,
     status: app.status,
-    redactedDocsCount: app.documentsReadyCount,
-    requiredDocsCount: app.documentsTotalCount,
+    redactedDocsCount: app.attachedDocuments.length,
+    requiredDocsCount: app.attachedDocuments.length,
     submittedAt: app.submittedAt,
     updatedAt: app.updatedAt,
     dueDate: "2026-12-14T17:00:00Z",
@@ -117,9 +159,9 @@ export function getVisibleReviewerLabel(
   role: UserRole,
   assignedReviewerName?: string
 ): string {
-  if (!assignedReviewerName) return "Pending Assignment";
+  if (!assignedReviewerName) return "Assigned Automatically on Submit";
   if (role === "master_admin" || role === "c_verification") {
     return assignedReviewerName;
   }
-  return "Independent Verification Unit (Blinded)";
+  return "Independent Verification Team";
 }

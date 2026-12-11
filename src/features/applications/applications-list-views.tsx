@@ -14,17 +14,13 @@ import { Button } from "@/components/ui/button";
 
 export function AdminApplicationsListView() {
   return (
-    <div className="space-y-6">
-      <PageHeader
-        title="All Applications"
-        description="View every vendor application, stable GEA ID, revision history, payment standing, and assigned C Verification reviewer."
-        badgeText="Master Admin"
-      />
+    <div className="space-y-5">
+      <PageHeader title="Applications" />
       <DataTable
-        title="Vendor Applications Registry"
+        title="All Applications"
         data={MOCK_APPLICATIONS}
         columns={getAdminApplicationColumns()}
-        searchPlaceholder="Search GEA ID, vendor, or title..."
+        searchPlaceholder="Search ID or vendor..."
         filterTabs={[
           { label: "All", value: "all" },
           { label: "Draft", value: "Draft" },
@@ -44,11 +40,9 @@ export function VendorApplicationsListView() {
   const vendorApps = MOCK_APPLICATIONS.filter((a) => a.vendorId === "vnd-001");
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <PageHeader
         title="My Applications"
-        description="Complete applications independently or track delegated sub-vendor progress across versioned revisions."
-        confidentialityNote="Assigned verification reviewers remain strictly confidential"
         actions={
           <Button
             render={<Link href="/vendor/applications/new" />}
@@ -61,10 +55,10 @@ export function VendorApplicationsListView() {
       />
 
       <DataTable
-        title="Organization Applications"
+        title="Applications"
         data={vendorApps}
         columns={getVendorApplicationColumns()}
-        searchPlaceholder="Search GEA ID or application scope..."
+        searchPlaceholder="Search ID or title..."
         filterTabs={[
           { label: "All", value: "all" },
           { label: "Draft", value: "Draft" },
@@ -84,17 +78,24 @@ export function SubVendorApplicationsListView() {
   );
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <PageHeader
-        title="Assigned Applications"
-        description="Applications delegated to you by Nordic Precision Logistics. Other vendor organizations are strictly inaccessible."
-        badgeText="Sub-vendor Scope"
+        title="My Applications"
+        actions={
+          <Button
+            render={<Link href="/sub-vendor/applications/new" />}
+            className="h-9 rounded-xl bg-[#171717] text-xs font-medium text-white hover:bg-[#2B2B2B]"
+          >
+            <Plus className="mr-1.5 size-3.5" />
+            Create Application
+          </Button>
+        }
       />
       <DataTable
-        title="Assigned Work Packages"
+        title="Applications"
         data={assignedApps}
         columns={getSubVendorApplicationColumns()}
-        searchPlaceholder="Search GEA ID or title..."
+        searchPlaceholder="Search ID or title..."
       />
     </div>
   );
