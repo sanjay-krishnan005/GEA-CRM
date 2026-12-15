@@ -11,7 +11,6 @@ export const applicationWizardSchema = z
       .string()
       .trim()
       .min(3, "Enter an application title"),
-    assignSubVendorId: z.string().optional(),
     b2bScopeSummary: z.string().optional(),
 
     // Student Dossier fields (shown ONLY when applicationType === "Student Dossier")

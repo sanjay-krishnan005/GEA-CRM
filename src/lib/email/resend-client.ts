@@ -5,8 +5,9 @@
 
 export type EmailNotificationTemplate =
   | "vendor_credentials_issued"
-  | "sub_vendor_invited"
+  | "read_master_invited"
   | "reviewer_assignment_blinded"
+  | "reviewer_reminder_followup"
   | "application_decision_issued"
   | "clarification_requested";
 

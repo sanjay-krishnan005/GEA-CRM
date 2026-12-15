@@ -1,7 +1,7 @@
 export type UserRole =
   | "master_admin"
+  | "read_master"
   | "vendor"
-  | "sub_vendor"
   | "c_verification";
 
 export type ApplicationType =
@@ -40,8 +40,34 @@ export interface UserProfile {
   avatarInitials: string;
   status: "Active" | "Invited" | "Suspended";
   lastActiveAt: string;
-  /** Only populated for sub-vendor accounts to bind them to one parent vendor */
-  parentVendorId?: string;
+}
+
+export interface ReadMasterAccount {
+  id: string;
+  fullName: string;
+  email: string;
+  department: string;
+  status: "Active" | "Invited";
+  createdAt: string;
+}
+
+export interface CommissionLedgerRow {
+  id: string;
+  sno: number;
+  university: string;
+  dateOfPay: string;
+  secondPay: string;
+  totalPay: number;
+  invoice: string;
+  commission: number;
+  directCommission: number;
+  distributedCommission: number;
+}
+
+export interface DistributorInfo {
+  name: string;
+  bankDetails: string;
+  contact: string;
 }
 
 export interface VendorAccount {
@@ -51,25 +77,18 @@ export interface VendorAccount {
   registrationNumber: string;
   primaryContactName: string;
   primaryContactEmail: string;
+  primaryContactPhone: string;
   country: string;
   industrySector: string;
+  bankDetails: string;
+  swiftNumber: string;
+  distributor?: DistributorInfo;
+  ledgerRows: CommissionLedgerRow[];
   accountStatus: "Active" | "Pending Onboarding" | "Suspended";
   /** Privately mapped C Verification reviewer assigned when Master Admin creates the vendor */
   assignedReviewerId?: string;
   assignedReviewerName?: string;
-  subVendorCount: number;
   applicationsCount: number;
-  createdAt: string;
-}
-
-export interface SubVendorAccount {
-  id: string;
-  parentVendorId: string;
-  fullName: string;
-  email: string;
-  department: string;
-  assignedApplicationsCount: number;
-  status: "Active" | "Invited";
   createdAt: string;
 }
 
@@ -88,7 +107,7 @@ export interface VerificationReviewer {
 export interface ApplicationRevision {
   version: number;
   submittedAt: string;
-  submittedByRole: "vendor" | "sub_vendor";
+  submittedByRole: "vendor";
   summary: string;
   statusAtRevision: ApplicationStatus;
 }
@@ -101,7 +120,7 @@ export interface ApplicationDocument {
   version: number;
   fileSizeLabel: string;
   uploadedAt: string;
-  uploadedByRole: "vendor" | "sub_vendor";
+  uploadedByRole: "vendor";
   reviewStatus: DocumentReviewStatus;
   mimeType: string;
   previewSummary: string;
@@ -171,12 +190,11 @@ export interface VendorApplication {
   vendorId: string;
   vendorCompanyName: string;
   vendorContactEmail: string;
-  submittedByRole: "vendor" | "sub_vendor";
+  submittedByRole: "vendor";
   submittedByName: string;
-  assignedSubVendorId?: string;
-  assignedSubVendorName?: string;
   assignedReviewerId?: string;
   assignedReviewerName?: string;
+  lastReminderSentAt?: string;
   title: string;
   businessCategory: string;
   regionTier: string;
@@ -268,7 +286,7 @@ export interface DocumentItem {
   version: number;
   classification: DocumentClassification;
   reviewStatus: DocumentReviewStatus;
-  uploadedByRole: "vendor" | "sub_vendor";
+  uploadedByRole: "vendor";
   uploadedAt: string;
   fileSizeLabel: string;
   redactionCheckedBy?: string;
@@ -315,4 +333,13 @@ export interface ChartTimePoint {
   underReview: number;
   approved: number;
   clarification: number;
+}
+
+export interface DailyReportRow {
+  date: string;
+  submitted: number;
+  reviewed: number;
+  approved: number;
+  clarifications: number;
+  commissionTotal: number;
 }

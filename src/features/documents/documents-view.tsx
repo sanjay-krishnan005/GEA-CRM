@@ -27,11 +27,7 @@ export function DocumentsView({ role }: { role: UserRole }) {
   const initialDocs =
     role === "vendor"
       ? MOCK_DOCUMENTS.filter((d) => d.vendorId === "vnd-001")
-      : role === "sub_vendor"
-        ? MOCK_DOCUMENTS.filter(
-            (d) => d.vendorId === "vnd-001" && d.uploadedByRole === "sub_vendor"
-          )
-        : MOCK_DOCUMENTS;
+      : MOCK_DOCUMENTS;
 
   const [docs, setDocs] = useState<DocumentItem[]>(initialDocs);
   const [uploadOpen, setUploadOpen] = useState(false);
@@ -54,7 +50,7 @@ export function DocumentsView({ role }: { role: UserRole }) {
       version: 3,
       classification: "original",
       reviewStatus: "Pending Redaction",
-      uploadedByRole: role === "sub_vendor" ? "sub_vendor" : "vendor",
+      uploadedByRole: "vendor",
       uploadedAt: "2026-12-07T10:00:00Z",
       fileSizeLabel: "1.3 MB",
     };
@@ -92,7 +88,7 @@ export function DocumentsView({ role }: { role: UserRole }) {
         </div>
       ),
     },
-    ...(role === "master_admin"
+    ...(role === "master_admin" || role === "read_master"
       ? [
           {
             accessorKey: "vendorCompanyName",
@@ -138,12 +134,12 @@ export function DocumentsView({ role }: { role: UserRole }) {
       <PageHeader
         title="Documents"
         description={
-          role === "master_admin"
+          role === "master_admin" || role === "read_master"
             ? "View vendor files and verify anonymized copies before sharing with reviewers."
             : "Upload and manage your files. New uploads always keep previous versions safe."
         }
         actions={
-          role !== "master_admin" ? (
+          role === "vendor" ? (
             <Button
               type="button"
               onClick={() => setUploadOpen(true)}

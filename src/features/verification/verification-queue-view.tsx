@@ -1,10 +1,9 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import {
   AlertCircle,
   CheckCircle2,
-  CreditCard,
   Eye,
   FileText,
   GraduationCap,
@@ -13,7 +12,6 @@ import {
   XCircle,
 } from "lucide-react";
 import { getAssignedAnonymizedCases } from "@/features/verification/mock-verification";
-import { ApplicationTypeIcon } from "@/components/common/application-tracker";
 import {
   DocumentViewerDialog,
   type PreviewableDocument,
@@ -69,6 +67,18 @@ export function VerificationQueueView({
   } | null>(null);
   const [previewDoc, setPreviewDoc] = useState<PreviewableDocument | null>(null);
 
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const requestedCase = params.get("case");
+    if (
+      requestedCase &&
+      scopedCases.some((item) => item.applicationId === requestedCase)
+    ) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setSelectedCaseId(requestedCase);
+    }
+  }, [scopedCases]);
+
   const selectedCase: AnonymizedVerificationCase | null =
     scopedCases.find((c) => c.applicationId === selectedCaseId) ??
     scopedCases[0] ??
@@ -122,12 +132,14 @@ export function VerificationQueueView({
 
       {showDecisionWorkbench && selectedCase ? (
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-          {/* Left: Compact Queue Cards */}
-          <div className="space-y-2.5 lg:col-span-4">
-            <p className="px-1 text-xs font-semibold uppercase tracking-wider text-[#777777]">
-              Queue ({scopedCases.length})
-            </p>
-            <div className="space-y-2">
+          {/* Left: Clean Anonymized Queue List */}
+          <div className="crm-card overflow-hidden rounded-xl bg-white lg:col-span-4 self-start">
+            <div className="border-b border-[#E8EAED] px-4 py-3">
+              <p className="text-xs font-semibold uppercase tracking-wider text-[#5F6368]">
+                Review Queue ({scopedCases.length})
+              </p>
+            </div>
+            <div className="divide-y divide-[#F1F3F4]">
               {scopedCases.map((item) => {
                 const active = selectedCase.applicationId === item.applicationId;
                 return (
@@ -136,116 +148,135 @@ export function VerificationQueueView({
                     type="button"
                     onClick={() => selectCase(item.applicationId)}
                     className={cn(
-                      "w-full rounded-2xl border p-3.5 text-left transition-all cursor-pointer",
-                      active
-                        ? "border-[#171717] bg-white shadow-sm"
-                        : "border-[#E8E8E6] bg-white/70 hover:bg-white"
+                      "w-full px-4 py-3.5 text-left transition-colors cursor-pointer",
+                      active ? "bg-[#E8F0FE]/70" : "hover:bg-[#F8F9FA]"
                     )}
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold text-[#171717]">
-                        <ApplicationTypeIcon type={item.applicationType} />
+                      <span
+                        className={cn(
+                          "font-mono text-xs font-semibold",
+                          active ? "text-[#1967D2]" : "text-[#1F1F1F]"
+                        )}
+                      >
                         {item.applicationId}
                       </span>
                       <ApplicationStatusBadge status={item.status} />
                     </div>
-                    <p className="mt-1.5 truncate text-xs font-medium text-[#171717]">
+                    <p className="mt-1 truncate text-xs font-medium text-[#1F1F1F]">
                       {item.applicationScope}
                     </p>
-                    <div className="mt-1 flex items-center justify-between text-[11px] text-[#777777]">
-                      <span>{item.anonymizedRef}</span>
-                      <span>{formatDateShort(item.updatedAt)}</span>
-                    </div>
+                    <p className="mt-0.5 text-[11px] text-[#5F6368]">
+                      {item.anonymizedRef} · {formatDateShort(item.updatedAt)}
+                    </p>
                   </button>
                 );
               })}
             </div>
           </div>
 
-          {/* Right: 1-Page Visual Review Card */}
-          <div className="crm-card rounded-2xl p-5 sm:p-6 space-y-5 lg:col-span-8">
-            <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#E8E8E6] pb-4">
+          {/* Right: Clean Single-Surface Review Panel */}
+          <div className="crm-card rounded-xl bg-white p-5 sm:p-6 space-y-5 lg:col-span-8">
+            <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#E8EAED] pb-4">
               <div>
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="font-mono text-xs font-semibold text-[#171717]">
+                  <span className="font-mono text-xs font-semibold text-[#1967D2]">
                     {selectedCase.applicationId}
                   </span>
                   <NeutralToneBadge label={selectedCase.anonymizedRef} />
                   <ApplicationStatusBadge status={selectedCase.status} />
                 </div>
-                <h2 className="mt-1.5 text-base font-semibold text-[#171717]">
+                <h2 className="mt-1.5 text-base font-semibold text-[#1F1F1F]">
                   {selectedCase.applicationScope}
                 </h2>
               </div>
-              <span className="inline-flex items-center gap-1 rounded-full bg-[#E6EEFF] px-2.5 py-1 text-[11px] font-medium text-[#315FB8]">
+              <span className="inline-flex items-center gap-1 rounded-full bg-[#E8F0FE] px-3 py-1 text-[11px] font-medium text-[#1967D2]">
                 <Lock className="size-3" />
                 Identity Hidden
               </span>
             </div>
 
             {completedDecision ? (
-              <div className="rounded-2xl border border-[#BEE5C9] bg-[#DDF3E3]/70 p-5 flex items-center gap-3">
-                <CheckCircle2 className="size-5 text-[#237A43] shrink-0" />
+              <div className="rounded-xl border border-[#CEEAD6] bg-[#E6F4EA] p-4 flex items-center gap-3">
+                <CheckCircle2 className="size-5 text-[#137333] shrink-0" />
                 <div className="text-xs">
-                  <p className="font-semibold text-[#171717]">
+                  <p className="font-semibold text-[#1F1F1F]">
                     {completedDecision.outcome} — {completedDecision.caseId}
                   </p>
-                  <p className="text-[#237A43]">
-                    Sent to applicant and saved to Master Admin.
+                  <p className="text-[#137333]">
+                    Decision recorded and notification sent without disclosing reviewer identity.
                   </p>
                 </div>
               </div>
             ) : (
-              <>
-                {/* 1. Info & Score */}
-                <div className="space-y-2.5">
-                  <p className="text-[11px] font-semibold uppercase tracking-wider text-[#777777]">
-                    Info &amp; Score
+              <div className="divide-y divide-[#F1F3F4] space-y-5">
+                {/* 1. Anonymized Summary */}
+                <div className="pb-5 space-y-3">
+                  <p className="text-[11px] font-semibold uppercase tracking-wider text-[#5F6368]">
+                    Case Summary &amp; Payout Verification
                   </p>
-                  <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-                    <div className="rounded-xl bg-[#F7F7F5] px-3 py-2.5">
-                      <p className="text-[10px] text-[#777777]">Type</p>
-                      <p className="mt-0.5 text-xs font-semibold text-[#171717]">
+                  <div className="grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-4 text-xs">
+                    <div>
+                      <p className="text-[11px] text-[#5F6368]">Type</p>
+                      <p className="mt-0.5 font-semibold text-[#1F1F1F]">
                         {selectedCase.applicationType}
                       </p>
                     </div>
-                    <div className="rounded-xl bg-[#F7F7F5] px-3 py-2.5">
-                      <p className="text-[10px] text-[#777777]">Region</p>
-                      <p className="mt-0.5 text-xs font-semibold text-[#171717]">
+                    <div>
+                      <p className="text-[11px] text-[#5F6368]">Region</p>
+                      <p className="mt-0.5 font-medium text-[#1F1F1F]">
                         {selectedCase.regionTier}
                       </p>
                     </div>
-                    <div className="rounded-xl bg-[#F7F7F5] px-3 py-2.5">
-                      <p className="text-[10px] text-[#777777]">Version</p>
-                      <p className="mt-0.5 text-xs font-semibold text-[#171717]">
+                    <div>
+                      <p className="text-[11px] text-[#5F6368]">Version</p>
+                      <p className="mt-0.5 font-mono font-medium text-[#1F1F1F]">
                         v{selectedCase.currentVersion}
                       </p>
                     </div>
-                    <div className="rounded-xl bg-[#F7F7F5] px-3 py-2.5">
-                      <p className="text-[10px] text-[#777777]">Submitted</p>
-                      <p className="mt-0.5 text-xs font-semibold text-[#171717]">
+                    <div>
+                      <p className="text-[11px] text-[#5F6368]">Submitted</p>
+                      <p className="mt-0.5 font-medium text-[#1F1F1F]">
                         {formatDateShort(
                           selectedCase.submittedAt ?? selectedCase.updatedAt
                         )}
                       </p>
                     </div>
+                    <div>
+                      <p className="text-[11px] text-[#5F6368]">Masked Account</p>
+                      <p className="mt-0.5 font-mono font-medium text-[#1F1F1F]">
+                        {selectedCase.anonymizedPayoutSummary.maskedAccountLabel}
+                      </p>
+                    </div>
+                    <div>
+                      <p className="text-[11px] text-[#5F6368]">Currency</p>
+                      <p className="mt-0.5 font-medium text-[#1F1F1F]">
+                        {selectedCase.anonymizedPayoutSummary.currency}
+                      </p>
+                    </div>
+                    <div className="col-span-2">
+                      <p className="text-[11px] text-[#5F6368]">Tax &amp; Payout Status</p>
+                      <p className="mt-0.5 font-semibold text-[#137333]">
+                        {selectedCase.anonymizedPayoutSummary.taxStatusLabel}
+                      </p>
+                    </div>
                   </div>
 
                   {selectedCase.anonymizedAcademicSummary && (
-                    <div className="grid grid-cols-1 gap-2 rounded-xl border border-[#E8E8E6] bg-[#FAFAF8] p-3.5 text-xs sm:grid-cols-2">
-                      <div className="flex items-center gap-1.5 font-semibold text-[#171717] sm:col-span-2">
-                        <GraduationCap className="size-3.5 text-[#315FB8]" />
+                    <div className="rounded-xl border border-[#E8EAED] bg-[#F8F9FA] p-3.5 text-xs grid grid-cols-1 gap-2 sm:grid-cols-2">
+                      <div className="flex items-center gap-1.5 font-semibold text-[#1F1F1F] sm:col-span-2">
+                        <GraduationCap className="size-3.5 text-[#1967D2]" />
                         {selectedCase.anonymizedAcademicSummary.program}
                       </div>
                       <div>
-                        <span className="text-[#777777]">Qualification: </span>
-                        <span className="font-medium text-[#171717]">
+                        <span className="text-[#5F6368]">Qualification: </span>
+                        <span className="font-medium text-[#1F1F1F]">
                           {selectedCase.anonymizedAcademicSummary.previousQualification}
                         </span>
                       </div>
                       <div>
-                        <span className="text-[#777777]">Marksheet Score: </span>
-                        <span className="font-semibold text-[#237A43]">
+                        <span className="text-[#5F6368]">Marksheet Score: </span>
+                        <span className="font-semibold text-[#137333]">
                           {selectedCase.anonymizedAcademicSummary.marksheetResult}
                         </span>
                       </div>
@@ -253,22 +284,22 @@ export function VerificationQueueView({
                   )}
 
                   {selectedCase.anonymizedEntitySummary && (
-                    <div className="grid grid-cols-1 gap-2 rounded-xl border border-[#E8E8E6] bg-[#FAFAF8] p-3.5 text-xs sm:grid-cols-3">
+                    <div className="rounded-xl border border-[#E8EAED] bg-[#F8F9FA] p-3.5 text-xs grid grid-cols-1 gap-2 sm:grid-cols-3">
                       <div>
-                        <span className="text-[#777777]">Type: </span>
-                        <span className="font-medium text-[#171717]">
+                        <span className="text-[#5F6368]">Type: </span>
+                        <span className="font-medium text-[#1F1F1F]">
                           {selectedCase.anonymizedEntitySummary.businessType}
                         </span>
                       </div>
                       <div>
-                        <span className="text-[#777777]">Country/Region: </span>
-                        <span className="font-medium text-[#171717]">
+                        <span className="text-[#5F6368]">Region: </span>
+                        <span className="font-medium text-[#1F1F1F]">
                           {selectedCase.anonymizedEntitySummary.region}
                         </span>
                       </div>
                       <div>
-                        <span className="text-[#777777]">Scale: </span>
-                        <span className="font-medium text-[#171717]">
+                        <span className="text-[#5F6368]">Scale: </span>
+                        <span className="font-medium text-[#1F1F1F]">
                           {selectedCase.anonymizedEntitySummary.tierOrTurnover}
                         </span>
                       </div>
@@ -276,55 +307,25 @@ export function VerificationQueueView({
                   )}
                 </div>
 
-                {/* 2. Masked Bank */}
-                <div className="space-y-2.5">
-                  <p className="text-[11px] font-semibold uppercase tracking-wider text-[#777777]">
-                    Masked Bank
+                {/* 2. Redacted Documents */}
+                <div className="pt-4 pb-4 space-y-2.5">
+                  <p className="text-[11px] font-semibold uppercase tracking-wider text-[#5F6368]">
+                    Redacted Verification Copies ({selectedCase.anonymizedDocuments.length})
                   </p>
-                  <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
-                    <div className="flex items-center gap-2.5 rounded-xl bg-[#F7F7F5] px-3 py-2.5">
-                      <CreditCard className="size-4 text-[#777777]" />
-                      <div>
-                        <p className="text-[10px] text-[#777777]">Account</p>
-                        <p className="font-mono text-xs font-semibold text-[#171717]">
-                          {selectedCase.anonymizedPayoutSummary.maskedAccountLabel}
-                        </p>
-                      </div>
-                    </div>
-                    <div className="rounded-xl bg-[#F7F7F5] px-3 py-2.5">
-                      <p className="text-[10px] text-[#777777]">Currency</p>
-                      <p className="text-xs font-semibold text-[#171717]">
-                        {selectedCase.anonymizedPayoutSummary.currency}
-                      </p>
-                    </div>
-                    <div className="rounded-xl bg-[#F7F7F5] px-3 py-2.5">
-                      <p className="text-[10px] text-[#777777]">Tax &amp; Payout</p>
-                      <p className="text-xs font-semibold text-[#237A43]">
-                        {selectedCase.anonymizedPayoutSummary.taxStatusLabel}
-                      </p>
-                    </div>
-                  </div>
-                </div>
-
-                {/* 3. Files — every document can be opened in DocumentViewerDialog */}
-                <div className="space-y-2.5">
-                  <p className="text-[11px] font-semibold uppercase tracking-wider text-[#777777]">
-                    Files ({selectedCase.anonymizedDocuments.length})
-                  </p>
-                  <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                  <div className="divide-y divide-[#F1F3F4]">
                     {selectedCase.anonymizedDocuments.map((doc) => (
                       <div
                         key={doc.id}
-                        className="flex items-center justify-between gap-2 rounded-xl border border-[#E8E8E6] bg-[#FAFAF8] px-3 py-2.5"
+                        className="flex items-center justify-between gap-3 py-2.5 first:pt-1 last:pb-0"
                       >
-                        <div className="min-w-0 flex items-center gap-2">
-                          <FileText className="size-4 shrink-0 text-[#315FB8]" />
+                        <div className="min-w-0 flex items-center gap-2.5">
+                          <FileText className="size-4 shrink-0 text-[#1967D2]" />
                           <div className="min-w-0">
-                            <p className="truncate text-xs font-semibold text-[#171717]">
+                            <p className="truncate text-xs font-semibold text-[#1F1F1F]">
                               {doc.label}
                             </p>
-                            <p className="text-[10px] text-[#777777]">
-                              v{doc.version} · {doc.fileSizeLabel}
+                            <p className="text-[11px] text-[#5F6368]">
+                              {doc.anonymizedFileName} · v{doc.version} · {doc.fileSizeLabel}
                             </p>
                           </div>
                         </div>
@@ -343,19 +344,19 @@ export function VerificationQueueView({
                               isAnonymized: true,
                             })
                           }
-                          className="h-7 shrink-0 rounded-lg border-[#E8E8E6] bg-white px-2.5 text-[11px] cursor-pointer"
+                          className="h-8 shrink-0 rounded-full border-[#DADCE0] bg-white px-3 text-xs cursor-pointer"
                         >
                           <Eye className="mr-1 size-3" />
-                          Open
+                          View
                         </Button>
                       </div>
                     ))}
                   </div>
                 </div>
 
-                {/* Decision Bar */}
-                <div className="border-t border-[#E8E8E6] pt-4 space-y-3">
-                  <div className="flex flex-wrap items-center gap-2.5">
+                {/* 3. Decision Controls */}
+                <div className="pt-4 space-y-3">
+                  <div className="flex flex-wrap items-center gap-2">
                     <Button
                       type="button"
                       onClick={() => {
@@ -363,10 +364,10 @@ export function VerificationQueueView({
                         setDecisionError(null);
                       }}
                       className={cn(
-                        "h-9 rounded-xl text-xs font-semibold cursor-pointer",
+                        "h-9 rounded-full px-4 text-xs font-semibold cursor-pointer",
                         selectedDecision === "approve"
-                          ? "bg-[#237A43] text-white"
-                          : "bg-[#DDF3E3] text-[#237A43] hover:bg-[#CBEBD3]"
+                          ? "bg-[#137333] text-white"
+                          : "bg-[#E6F4EA] text-[#137333] hover:bg-[#CEEAD6]"
                       )}
                     >
                       <CheckCircle2 className="mr-1.5 size-3.5" />
@@ -380,10 +381,10 @@ export function VerificationQueueView({
                         setDecisionError(null);
                       }}
                       className={cn(
-                        "h-9 rounded-xl text-xs font-semibold cursor-pointer",
+                        "h-9 rounded-full px-4 text-xs font-semibold cursor-pointer",
                         selectedDecision === "clarify"
-                          ? "bg-[#9A6819] text-white"
-                          : "bg-[#FFF0D6] text-[#9A6819] hover:bg-[#FFE3B3]"
+                          ? "bg-[#B06000] text-white"
+                          : "bg-[#FEF7E0] text-[#B06000] hover:bg-[#FEEFC3]"
                       )}
                     >
                       <MessageSquareMore className="mr-1.5 size-3.5" />
@@ -397,10 +398,10 @@ export function VerificationQueueView({
                         setDecisionError(null);
                       }}
                       className={cn(
-                        "h-9 rounded-xl text-xs font-semibold cursor-pointer",
+                        "h-9 rounded-full px-4 text-xs font-semibold cursor-pointer",
                         selectedDecision === "reject"
-                          ? "bg-[#B42318] text-white"
-                          : "bg-[#FCE8E8] text-[#B42318] hover:bg-[#F9D4D4]"
+                          ? "bg-[#C5221F] text-white"
+                          : "bg-[#FCE8E6] text-[#C5221F] hover:bg-[#FAD2CF]"
                       )}
                     >
                       <XCircle className="mr-1.5 size-3.5" />
@@ -409,21 +410,21 @@ export function VerificationQueueView({
                   </div>
 
                   {selectedDecision && (
-                    <div className="rounded-xl border border-[#E8E8E6] bg-[#FAFAF8] p-3.5 space-y-2.5">
+                    <div className="rounded-xl border border-[#E8EAED] bg-[#F8F9FA] p-3.5 space-y-2.5">
                       <Textarea
                         value={comment}
                         onChange={(e) => setComment(e.target.value)}
                         placeholder={
                           selectedDecision === "approve"
-                            ? "Optional note..."
+                            ? "Optional approval note..."
                             : selectedDecision === "clarify"
-                              ? "What needs to be fixed or uploaded? (Required)"
+                              ? "What needs to be clarified or uploaded? (Required)"
                               : "Reason for rejection (Required)"
                         }
-                        className="min-h-16 rounded-xl border-[#E8E8E6] bg-white text-xs"
+                        className="min-h-16 rounded-xl border-[#E8EAED] bg-white text-xs"
                       />
                       {decisionError && (
-                        <p className="inline-flex items-center gap-1 text-xs text-[#B42318]">
+                        <p className="inline-flex items-center gap-1 text-xs text-[#C5221F]">
                           <AlertCircle className="size-3.5" />
                           {decisionError}
                         </p>
@@ -434,7 +435,7 @@ export function VerificationQueueView({
                           variant="outline"
                           size="sm"
                           onClick={() => setSelectedDecision(null)}
-                          className="h-8 rounded-xl border-[#E8E8E6] bg-white text-xs cursor-pointer"
+                          className="h-8 rounded-full border-[#DADCE0] bg-white px-3.5 text-xs cursor-pointer"
                         >
                           Cancel
                         </Button>
@@ -442,7 +443,7 @@ export function VerificationQueueView({
                           type="button"
                           size="sm"
                           onClick={handleSubmitDecision}
-                          className="h-8 rounded-xl bg-[#171717] text-xs font-medium text-white cursor-pointer"
+                          className="h-8 rounded-full bg-[#1A73E8] px-4 text-xs font-medium text-white hover:bg-[#1765CC] cursor-pointer"
                         >
                           {selectedDecision === "approve"
                             ? "Confirm Approval"
@@ -454,7 +455,7 @@ export function VerificationQueueView({
                     </div>
                   )}
                 </div>
-              </>
+              </div>
             )}
           </div>
         </div>
@@ -463,7 +464,7 @@ export function VerificationQueueView({
           title={title}
           data={scopedCases}
           columns={getVerificationCaseColumns()}
-          searchPlaceholder="Search ID..."
+          searchPlaceholder="Search case ID or anonymized ref..."
         />
       )}
 

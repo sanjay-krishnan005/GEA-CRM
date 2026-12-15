@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import { ProfileView } from "@/features/users/profile-view";
+import { AdminSettingsWorkspace } from "@/features/users/admin-settings-workspace";
 
-export const metadata: Metadata = { title: "Admin Settings" };
+export const metadata: Metadata = { title: "Admin Profile & Commissions" };
 
 export default function AdminSettingsPage() {
-  return <ProfileView role="master_admin" title="Governance & Settings" />;
+  return <AdminSettingsWorkspace />;
 }

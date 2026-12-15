@@ -1,9 +1,10 @@
 "use client";
 
 import React, { useState } from "react";
-import { Clock, Pencil, Plus, RefreshCw, ShieldCheck, Trash2 } from "lucide-react";
+import { Clock, Eye, Pencil, Plus, RefreshCw, ShieldCheck, Trash2 } from "lucide-react";
 import { MOCK_REVIEWERS } from "@/features/verification/mock-verification";
 import { PageHeader } from "@/components/common/page-header";
+import { ReviewerDetailSheet } from "@/components/common/reviewer-detail-sheet";
 import { EmptyState, SuccessBanner } from "@/components/common/state-panels";
 import { NeutralToneBadge } from "@/components/common/status-badge";
 import { Button } from "@/components/ui/button";
@@ -83,7 +84,7 @@ export function AdminVerificationTeamView() {
           <Button
             type="button"
             onClick={() => setAddOpen(true)}
-            className="h-9 rounded-xl bg-[#171717] text-xs font-medium text-white hover:bg-[#2B2B2B] cursor-pointer"
+            className="h-9 rounded-full bg-[#1A73E8] px-4 text-xs font-medium text-white hover:bg-[#1765CC] cursor-pointer"
           >
             <Plus className="mr-1.5 size-3.5" />
             Add Verification Member
@@ -170,9 +171,26 @@ export function AdminVerificationTeamView() {
                 </div>
               </div>
 
-              <div className="flex items-center gap-1.5 text-[11px] text-[#315FB8]">
-                <ShieldCheck className="size-3.5" />
-                Identity hidden from vendors
+              <div className="flex items-center justify-between gap-2 pt-1">
+                <span className="inline-flex items-center gap-1.5 text-[11px] text-[#1967D2]">
+                  <ShieldCheck className="size-3.5" />
+                  Identity hidden from vendors
+                </span>
+                <ReviewerDetailSheet
+                  reviewer={rev}
+                  role="master_admin"
+                  trigger={
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      className="h-8 rounded-full border-[#DADCE0] bg-white px-3 text-xs font-medium text-[#1F1F1F] hover:bg-[#F1F3F4] cursor-pointer"
+                    >
+                      <Eye className="mr-1 size-3.5 text-[#1A73E8]" />
+                      View Work
+                    </Button>
+                  }
+                />
               </div>
             </div>
           ))}

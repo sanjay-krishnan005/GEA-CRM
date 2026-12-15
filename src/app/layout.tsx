@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
-import { Geist_Mono, Inter } from "next/font/google";
+import { Geist_Mono, Plus_Jakarta_Sans } from "next/font/google";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { RoleProvider } from "@/features/authentication/role-context";
 import "./globals.css";
 
-const inter = Inter({
+const plusJakartaSans = Plus_Jakarta_Sans({
   variable: "--font-sans",
   subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
 });
 
 const geistMono = Geist_Mono({
@@ -27,9 +28,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${inter.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${plusJakartaSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col bg-[#F2F2F0] text-[#171717] selection:bg-[#171717] selection:text-white">
+      <body className="min-h-full flex flex-col bg-[#F8F9FA] text-[#1F1F1F] selection:bg-[#E8F0FE] selection:text-[#1967D2]">
         <TooltipProvider>
           <RoleProvider>{children}</RoleProvider>
         </TooltipProvider>

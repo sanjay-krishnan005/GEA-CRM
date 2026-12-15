@@ -58,19 +58,20 @@ export function getNextRequiredAction(
     }
   }
 
-  if (role === "sub_vendor") {
+  if (role === "read_master") {
     switch (status) {
       case "Draft":
-        return "Complete task";
+        return "Vendor draft";
       case "Submitted":
+        return "Awaiting assignment";
       case "Under Review":
-        return "Submitted";
+        return "In verification";
       case "Awaiting Clarification":
-        return "Fix & upload";
+        return "Vendor clarifying";
       case "Approved":
-        return "Done";
+        return "Approved";
       case "Rejected":
-        return "Closed";
+        return "Rejected";
     }
   }
 

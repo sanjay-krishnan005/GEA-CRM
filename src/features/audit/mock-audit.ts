@@ -1,5 +1,6 @@
 import type {
   AuditLogEntry,
+  DailyReportRow,
   NotificationItem,
   PaymentRecord,
 } from "@/types/crm";
@@ -110,13 +111,13 @@ export const MOCK_NOTIFICATIONS: NotificationItem[] = [
   },
   {
     id: "ntf-05",
-    role: "sub_vendor",
-    title: "Correction required on GEA-2026-000004",
-    description: "Upload a new versioned copy of Beneficial Ownership Annex B for Nordic Precision Logistics.",
+    role: "read_master",
+    title: "Daily audit summary & commission data synced",
+    description: "10 applications, 5 vendor profiles, and verification mappings are ready in read-only explorer.",
     timestamp: "2026-12-06T09:25:00Z",
-    category: "clarification",
+    category: "system",
     unread: true,
-    href: "/sub-vendor/corrections",
+    href: "/read-master/dashboard",
   },
   {
     id: "ntf-06",
@@ -191,4 +192,17 @@ export const MOCK_AUDIT_LOGS: AuditLogEntry[] = [
     details: "Expired IEC-62443 cybersecurity attestation.",
     confidentialityTag: "Restricted",
   },
+];
+
+export const MOCK_DAILY_REPORTS: DailyReportRow[] = [
+  { date: "2026-12-01", submitted: 3, reviewed: 2, approved: 1, clarifications: 1, commissionTotal: 1900 },
+  { date: "2026-12-02", submitted: 4, reviewed: 3, approved: 2, clarifications: 0, commissionTotal: 2650 },
+  { date: "2026-12-03", submitted: 5, reviewed: 4, approved: 2, clarifications: 1, commissionTotal: 3100 },
+  { date: "2026-12-04", submitted: 2, reviewed: 3, approved: 2, clarifications: 1, commissionTotal: 1850 },
+  { date: "2026-12-05", submitted: 6, reviewed: 4, approved: 3, clarifications: 1, commissionTotal: 4200 },
+  { date: "2026-12-06", submitted: 7, reviewed: 5, approved: 3, clarifications: 2, commissionTotal: 4850 },
+  { date: "2026-12-07", submitted: 3, reviewed: 4, approved: 3, clarifications: 0, commissionTotal: 2900 },
+  { date: "2026-12-08", submitted: 5, reviewed: 5, approved: 4, clarifications: 1, commissionTotal: 3750 },
+  { date: "2026-12-09", submitted: 4, reviewed: 3, approved: 2, clarifications: 1, commissionTotal: 2700 },
+  { date: "2026-12-10", submitted: 6, reviewed: 6, approved: 4, clarifications: 1, commissionTotal: 4600 },
 ];

@@ -30,31 +30,31 @@ const ROLE_FAQS: Record<UserRole, FaqItem[]> = {
   ],
   vendor: [
     {
-      question: "Do I need to create a sub-vendor to apply?",
+      question: "How do I submit a new application?",
       answer:
-        "No. Sub-vendors are completely optional. You can complete and submit the entire 5-step application yourself.",
+        "Click Create Application in the left menu, choose Student & Marksheets, Company Registration, or Partner Case, fill the details, upload documents, and submit.",
     },
     {
       question: "What happens if an application shows Action Required?",
       answer:
-        "Open the application, review the question from the verification team, update the requested information or file, and submit the updated version.",
+        "Open the application, review the clarification note from the verification team, update the requested information or file, and submit the updated version.",
     },
     {
-      question: "Are my drafts saved automatically?",
+      question: "Where can I import my University Commission Excel sheet?",
       answer:
-        "Yes. While using the 5-step application wizard, your progress is automatically saved so you can return later.",
+        "Open Profile from the left navigation bar to view or edit your bank/SWIFT summary and import .xlsx or .csv commission sheets.",
     },
   ],
-  sub_vendor: [
+  read_master: [
     {
-      question: "What work can I see in my workspace?",
+      question: "What can a Read Master access?",
       answer:
-        "You only see the applications and document requests assigned to you by your parent vendor.",
+        "Read Master has full read-only visibility across all vendors, applications, verification assignments, commission records, and daily reports from a unified explorer.",
     },
     {
-      question: "How do I fix a requested correction?",
+      question: "Can Read Master edit records or send notifications?",
       answer:
-        "Open the task marked Action Required, upload the corrected file as a new version, and submit it for review.",
+        "No. Read Master access is strictly view-only so audit oversight remains non-destructive.",
     },
   ],
   c_verification: [

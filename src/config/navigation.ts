@@ -17,25 +17,18 @@ export const ROLE_NAVIGATION: Record<UserRole, NavItem[]> = {
     { label: "Assign Verification", href: "/admin/assignments", icon: "GitPullRequest" },
     { label: "Audit Logs", href: "/admin/audit-logs", icon: "History" },
     { label: "Notifications", href: "/admin/notifications", icon: "Bell" },
-    { label: "Settings", href: "/admin/settings", icon: "Settings" },
+    { label: "Profile & Commissions", href: "/admin/settings", icon: "UserCircle" },
+  ],
+  read_master: [
+    { label: "Dashboard", href: "/read-master/dashboard", icon: "LayoutDashboard", primary: true },
   ],
   vendor: [
     { label: "Dashboard", href: "/vendor/dashboard", icon: "LayoutDashboard", primary: true },
     { label: "My Applications", href: "/vendor/applications", icon: "FileText", primary: true },
     { label: "Create Application", href: "/vendor/applications/new", icon: "FilePlus2", primary: true },
-    { label: "Sub-vendors", href: "/vendor/sub-vendors", icon: "Users", primary: true },
+    { label: "Profile", href: "/vendor/profile", icon: "UserCircle", primary: true },
     { label: "Help & Support", href: "/vendor/support", icon: "LifeBuoy", primary: true },
     { label: "Notifications", href: "/vendor/notifications", icon: "Bell" },
-    { label: "Profile & Account", href: "/vendor/profile", icon: "UserCircle" },
-  ],
-  sub_vendor: [
-    { label: "Dashboard", href: "/sub-vendor/dashboard", icon: "LayoutDashboard", primary: true },
-    { label: "My Applications", href: "/sub-vendor/assigned-applications", icon: "FileText", primary: true },
-    { label: "Create Application", href: "/sub-vendor/applications/new", icon: "FilePlus2", primary: true },
-    { label: "Help & Support", href: "/sub-vendor/support", icon: "LifeBuoy", primary: true },
-    { label: "Corrections Needed", href: "/sub-vendor/corrections", icon: "MessageSquareWarning" },
-    { label: "Notifications", href: "/sub-vendor/notifications", icon: "Bell" },
-    { label: "Profile & Account", href: "/sub-vendor/profile", icon: "UserCircle" },
   ],
   c_verification: [
     { label: "Dashboard", href: "/verification/dashboard", icon: "LayoutDashboard", primary: true },
@@ -46,14 +39,14 @@ export const ROLE_NAVIGATION: Record<UserRole, NavItem[]> = {
     { label: "Clarifications", href: "/verification/clarifications", icon: "MessageSquareQuestion" },
     { label: "Rejected", href: "/verification/rejected", icon: "XCircle" },
     { label: "Notifications", href: "/verification/notifications", icon: "Bell" },
-    { label: "Profile & Account", href: "/verification/profile", icon: "UserCircle" },
+    { label: "Profile", href: "/verification/profile", icon: "UserCircle" },
   ],
 };
 
 export function inferRoleFromPathname(pathname: string): UserRole | null {
   if (pathname.startsWith("/admin")) return "master_admin";
+  if (pathname.startsWith("/read-master")) return "read_master";
   if (pathname.startsWith("/vendor")) return "vendor";
-  if (pathname.startsWith("/sub-vendor")) return "sub_vendor";
   if (pathname.startsWith("/verification")) return "c_verification";
   return null;
 }

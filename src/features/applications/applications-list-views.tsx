@@ -6,7 +6,6 @@ import { MOCK_APPLICATIONS } from "@/features/applications/mock-applications";
 import { PageHeader } from "@/components/common/page-header";
 import {
   getAdminApplicationColumns,
-  getSubVendorApplicationColumns,
   getVendorApplicationColumns,
 } from "@/components/tables/application-columns";
 import { DataTable } from "@/components/tables/data-table";
@@ -46,7 +45,7 @@ export function VendorApplicationsListView() {
         actions={
           <Button
             render={<Link href="/vendor/applications/new" />}
-            className="h-9 rounded-xl bg-[#171717] text-xs font-medium text-white hover:bg-[#2B2B2B]"
+            className="h-9 rounded-full bg-[#1A73E8] px-4 text-xs font-medium text-white hover:bg-[#1765CC]"
           >
             <Plus className="mr-1.5 size-3.5" />
             Create Application
@@ -62,40 +61,12 @@ export function VendorApplicationsListView() {
         filterTabs={[
           { label: "All", value: "all" },
           { label: "Draft", value: "Draft" },
+          { label: "Submitted", value: "Submitted" },
           { label: "Under Review", value: "Under Review" },
           { label: "Action Required", value: "Awaiting Clarification" },
           { label: "Approved", value: "Approved" },
         ]}
         getRowFilterValue={(row) => row.status}
-      />
-    </div>
-  );
-}
-
-export function SubVendorApplicationsListView() {
-  const assignedApps = MOCK_APPLICATIONS.filter(
-    (app) => app.assignedSubVendorId === "sub-01"
-  );
-
-  return (
-    <div className="space-y-5">
-      <PageHeader
-        title="My Applications"
-        actions={
-          <Button
-            render={<Link href="/sub-vendor/applications/new" />}
-            className="h-9 rounded-xl bg-[#171717] text-xs font-medium text-white hover:bg-[#2B2B2B]"
-          >
-            <Plus className="mr-1.5 size-3.5" />
-            Create Application
-          </Button>
-        }
-      />
-      <DataTable
-        title="Applications"
-        data={assignedApps}
-        columns={getSubVendorApplicationColumns()}
-        searchPlaceholder="Search ID or title..."
       />
     </div>
   );

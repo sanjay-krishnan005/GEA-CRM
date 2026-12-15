@@ -37,7 +37,7 @@ export function RoleSwitcher({ compact = false }: { compact?: boolean }) {
       >
         <ArrowLeftRight className="hidden sm:inline size-3.5 shrink-0 text-[#777777]" />
         <span className="hidden md:inline text-[#777777]">Preview:</span>
-        <span className="font-semibold whitespace-nowrap">
+        <span className="max-w-[74px] sm:max-w-none truncate font-semibold whitespace-nowrap">
           {currentMeta.shortLabel}
         </span>
       </DropdownMenuTrigger>

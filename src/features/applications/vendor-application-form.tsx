@@ -22,7 +22,6 @@ import {
   Trash2,
   Upload,
 } from "lucide-react";
-import { MOCK_SUB_VENDORS } from "@/features/sub-vendors/mock-sub-vendors";
 import {
   applicationWizardSchema,
   type ApplicationWizardValues,
@@ -89,7 +88,6 @@ interface UploadedDocItem {
 const DEFAULT_VALUES: ApplicationWizardValues = {
   applicationType: "Student Dossier",
   title: "",
-  assignSubVendorId: "",
   b2bScopeSummary: "",
   studentFullName: "",
   dateOfBirth: "",
@@ -176,11 +174,7 @@ const STEP2_FIELDS: Array<keyof ApplicationWizardValues> = [
   "payoutCurrency",
 ];
 
-export function VendorApplicationForm({
-  actorRole = "vendor",
-}: {
-  actorRole?: "vendor" | "sub_vendor";
-}) {
+export function VendorApplicationForm() {
   const [currentStep, setCurrentStep] = useState(1);
   const [uploadedDocs, setUploadedDocs] = useState<UploadedDocItem[]>([]);
   const [customDocLabel, setCustomDocLabel] = useState("");
@@ -189,16 +183,8 @@ export function VendorApplicationForm({
   const [submittedAppId, setSubmittedAppId] = useState<string | null>(null);
   const [previewDoc, setPreviewDoc] = useState<PreviewableDocument | null>(null);
 
-  const subVendors = MOCK_SUB_VENDORS.filter(
-    (s) => s.parentVendorId === "vnd-001"
-  );
-
-  const dashboardHref =
-    actorRole === "sub_vendor" ? "/sub-vendor/dashboard" : "/vendor/dashboard";
-  const listHref =
-    actorRole === "sub_vendor"
-      ? "/sub-vendor/assigned-applications"
-      : "/vendor/applications";
+  const dashboardHref = "/vendor/dashboard";
+  const listHref = "/vendor/applications";
 
   const {
     register,
@@ -436,9 +422,9 @@ export function VendorApplicationForm({
                   <span
                     className={cn(
                       "flex size-6 items-center justify-center rounded-full text-xs font-semibold",
-                      isDone && "bg-[#DDF3E3] text-[#237A43]",
-                      isActive && "bg-[#171717] text-white",
-                      !isDone && !isActive && "bg-[#EFEFED] text-[#777777]"
+                      isDone && "bg-[#E6F4EA] text-[#137333]",
+                      isActive && "bg-[#1A73E8] text-white",
+                      !isDone && !isActive && "bg-[#F1F3F4] text-[#5F6368]"
                     )}
                   >
                     {isDone ? <Check className="size-3.5" /> : step.id}
@@ -1096,27 +1082,6 @@ export function VendorApplicationForm({
                 </>
               )}
 
-              {/* Optional Sub-vendor Assignment (Vendor only) */}
-              {actorRole === "vendor" && (
-                <div className="space-y-1 sm:col-span-2">
-                  <Label htmlFor="assignSubVendorId" className="text-xs font-medium">
-                    Assign to Sub-vendor (Optional)
-                  </Label>
-                  <select
-                    id="assignSubVendorId"
-                    className="h-9 w-full rounded-xl border border-[#E8E8E6] bg-[#FAFAFA] px-3 text-xs text-[#171717]"
-                    {...register("assignSubVendorId")}
-                  >
-                    <option value="">None (Self)</option>
-                    {subVendors.map((sub) => (
-                      <option key={sub.id} value={sub.fullName}>
-                        {sub.fullName}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              )}
-
               <div className="space-y-1 sm:col-span-2">
                 <Label htmlFor="b2bScopeSummary" className="text-xs font-medium">
                   Additional Notes (Optional)
@@ -1252,7 +1217,7 @@ export function VendorApplicationForm({
                   placeholder="Document name (e.g. 12th Marksheet, ID Card)..."
                   className="h-9 flex-1 rounded-xl border-[#E8E8E6] bg-white text-xs"
                 />
-                <label className="inline-flex h-9 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-[#171717] px-4 text-xs font-medium text-white hover:bg-[#2B2B2B]">
+                <label className="inline-flex h-9 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-full bg-[#1A73E8] px-4 text-xs font-medium text-white hover:bg-[#1765CC]">
                   <Upload className="size-3.5" />
                   Upload File(s)
                   <input
@@ -1451,7 +1416,7 @@ export function VendorApplicationForm({
             <Button
               type="button"
               onClick={handleContinue}
-              className="h-9 rounded-xl bg-[#171717] px-5 text-xs font-medium text-white hover:bg-[#2B2B2B] cursor-pointer"
+              className="h-9 rounded-full bg-[#1A73E8] px-5 text-xs font-medium text-white hover:bg-[#1765CC] cursor-pointer"
             >
               Continue
               <ArrowRight className="ml-1.5 size-3.5" />
@@ -1461,7 +1426,7 @@ export function VendorApplicationForm({
               type="button"
               disabled={uploadedDocs.length === 0}
               onClick={handleFinalSubmit}
-              className="h-9 rounded-xl bg-[#171717] px-5 text-xs font-medium text-white hover:bg-[#2B2B2B] disabled:opacity-45 cursor-pointer"
+              className="h-9 rounded-full bg-[#1A73E8] px-5 text-xs font-medium text-white hover:bg-[#1765CC] disabled:opacity-45 cursor-pointer"
             >
               <Send className="mr-1.5 size-3.5" />
               Submit Application

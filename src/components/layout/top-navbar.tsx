@@ -3,13 +3,7 @@
 import React, { useMemo, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import {
-  Bell,
-  LogOut,
-  Menu,
-  Search,
-  Settings,
-} from "lucide-react";
+import { Bell, LogOut, Menu, Search, Settings } from "lucide-react";
 import { ROLE_NAVIGATION } from "@/config/navigation";
 import { ROLE_METADATA } from "@/config/roles";
 import { useRoleContext } from "@/features/authentication/role-context";
@@ -17,6 +11,7 @@ import { MOCK_APPLICATIONS } from "@/features/applications/mock-applications";
 import { MOCK_NOTIFICATIONS } from "@/features/audit/mock-audit";
 import { BrandLogo } from "@/components/common/logo";
 import { RelativeTime } from "@/components/common/relative-time";
+import { LeftSidebarContent } from "@/components/layout/left-sidebar";
 import { NavIcon } from "@/components/layout/nav-icon";
 import { RoleSwitcher } from "@/components/layout/role-switcher";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
@@ -56,7 +51,6 @@ export function TopNavbar() {
 
   const roleMeta = ROLE_METADATA[activeRole];
   const navItems = ROLE_NAVIGATION[activeRole];
-  const primaryNav = navItems.filter((item) => item.primary);
   const secondaryNav = navItems.filter((item) => !item.primary);
 
   const notifications = useMemo(
@@ -70,8 +64,8 @@ export function TopNavbar() {
       ? "/admin/settings"
       : activeRole === "vendor"
         ? "/vendor/profile"
-        : activeRole === "sub_vendor"
-          ? "/sub-vendor/profile"
+        : activeRole === "read_master"
+          ? "/read-master/dashboard"
           : "/verification/profile";
 
   const notificationsHref =
@@ -79,8 +73,8 @@ export function TopNavbar() {
       ? "/admin/notifications"
       : activeRole === "vendor"
         ? "/vendor/notifications"
-        : activeRole === "sub_vendor"
-          ? "/sub-vendor/notifications"
+        : activeRole === "read_master"
+          ? "/read-master/dashboard"
           : "/verification/notifications";
 
   const searchResults = useMemo(() => {
@@ -88,19 +82,16 @@ export function TopNavbar() {
     const visibleApps =
       activeRole === "vendor"
         ? MOCK_APPLICATIONS.filter((a) => a.vendorId === "vnd-001")
-        : activeRole === "sub_vendor"
-          ? MOCK_APPLICATIONS.filter((a) => a.assignedSubVendorId === "sub-01")
-          : activeRole === "c_verification"
-            ? MOCK_APPLICATIONS.filter(
-                (a) => a.assignedReviewerId !== undefined && a.status !== "Draft"
-              )
-            : MOCK_APPLICATIONS;
+        : activeRole === "c_verification"
+          ? MOCK_APPLICATIONS.filter(
+              (a) => a.assignedReviewerId !== undefined && a.status !== "Draft"
+            )
+          : MOCK_APPLICATIONS;
 
     return visibleApps
       .filter((app) => {
         if (!q) return true;
         if (activeRole === "c_verification") {
-          // Strict confidentiality: never match or display vendor identity in C Verification search
           return (
             app.applicationId.toLowerCase().includes(q) ||
             app.anonymizedRef.toLowerCase().includes(q) ||
@@ -119,75 +110,31 @@ export function TopNavbar() {
 
   function getSearchResultTarget(): string {
     if (activeRole === "master_admin") return "/admin/applications";
+    if (activeRole === "read_master") return "/read-master/dashboard";
     if (activeRole === "vendor") return "/vendor/applications";
-    if (activeRole === "sub_vendor") return "/sub-vendor/assigned-applications";
     return "/verification/assigned-applications";
   }
 
   return (
-    <header className="crm-header sticky top-0 z-40 w-full">
-      <div className="mx-auto flex h-16 max-w-[1440px] items-center justify-between gap-2 sm:gap-3 px-2.5 sm:px-6 lg:px-8">
-        {/* Left: Mobile Drawer Trigger + Brand */}
-        <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
+    <header className="crm-header sticky top-0 z-40 w-full overflow-x-clip">
+      <div className="flex h-16 items-center justify-between gap-1.5 px-2.5 sm:gap-3 sm:px-5 lg:px-6">
+        {/* Left: Hamburger (Mobile) + Brand */}
+        <div className="flex items-center gap-1.5 sm:gap-3 min-w-0 shrink lg:w-56">
           <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
             <SheetTrigger
               aria-label="Open navigation menu"
-              className="inline-flex size-8 sm:size-9 items-center justify-center rounded-xl border border-[#E8E8E6] bg-white text-[#171717] hover:bg-[#F5F5F3] lg:hidden"
+              className="inline-flex size-8 sm:size-9 shrink-0 items-center justify-center rounded-full text-[#3C4043] hover:bg-[#F1F3F4] lg:hidden cursor-pointer"
             >
-              <Menu className="size-4" />
+              <Menu className="size-4 sm:size-5" />
             </SheetTrigger>
-            <SheetContent side="left" className="w-[300px] bg-[#F7F7F5] p-0">
-              <SheetHeader className="border-b border-[#E8E8E6] bg-white px-5 py-4">
+            <SheetContent side="left" className="w-[290px] bg-white p-0">
+              <SheetHeader className="border-b border-[#E8EAED] px-5 py-4">
                 <SheetTitle className="text-left">
                   <BrandLogo href={roleMeta.dashboardPath} />
                 </SheetTitle>
               </SheetHeader>
-              <div className="flex flex-col gap-5 p-4 overflow-y-auto">
-                <div className="rounded-2xl border border-[#E8E8E6] bg-white p-3">
-                  <p className="text-[11px] font-semibold uppercase tracking-wider text-[#777777]">
-                    Active Role Workspace
-                  </p>
-                  <p className="mt-1 text-sm font-semibold text-[#171717]">
-                    {roleMeta.label}
-                  </p>
-                  <p className="text-xs text-[#777777]">{activeUser.organizationName}</p>
-                </div>
-
-                <nav aria-label="Mobile Navigation" className="flex flex-col gap-1">
-                  {navItems.map((item) => {
-                    const isActive =
-                      pathname === item.href ||
-                      (item.href !== roleMeta.dashboardPath &&
-                        pathname.startsWith(item.href));
-                    return (
-                      <Link
-                        key={item.href}
-                        href={item.href}
-                        onClick={() => setMobileOpen(false)}
-                        className={cn(
-                          "flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors",
-                          isActive
-                            ? "bg-[#171717] text-white"
-                            : "text-[#555553] hover:bg-white hover:text-[#171717]"
-                        )}
-                      >
-                        <NavIcon name={item.icon} className="size-4" />
-                        {item.label}
-                      </Link>
-                    );
-                  })}
-                </nav>
-
-                <div className="border-t border-[#E8E8E6] pt-4">
-                  <Link
-                    href="/login"
-                    onClick={() => setMobileOpen(false)}
-                    className="flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-medium text-[#777777] hover:bg-white hover:text-[#171717]"
-                  >
-                    <LogOut className="size-4" />
-                    Sign out to Login
-                  </Link>
-                </div>
+              <div className="h-[calc(100vh-4.5rem)] overflow-y-auto">
+                <LeftSidebarContent onNavigate={() => setMobileOpen(false)} />
               </div>
             </SheetContent>
           </Sheet>
@@ -195,62 +142,50 @@ export function TopNavbar() {
           <BrandLogo href={roleMeta.dashboardPath} />
         </div>
 
-        {/* Center: Clean Horizontal Navigation Pill */}
-        <nav
-          aria-label="Primary Navigation"
-          className="hidden lg:flex items-center gap-1 rounded-full border border-[#E8E8E6] bg-[#F7F7F5]/90 p-1"
-        >
-          {primaryNav.map((item) => {
-            const isActive =
-              pathname === item.href ||
-              (item.href !== roleMeta.dashboardPath &&
-                pathname.startsWith(item.href));
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                className={cn(
-                  "inline-flex items-center gap-1.5 rounded-full px-3 xl:px-3.5 py-1.5 text-[13px] font-medium transition-all whitespace-nowrap",
-                  isActive
-                    ? "bg-[#171717] text-white shadow-xs"
-                    : "text-[#555553] hover:bg-white hover:text-[#171717]"
-                )}
-              >
-                {item.label}
-              </Link>
-            );
-          })}
-        </nav>
+        {/* Center-Left: Google-style rounded search bar */}
+        <div className="hidden md:flex flex-1 max-w-xl">
+          <button
+            type="button"
+            onClick={() => setSearchOpen(true)}
+            className="flex h-10 w-full items-center gap-3 rounded-full border border-transparent bg-[#F1F3F4] px-4 text-left text-xs text-[#5F6368] transition-all hover:bg-[#E8EAED]/80 focus-visible:bg-white focus-visible:border-[#DADCE0] focus-visible:shadow-sm cursor-pointer"
+          >
+            <Search className="size-4 shrink-0 text-[#5F6368]" />
+            <span className="truncate">
+              {activeRole === "c_verification"
+                ? "Search anonymized case reference or GEA ID..."
+                : "Search applications, vendors, or GEA ID..."}
+            </span>
+          </button>
+        </div>
 
-        {/* Right: Search, Notifications, Settings, Role Switcher, Profile */}
+        {/* Right Utility Icons */}
         <div className="flex items-center gap-1 sm:gap-2 shrink-0">
           <button
             type="button"
             onClick={() => setSearchOpen(true)}
             aria-label="Search CRM"
-            className="inline-flex size-8 sm:size-9 2xl:w-auto 2xl:px-3 items-center justify-center gap-2 rounded-full border border-[#E8E8E6] bg-white/90 text-xs text-[#777777] transition-colors hover:bg-[#F7F7F5] hover:text-[#171717] cursor-pointer"
+            className="inline-flex md:hidden size-8 sm:size-9 items-center justify-center rounded-full text-[#5F6368] hover:bg-[#F1F3F4] hover:text-[#1F1F1F] cursor-pointer"
           >
-            <Search className="size-3.5 shrink-0" />
-            <span className="hidden 2xl:inline whitespace-nowrap">Search ID or case...</span>
+            <Search className="size-4" />
           </button>
 
           {/* Notifications Dropdown */}
           <DropdownMenu>
             <DropdownMenuTrigger
               aria-label="Open notifications"
-              className="relative inline-flex size-8 sm:size-9 items-center justify-center rounded-full border border-[#E8E8E6] bg-white/90 text-[#171717] transition-colors hover:bg-[#F7F7F5] focus-visible:outline-none cursor-pointer"
+              className="relative inline-flex size-8 sm:size-9 items-center justify-center rounded-full text-[#5F6368] transition-colors hover:bg-[#F1F3F4] hover:text-[#1F1F1F] focus-visible:outline-none cursor-pointer"
             >
               <Bell className="size-4" />
               {unreadCount > 0 && (
-                <span className="absolute top-1.5 right-1.5 size-2 rounded-full bg-[#315FB8] ring-2 ring-white" />
+                <span className="absolute top-2 right-2 size-2 rounded-full bg-[#1A73E8] ring-2 ring-white" />
               )}
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-80 rounded-2xl p-2">
               <div className="flex items-center justify-between px-2 py-1.5">
-                <span className="text-xs font-semibold text-[#171717]">
+                <span className="text-xs font-semibold text-[#1F1F1F]">
                   Notifications
                 </span>
-                <span className="rounded-full bg-[#E6EEFF] px-2 py-0.5 text-[11px] font-medium text-[#315FB8]">
+                <span className="rounded-full bg-[#E8F0FE] px-2 py-0.5 text-[11px] font-medium text-[#1967D2]">
                   {unreadCount} new
                 </span>
               </div>
@@ -263,39 +198,45 @@ export function TopNavbar() {
                     className="flex flex-col items-start gap-0.5 rounded-xl px-2.5 py-2 cursor-pointer"
                   >
                     <div className="flex w-full items-center justify-between gap-2">
-                      <span className="text-xs font-semibold text-[#171717] line-clamp-1">
+                      <span className="text-xs font-semibold text-[#1F1F1F] line-clamp-1">
                         {note.title}
                       </span>
                       {note.unread && (
-                        <span className="size-1.5 shrink-0 rounded-full bg-[#315FB8]" />
+                        <span className="size-1.5 shrink-0 rounded-full bg-[#1A73E8]" />
                       )}
                     </div>
-                    <span className="text-[11px] leading-snug text-[#777777] line-clamp-2">
+                    <span className="text-[11px] leading-snug text-[#5F6368] line-clamp-2">
                       {note.description}
                     </span>
-                    <span className="text-[10px] text-[#999996]">
+                    <span className="text-[10px] text-[#80868B]">
                       <RelativeTime timestamp={note.timestamp} />
                     </span>
                   </DropdownMenuItem>
                 ))}
               </div>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem
-                onClick={() => router.push(notificationsHref)}
-                className="justify-center rounded-xl py-1.5 text-xs font-medium text-[#171717] cursor-pointer"
-              >
-                View all notifications
-              </DropdownMenuItem>
+              {activeRole !== "read_master" && (
+                <>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem
+                    onClick={() => router.push(notificationsHref)}
+                    className="justify-center rounded-xl py-1.5 text-xs font-medium text-[#1967D2] cursor-pointer"
+                  >
+                    View all notifications
+                  </DropdownMenuItem>
+                </>
+              )}
             </DropdownMenuContent>
           </DropdownMenu>
 
-          <Link
-            href={settingsHref}
-            aria-label="Settings and profile"
-            className="hidden sm:inline-flex size-9 items-center justify-center rounded-full border border-[#E8E8E6] bg-white/90 text-[#171717] transition-colors hover:bg-[#F7F7F5]"
-          >
-            <Settings className="size-4" />
-          </Link>
+          {activeRole !== "read_master" && (
+            <Link
+              href={settingsHref}
+              aria-label="Settings and profile"
+              className="hidden sm:inline-flex size-9 items-center justify-center rounded-full text-[#5F6368] transition-colors hover:bg-[#F1F3F4] hover:text-[#1F1F1F]"
+            >
+              <Settings className="size-4" />
+            </Link>
+          )}
 
           <RoleSwitcher />
 
@@ -303,28 +244,25 @@ export function TopNavbar() {
           <DropdownMenu>
             <DropdownMenuTrigger
               aria-label="User profile menu"
-              className="inline-flex items-center gap-2 rounded-full border border-[#E8E8E6] bg-white/90 p-0.5 sm:p-1 2xl:pr-2.5 transition-colors hover:bg-[#F7F7F5] focus-visible:outline-none cursor-pointer"
+              className="inline-flex items-center gap-2 rounded-full border border-[#E8EAED] bg-white p-0.5 sm:p-1 transition-colors hover:bg-[#F1F3F4] focus-visible:outline-none cursor-pointer"
             >
               <Avatar className="size-6 sm:size-7">
-                <AvatarFallback className="bg-[#171717] text-[10px] sm:text-[11px] font-semibold text-white">
+                <AvatarFallback className="bg-[#1A73E8] text-[10px] sm:text-[11px] font-semibold text-white">
                   {activeUser.avatarInitials}
                 </AvatarFallback>
               </Avatar>
-              <span className="hidden 2xl:inline text-xs font-medium text-[#171717] whitespace-nowrap">
-                {activeUser.fullName}
-              </span>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-60 rounded-2xl p-1.5">
+            <DropdownMenuContent align="end" className="w-64 rounded-2xl p-1.5">
               <div className="px-2.5 py-2">
-                <p className="text-xs font-semibold text-[#171717]">
+                <p className="text-xs font-semibold text-[#1F1F1F]">
                   {activeUser.fullName}
                 </p>
-                <p className="text-[11px] text-[#777777]">{activeUser.email}</p>
-                <p className="mt-1 text-[11px] font-medium text-[#315FB8]">
+                <p className="text-[11px] text-[#5F6368]">{activeUser.email}</p>
+                <p className="mt-1 text-[11px] font-medium text-[#1967D2]">
                   {roleMeta.label} · {activeUser.organizationName}
                 </p>
               </div>
-              <DropdownMenuSeparator />
+              {secondaryNav.length > 0 && <DropdownMenuSeparator />}
               {secondaryNav.map((item) => (
                 <DropdownMenuItem
                   key={item.href}
@@ -332,17 +270,17 @@ export function TopNavbar() {
                   className={cn(
                     "flex items-center gap-2 rounded-xl px-2.5 py-2 text-xs cursor-pointer",
                     pathname.startsWith(item.href) &&
-                      "bg-[#F2F2F0] font-semibold text-[#171717]"
+                      "bg-[#E8F0FE] font-semibold text-[#1967D2]"
                   )}
                 >
-                  <NavIcon name={item.icon} className="size-3.5 text-[#777777]" />
+                  <NavIcon name={item.icon} className="size-3.5 text-[#5F6368]" />
                   {item.label}
                 </DropdownMenuItem>
               ))}
               <DropdownMenuSeparator />
               <DropdownMenuItem
                 onClick={() => router.push("/login")}
-                className="flex items-center gap-2 rounded-xl px-2.5 py-2 text-xs text-[#B42318] cursor-pointer"
+                className="flex items-center gap-2 rounded-xl px-2.5 py-2 text-xs text-[#C5221F] cursor-pointer"
               >
                 <LogOut className="size-3.5" />
                 Sign Out
@@ -352,17 +290,17 @@ export function TopNavbar() {
         </div>
       </div>
 
-      {/* Global Role-Scoped Search Dialog */}
+      {/* Quick Search Dialog */}
       <Dialog open={searchOpen} onOpenChange={setSearchOpen}>
         <DialogContent className="sm:max-w-lg rounded-2xl bg-white p-5">
           <DialogHeader>
-            <DialogTitle className="text-base font-semibold text-[#171717]">
+            <DialogTitle className="text-base font-semibold text-[#1F1F1F]">
               Quick Search ({roleMeta.label})
             </DialogTitle>
-            <DialogDescription className="text-xs text-[#777777]">
+            <DialogDescription className="text-xs text-[#5F6368]">
               {activeRole === "c_verification"
                 ? "Search assigned anonymized references and GEA application IDs."
-                : "Search applications by GEA ID, title, or company."}
+                : "Search applications by GEA ID, title, or vendor organization."}
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-3 pt-1">
@@ -371,11 +309,11 @@ export function TopNavbar() {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="e.g. GEA-2026-000001..."
-              className="h-10 rounded-xl border-[#E8E8E6]"
+              className="h-10 rounded-xl border-[#E8EAED]"
             />
             <div className="max-h-64 space-y-1.5 overflow-y-auto">
               {searchResults.length === 0 ? (
-                <p className="py-6 text-center text-xs text-[#777777]">
+                <p className="py-6 text-center text-xs text-[#5F6368]">
                   No matching records in your current role scope.
                 </p>
               ) : (
@@ -387,22 +325,22 @@ export function TopNavbar() {
                       setSearchOpen(false);
                       router.push(getSearchResultTarget());
                     }}
-                    className="h-auto w-full justify-between rounded-xl px-3 py-2.5 text-left hover:bg-[#F4F4F2]"
+                    className="h-auto w-full justify-between rounded-xl px-3 py-2.5 text-left hover:bg-[#F1F3F4]"
                   >
                     <div className="flex flex-col items-start">
-                      <span className="font-mono text-xs font-semibold text-[#171717]">
+                      <span className="font-mono text-xs font-semibold text-[#1F1F1F]">
                         {item.applicationId}
                         {activeRole === "c_verification"
                           ? ` · ${item.anonymizedRef}`
                           : ""}
                       </span>
-                      <span className="text-xs text-[#777777]">
+                      <span className="text-xs text-[#5F6368]">
                         {activeRole === "c_verification"
                           ? `${item.title} (${item.businessCategory})`
                           : `${item.vendorCompanyName} — ${item.title}`}
                       </span>
                     </div>
-                    <span className="text-[11px] font-medium text-[#555553]">
+                    <span className="text-[11px] font-medium text-[#1967D2]">
                       {item.status}
                     </span>
                   </Button>

@@ -15,12 +15,12 @@ export const ROLE_METADATA: Record<UserRole, RoleMeta> = {
   master_admin: {
     role: "master_admin",
     label: "Master Admin",
-    shortLabel: "Admin",
-    badgeText: "Full Oversight",
+    shortLabel: "Master Admin",
+    badgeText: "Full Control",
     dashboardPath: "/admin/dashboard",
-    welcomeHeading: "Good morning, Admin",
+    welcomeHeading: "Master Admin",
     welcomeSubtext:
-      "Add vendors, track incoming applications, and assign verification reviewers in one place.",
+      "Manage vendors, review applications, oversee verification, and track daily reports.",
     defaultUser: {
       id: "usr-admin-01",
       fullName: "Elena Vance",
@@ -29,18 +29,38 @@ export const ROLE_METADATA: Record<UserRole, RoleMeta> = {
       organizationName: "GEA-SK Administration",
       avatarInitials: "EV",
       status: "Active",
-      lastActiveAt: "2026-12-07T09:15:00Z",
+      lastActiveAt: "2026-12-14T09:15:00Z",
+    },
+  },
+  read_master: {
+    role: "read_master",
+    label: "Read Master",
+    shortLabel: "Read Master",
+    badgeText: "Read-Only Access",
+    dashboardPath: "/read-master/dashboard",
+    welcomeHeading: "Read Master Workspace",
+    welcomeSubtext:
+      "Full read-only visibility across vendors, applications, verification status, and daily reports.",
+    defaultUser: {
+      id: "usr-read-01",
+      fullName: "Nadia Kapoor",
+      email: "n.kapoor@gea-sk.com",
+      role: "read_master",
+      organizationName: "GEA-SK Audit & Oversight",
+      avatarInitials: "NK",
+      status: "Active",
+      lastActiveAt: "2026-12-14T09:10:00Z",
     },
   },
   vendor: {
     role: "vendor",
     label: "Vendor",
     shortLabel: "Vendor",
-    badgeText: "Vendor Account",
+    badgeText: "Partner Account",
     dashboardPath: "/vendor/dashboard",
     welcomeHeading: "Welcome back",
     welcomeSubtext:
-      "Start a new application, track your review status, or respond to verification questions.",
+      "Submit applications, manage your profile ledger, and track review decisions.",
     defaultUser: {
       id: "usr-vnd-01",
       fullName: "Marcus Thorne",
@@ -49,28 +69,7 @@ export const ROLE_METADATA: Record<UserRole, RoleMeta> = {
       organizationName: "Nordic Precision Logistics",
       avatarInitials: "MT",
       status: "Active",
-      lastActiveAt: "2026-12-07T08:50:00Z",
-    },
-  },
-  sub_vendor: {
-    role: "sub_vendor",
-    label: "Sub-vendor",
-    shortLabel: "Sub-vendor",
-    badgeText: "Team Member",
-    dashboardPath: "/sub-vendor/dashboard",
-    welcomeHeading: "My Workspace",
-    welcomeSubtext:
-      "See the tasks assigned to you, upload required files, and submit completed work.",
-    defaultUser: {
-      id: "usr-sub-01",
-      fullName: "Priya Nair",
-      email: "p.nair@nordicprecision.io",
-      role: "sub_vendor",
-      organizationName: "Nordic Precision Logistics",
-      avatarInitials: "PN",
-      status: "Active",
-      lastActiveAt: "2026-12-07T08:30:00Z",
-      parentVendorId: "vnd-001",
+      lastActiveAt: "2026-12-14T08:50:00Z",
     },
   },
   c_verification: {
@@ -81,7 +80,7 @@ export const ROLE_METADATA: Record<UserRole, RoleMeta> = {
     dashboardPath: "/verification/dashboard",
     welcomeHeading: "Verification Workspace",
     welcomeSubtext:
-      "Review assigned applications step by step using confidential, anonymized records.",
+      "Review assigned applications using confidential anonymized records.",
     defaultUser: {
       id: "usr-ver-01",
       fullName: "Reviewer C-04",
@@ -90,15 +89,15 @@ export const ROLE_METADATA: Record<UserRole, RoleMeta> = {
       organizationName: "Independent Verification",
       avatarInitials: "C4",
       status: "Active",
-      lastActiveAt: "2026-12-07T09:05:00Z",
+      lastActiveAt: "2026-12-14T09:05:00Z",
     },
   },
 };
 
 export const ROLE_ORDER: UserRole[] = [
   "master_admin",
+  "read_master",
   "vendor",
-  "sub_vendor",
   "c_verification",
 ];
 
@@ -112,38 +111,38 @@ export interface StatusStyle {
 export const APPLICATION_STATUS_STYLES: Record<ApplicationStatus, StatusStyle> = {
   Draft: {
     label: "Draft",
-    bgClass: "bg-[#EFEFED]",
-    textClass: "text-[#555553]",
-    dotClass: "bg-[#888885]",
+    bgClass: "bg-[#F1F3F4]",
+    textClass: "text-[#5F6368]",
+    dotClass: "bg-[#80868B]",
   },
   Submitted: {
     label: "Submitted",
-    bgClass: "bg-[#E6EEFF]",
-    textClass: "text-[#315FB8]",
-    dotClass: "bg-[#315FB8]",
+    bgClass: "bg-[#E8F0FE]",
+    textClass: "text-[#1967D2]",
+    dotClass: "bg-[#1A73E8]",
   },
   "Under Review": {
     label: "Under Review",
-    bgClass: "bg-[#E6EEFF]",
-    textClass: "text-[#315FB8]",
-    dotClass: "bg-[#315FB8]",
+    bgClass: "bg-[#E8F0FE]",
+    textClass: "text-[#1967D2]",
+    dotClass: "bg-[#1A73E8]",
   },
   "Awaiting Clarification": {
     label: "Action Required",
-    bgClass: "bg-[#FFF0D6]",
-    textClass: "text-[#9A6819]",
-    dotClass: "bg-[#9A6819]",
+    bgClass: "bg-[#FEF7E0]",
+    textClass: "text-[#B06000]",
+    dotClass: "bg-[#F9AB00]",
   },
   Approved: {
     label: "Approved",
-    bgClass: "bg-[#DDF3E3]",
-    textClass: "text-[#237A43]",
-    dotClass: "bg-[#237A43]",
+    bgClass: "bg-[#E6F4EA]",
+    textClass: "text-[#137333]",
+    dotClass: "bg-[#1E8E3E]",
   },
   Rejected: {
     label: "Rejected",
-    bgClass: "bg-[#FCE8E8]",
-    textClass: "text-[#B42318]",
-    dotClass: "bg-[#B42318]",
+    bgClass: "bg-[#FCE8E6]",
+    textClass: "text-[#C5221F]",
+    dotClass: "bg-[#D93025]",
   },
 };

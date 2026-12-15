@@ -22,35 +22,35 @@ export function PageHeader({
   return (
     <div
       className={cn(
-        "flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between",
+        "flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between",
         className
       )}
     >
-      <div className="space-y-1.5">
-        <div className="flex flex-wrap items-center gap-2.5">
-          <h1 className="text-2xl font-semibold tracking-tight text-[#171717] sm:text-[26px]">
+      <div className="space-y-1">
+        <div className="flex flex-wrap items-center gap-2">
+          <h1 className="text-xl font-semibold tracking-tight text-[#1F1F1F] sm:text-[22px]">
             {title}
           </h1>
           {badgeText && (
-            <span className="inline-flex items-center rounded-full border border-[#E8E8E6] bg-white/80 px-2.5 py-0.5 text-xs font-medium text-[#555553]">
+            <span className="inline-flex items-center rounded-full border border-[#E8EAED] bg-white px-2.5 py-0.5 text-[11px] font-medium text-[#5F6368]">
               {badgeText}
             </span>
           )}
         </div>
         {description && (
-          <p className="max-w-2xl text-sm leading-relaxed text-[#777777]">
+          <p className="max-w-2xl text-xs leading-relaxed text-[#5F6368]">
             {description}
           </p>
         )}
         {confidentialityNote && (
-          <p className="inline-flex items-center gap-1.5 text-xs font-medium text-[#315FB8]">
+          <p className="inline-flex items-center gap-1.5 text-xs font-medium text-[#1967D2]">
             <Lock className="size-3.5" />
             {confidentialityNote}
           </p>
         )}
       </div>
       {actions && (
-        <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
           {actions}
         </div>
       )}
