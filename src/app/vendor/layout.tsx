@@ -1,6 +1,6 @@
 import React from "react";
-import { CrmShell } from "@/components/layout/crm-shell";
+import { VendorShell } from "@/components/layout/vendor-shell";
 
 export default function VendorLayout({ children }: { children: React.ReactNode }) {
-  return <CrmShell>{children}</CrmShell>;
+  return <VendorShell>{children}</VendorShell>;
 }

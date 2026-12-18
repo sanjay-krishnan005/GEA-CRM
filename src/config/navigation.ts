@@ -24,11 +24,13 @@ export const ROLE_NAVIGATION: Record<UserRole, NavItem[]> = {
   ],
   vendor: [
     { label: "Dashboard", href: "/vendor/dashboard", icon: "LayoutDashboard", primary: true },
-    { label: "My Applications", href: "/vendor/applications", icon: "FileText", primary: true },
-    { label: "Create Application", href: "/vendor/applications/new", icon: "FilePlus2", primary: true },
-    { label: "Profile", href: "/vendor/profile", icon: "UserCircle", primary: true },
-    { label: "Help & Support", href: "/vendor/support", icon: "LifeBuoy", primary: true },
-    { label: "Notifications", href: "/vendor/notifications", icon: "Bell" },
+    { label: "Course Finder", href: "/vendor/course-finder", icon: "Search", primary: true },
+    { label: "Applications", href: "/vendor/applications", icon: "FileText", primary: true },
+    { label: "Messages", href: "/vendor/messages", icon: "MessageSquare", primary: true },
+    { label: "Partner Universities", href: "/vendor/universities", icon: "Building2", primary: true },
+    { label: "Reports", href: "/vendor/reports", icon: "BarChart3", primary: true },
+    { label: "My Profile", href: "/vendor/profile", icon: "UserCircle" },
+    { label: "Login History", href: "/vendor/login-history", icon: "History" },
   ],
   c_verification: [
     { label: "Dashboard", href: "/verification/dashboard", icon: "LayoutDashboard", primary: true },

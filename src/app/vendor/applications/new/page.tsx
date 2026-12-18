@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import { VendorApplicationForm } from "@/features/applications/vendor-application-form";
+import { VendorNewApplicationPortal } from "@/features/vendor-portal/vendor-new-application-portal";
 
-export const metadata: Metadata = { title: "Create Application" };
+export const metadata: Metadata = { title: "New Student Application" };
 
-export default function VendorNewApplicationPage() {
-  return <VendorApplicationForm />;
+export default function NewVendorApplicationPage() {
+  return <VendorNewApplicationPortal />;
 }

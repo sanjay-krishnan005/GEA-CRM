@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import { ProfileView } from "@/features/users/profile-view";
+import { VendorProfilePortal } from "@/features/vendor-portal/vendor-profile-portal";
 
-export const metadata: Metadata = { title: "Vendor Profile" };
+export const metadata: Metadata = { title: "My Profile" };
 
 export default function VendorProfilePage() {
-  return <ProfileView role="vendor" title="Vendor Profile" />;
+  return <VendorProfilePortal />;
 }

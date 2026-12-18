@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import { VendorApplicationsListView } from "@/features/applications/applications-list-views";
+import { VendorApplicationsPortal } from "@/features/vendor-portal/vendor-applications-portal";
 
-export const metadata: Metadata = { title: "Vendor Applications" };
+export const metadata: Metadata = { title: "My Applications" };
 
 export default function VendorApplicationsPage() {
-  return <VendorApplicationsListView />;
+  return <VendorApplicationsPortal />;
 }

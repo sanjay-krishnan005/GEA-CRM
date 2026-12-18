@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import { VendorDashboardView } from "@/features/applications/vendor-dashboard-view";
+import { VendorDashboardPortal } from "@/features/vendor-portal/vendor-dashboard-portal";
 
 export const metadata: Metadata = { title: "Vendor Dashboard" };
 
 export default function VendorDashboardPage() {
-  return <VendorDashboardView />;
+  return <VendorDashboardPortal />;
 }
