@@ -76,41 +76,41 @@ export function VendorMessagesPortal() {
   }
 
   return (
-    <div className="rounded-lg border border-[#E5E7EB] bg-white overflow-hidden grid grid-cols-1 md:grid-cols-12 min-h-[540px]">
+    <div className="rounded-xl border border-[#E2E8F0] bg-white shadow-[0_1px_2px_rgba(15,23,42,0.03)] overflow-hidden grid grid-cols-1 md:grid-cols-12 min-h-[540px]">
       {/* Left Conversations Pane */}
-      <div className="border-b md:border-b-0 md:border-r border-[#E5E7EB] md:col-span-4 flex flex-col">
-        <div className="flex items-center justify-between border-b border-[#E5E7EB] px-4 py-3.5">
-          <div className="flex items-center gap-2 text-sm font-bold text-[#111111]">
-            <MessageSquare className="size-4" />
+      <div className="border-b md:border-b-0 md:border-r border-[#E2E8F0] md:col-span-4 flex flex-col">
+        <div className="flex items-center justify-between border-b border-[#E2E8F0] px-4 py-3.5">
+          <div className="flex items-center gap-2 text-sm font-bold text-[#0F172A]">
+            <MessageSquare className="size-4 text-[#2563EB]" />
             Conversations
           </div>
           <Button
             type="button"
             size="sm"
             onClick={() => setNewChatOpen(true)}
-            className="h-7 rounded-full bg-[#111111] px-3 text-[11px] font-medium text-white hover:bg-[#262626] cursor-pointer"
+            className="h-7 rounded-full bg-[#2563EB] px-3 text-[11px] font-semibold text-white hover:bg-[#1D4ED8] cursor-pointer"
           >
             <Plus className="mr-1 size-3" />
             New Chat
           </Button>
         </div>
 
-        <div className="border-b border-[#F3F4F6] p-3">
+        <div className="border-b border-[#F1F5F9] p-3">
           <div className="relative">
-            <Search className="pointer-events-none absolute top-1/2 left-3 size-3.5 -translate-y-1/2 text-[#9CA3AF]" />
+            <Search className="pointer-events-none absolute top-1/2 left-3 size-3.5 -translate-y-1/2 text-[#94A3B8]" />
             <Input
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search conversations..."
-              className="h-8.5 rounded-md border-[#E5E7EB] bg-[#F9FAFB] pl-8 text-xs"
+              className="h-8.5 rounded-full border-[#E2E8F0] bg-[#F8FAFC] pl-8 text-xs focus-visible:bg-white"
             />
           </div>
         </div>
 
-        <div className="flex-1 overflow-y-auto divide-y divide-[#F3F4F6]">
+        <div className="flex-1 overflow-y-auto divide-y divide-[#F1F5F9]">
           {filteredConversations.length === 0 ? (
-            <div className="flex flex-col items-center justify-center py-12 text-center text-xs text-[#6B7280]">
-              <MessageSquare className="mb-2 size-6 text-[#D1D5DB]" />
+            <div className="flex flex-col items-center justify-center py-12 text-center text-xs text-[#64748B]">
+              <MessageSquare className="mb-2 size-6 text-[#CBD5E1]" />
               No conversations found.
             </div>
           ) : (
@@ -121,18 +121,18 @@ export function VendorMessagesPortal() {
                 onClick={() => setSelectedId(conv.id)}
                 className={cn(
                   "w-full px-4 py-3 text-left transition-colors cursor-pointer",
-                  selectedId === conv.id ? "bg-[#F3F4F6]" : "hover:bg-[#F9FAFB]"
+                  selectedId === conv.id ? "bg-[#EFF6FF]" : "hover:bg-[#F8FAFC]"
                 )}
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="truncate text-xs font-semibold text-[#111111]">
+                  <span className="truncate text-xs font-semibold text-[#0F172A]">
                     {conv.recipient}
                   </span>
-                  <span className="text-[10px] text-[#6B7280] shrink-0">
+                  <span className="text-[10px] text-[#64748B] shrink-0">
                     {conv.updatedAt}
                   </span>
                 </div>
-                <p className="mt-0.5 truncate text-xs text-[#374151]">
+                <p className="mt-0.5 truncate text-xs text-[#475569]">
                   {conv.subject}
                 </p>
               </button>
@@ -145,45 +145,45 @@ export function VendorMessagesPortal() {
       <div className="md:col-span-8 flex flex-col">
         {!activeThread ? (
           <div className="flex flex-1 flex-col items-center justify-center gap-3 p-8 text-center">
-            <div className="flex size-12 items-center justify-center rounded-full bg-[#F3F4F6] text-[#9CA3AF]">
+            <div className="flex size-12 items-center justify-center rounded-full bg-[#EFF6FF] text-[#2563EB]">
               <MessageSquare className="size-5" />
             </div>
             <div>
-              <p className="text-sm font-bold text-[#111111]">
+              <p className="text-sm font-bold text-[#0F172A]">
                 Select a Conversation
               </p>
-              <p className="mt-0.5 text-xs text-[#6B7280]">
+              <p className="mt-0.5 text-xs text-[#64748B]">
                 Choose an existing thread from the left pane or start a new inquiry to get direct assistance.
               </p>
             </div>
             <Button
               type="button"
               onClick={() => setNewChatOpen(true)}
-              className="h-8 rounded-full bg-[#111111] px-4 text-xs font-medium text-white hover:bg-[#262626] cursor-pointer"
+              className="h-8 rounded-full bg-[#2563EB] px-4 text-xs font-semibold text-white hover:bg-[#1D4ED8] cursor-pointer"
             >
               Start New Conversation
             </Button>
           </div>
         ) : (
           <>
-            <div className="border-b border-[#E5E7EB] px-5 py-3.5">
-              <p className="text-xs font-bold text-[#111111]">
+            <div className="border-b border-[#E2E8F0] px-5 py-3.5">
+              <p className="text-xs font-bold text-[#0F172A]">
                 {activeThread.subject}
               </p>
-              <p className="text-[11px] text-[#6B7280]">
+              <p className="text-[11px] text-[#64748B]">
                 With {activeThread.recipient}
               </p>
             </div>
 
-            <div className="flex-1 overflow-y-auto p-5 space-y-3 bg-[#F9FAFB]">
+            <div className="flex-1 overflow-y-auto p-5 space-y-3 bg-[#F8FAFC]">
               {activeThread.messages.map((msg) => (
                 <div
                   key={msg.id}
                   className={cn(
-                    "max-w-lg rounded-lg border px-4 py-3 text-xs",
+                    "max-w-lg rounded-xl border px-4 py-3 text-xs",
                     msg.senderRole === "vendor"
-                      ? "ml-auto border-[#111111] bg-[#111111] text-white"
-                      : "border-[#E5E7EB] bg-white text-[#111111]"
+                      ? "ml-auto border-[#2563EB] bg-[#2563EB] text-white"
+                      : "border-[#E2E8F0] bg-white text-[#0F172A]"
                   )}
                 >
                   <div className="mb-1 flex items-center justify-between gap-4 text-[10px] opacity-75">
@@ -192,7 +192,7 @@ export function VendorMessagesPortal() {
                   </div>
                   <p className="leading-relaxed">{msg.body}</p>
                   {msg.attachmentName && (
-                    <p className="mt-2 inline-flex items-center gap-1 rounded bg-white/10 px-2 py-0.5 font-mono text-[10px]">
+                    <p className="mt-2 inline-flex items-center gap-1 rounded bg-white/15 px-2 py-0.5 font-mono text-[10px]">
                       <Paperclip className="size-3" />
                       {msg.attachmentName}
                     </p>
@@ -203,17 +203,17 @@ export function VendorMessagesPortal() {
 
             <form
               onSubmit={handleSendReply}
-              className="border-t border-[#E5E7EB] bg-white p-3 flex items-center gap-2"
+              className="border-t border-[#E2E8F0] bg-white p-3 flex items-center gap-2"
             >
               <Input
                 value={replyText}
                 onChange={(e) => setReplyText(e.target.value)}
                 placeholder="Write a reply..."
-                className="h-9 rounded-md border-[#E5E7EB] text-xs"
+                className="h-9 rounded-lg border-[#E2E8F0] text-xs"
               />
               <Button
                 type="submit"
-                className="h-9 rounded-md bg-[#111111] px-4 text-xs font-medium text-white hover:bg-[#262626] cursor-pointer"
+                className="h-9 rounded-lg bg-[#2563EB] px-4 text-xs font-semibold text-white hover:bg-[#1D4ED8] cursor-pointer"
               >
                 <Send className="mr-1.5 size-3.5" />
                 Send
@@ -225,16 +225,20 @@ export function VendorMessagesPortal() {
 
       {/* Start New Conversation Modal */}
       <Dialog open={newChatOpen} onOpenChange={setNewChatOpen}>
-        <DialogContent className="sm:max-w-md rounded-lg bg-white p-0 overflow-hidden border-[#E5E7EB]">
-          <div className="flex items-center justify-between bg-[#1F242D] px-5 py-3.5 text-white">
-            <DialogTitle className="flex items-center gap-2 text-xs font-semibold text-white">
-              <MessageSquare className="size-3.5" />
+        <DialogContent
+          showCloseButton={false}
+          className="sm:max-w-md rounded-xl bg-white p-0 overflow-hidden border-[#E2E8F0]"
+        >
+          <div className="flex items-center justify-between bg-[#EFF6FF] border-b border-[#DBEAFE] px-5 py-3.5 text-[#1E3A8A]">
+            <DialogTitle className="flex items-center gap-2 text-xs font-semibold text-[#1E3A8A]">
+              <MessageSquare className="size-3.5 text-[#2563EB]" />
               Start New Conversation
             </DialogTitle>
             <button
               type="button"
+              aria-label="Close modal"
               onClick={() => setNewChatOpen(false)}
-              className="text-white/70 hover:text-white cursor-pointer"
+              className="text-[#475569] hover:text-[#0F172A] cursor-pointer"
             >
               <X className="size-4" />
             </button>
@@ -327,7 +331,7 @@ export function VendorMessagesPortal() {
               </Button>
               <Button
                 type="submit"
-                className="h-8 rounded-md bg-[#1F242D] px-4 text-xs font-medium text-white hover:bg-[#111111] cursor-pointer"
+                className="h-8 rounded-lg bg-[#2563EB] px-4 text-xs font-semibold text-white hover:bg-[#1D4ED8] cursor-pointer"
               >
                 <Send className="mr-1.5 size-3" />
                 Start Conversation

@@ -360,20 +360,20 @@ export function VendorNewApplicationPortal() {
   return (
     <div className="space-y-5 pb-10">
       {/* Sticky Top Action Bar */}
-      <div className="sticky top-14 z-20 rounded-lg border border-[#E5E7EB] bg-white px-4 py-3 shadow-xs flex flex-wrap items-center justify-between gap-3">
+      <div className="sticky top-14 z-20 rounded-xl border border-[#E2E8F0] bg-white/95 backdrop-blur-sm px-5 py-3 shadow-[0_1px_3px_rgba(15,23,42,0.04)] flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           <Link
             href="/vendor/applications"
-            className="inline-flex h-8 items-center gap-1.5 rounded-md border border-[#E5E7EB] bg-white px-3 text-xs font-medium text-[#111111] hover:bg-[#F3F4F6]"
+            className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-[#E2E8F0] bg-white px-3 text-xs font-medium text-[#334155] hover:bg-[#F8FAFC]"
           >
             <ArrowLeft className="size-3.5" />
             Back
           </Link>
           <div>
-            <h1 className="text-sm font-bold text-[#111111]">
+            <h1 className="text-sm font-bold text-[#0F172A]">
               New Student Application
             </h1>
-            <p className="text-[11px] text-[#6B7280]">
+            <p className="text-[11px] text-[#64748B]">
               Complete student dossier &amp; document submission
             </p>
           </div>
@@ -383,7 +383,7 @@ export function VendorNewApplicationPortal() {
           <button
             type="button"
             onClick={() => handleSave("Draft")}
-            className="inline-flex h-8 items-center rounded-md border border-[#E5E7EB] bg-white px-3 text-xs font-medium text-[#111111] hover:bg-[#F3F4F6] cursor-pointer"
+            className="inline-flex h-8 items-center rounded-lg border border-[#E2E8F0] bg-white px-3 text-xs font-medium text-[#334155] hover:bg-[#F8FAFC] cursor-pointer"
           >
             <Save className="mr-1.5 size-3.5" />
             Save Draft
@@ -391,7 +391,7 @@ export function VendorNewApplicationPortal() {
           <button
             type="button"
             onClick={() => handleSave("Submit")}
-            className="inline-flex h-8 items-center rounded-md bg-[#111111] px-4 text-xs font-semibold text-white hover:bg-[#262626] cursor-pointer"
+            className="inline-flex h-8 items-center rounded-lg bg-[#2563EB] px-4 text-xs font-semibold text-white hover:bg-[#1D4ED8] shadow-xs cursor-pointer"
           >
             <Send className="mr-1.5 size-3.5" />
             Submit Application
@@ -400,36 +400,36 @@ export function VendorNewApplicationPortal() {
       </div>
 
       {formError && (
-        <div className="rounded-lg border border-[#FECACA] bg-[#FEF2F2] px-4 py-3 text-xs font-medium text-[#B91C1C]">
+        <div className="rounded-xl border border-[#FECACA] bg-[#FEF2F2] px-4 py-3 text-xs font-medium text-[#B91C1C]">
           {formError}
         </div>
       )}
 
       {/* AI Auto-Fill from Passport Card */}
-      <section className="rounded-lg border border-[#161B26] bg-white overflow-hidden">
-        <div className="flex items-center justify-between bg-[#161B26] px-4 py-2.5 text-white">
+      <section className="rounded-xl border border-[#BFDBFE] bg-white overflow-hidden shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+        <div className="flex items-center justify-between border-b border-[#BFDBFE] bg-[#EFF6FF] px-5 py-2.5 text-[#1E3A8A]">
           <span className="inline-flex items-center gap-2 text-xs font-semibold">
-            <Sparkles className="size-3.5 text-[#60A5FA]" />
+            <Sparkles className="size-3.5 text-[#2563EB]" />
             AI Auto-Fill from Passport
           </span>
-          <span className="rounded bg-[#1E3A8A]/80 px-2 py-0.5 text-[10px] font-semibold tracking-wider text-[#93C5FD]">
+          <span className="rounded-full border border-[#BFDBFE] bg-white px-2.5 py-0.5 text-[10px] font-semibold tracking-wider text-[#1D4ED8]">
             GEMINI FLASH AI
           </span>
         </div>
 
         <div className="p-4">
-          <label className="flex flex-col items-center justify-center rounded-md border border-dashed border-[#D1D5DB] bg-[#F9FAFB] px-4 py-6 text-center cursor-pointer hover:bg-[#F3F4F6]">
-            <div className="flex size-10 items-center justify-center rounded-full bg-[#4B5563] text-white">
+          <label className="flex flex-col items-center justify-center rounded-xl border border-dashed border-[#CBD5E1] bg-[#F8FAFC] px-4 py-6 text-center cursor-pointer hover:bg-[#EFF6FF]/40 hover:border-[#93C5FD] transition-colors">
+            <div className="flex size-10 items-center justify-center rounded-full bg-[#EFF6FF] text-[#2563EB]">
               <Upload className="size-4" />
             </div>
-            <p className="mt-2 text-xs font-medium text-[#111111]">
+            <p className="mt-2 text-xs font-medium text-[#0F172A]">
               Drop student passport here, or{" "}
               <span className="text-[#2563EB] underline">browse document</span>
             </p>
-            <p className="mt-1 text-[11px] text-[#6B7280]">
+            <p className="mt-1 text-[11px] text-[#64748B]">
               Supports Multi-page PDF or Photo (JPG, PNG, WEBP) • Max 15MB
             </p>
-            <p className="mt-0.5 text-[11px] text-[#9CA3AF]">
+            <p className="mt-0.5 text-[11px] text-[#94A3B8]">
               Reads Name, Passport Number, Date of Birth, Gender, Nationality &amp; Address (if present)
             </p>
             <input
@@ -449,13 +449,13 @@ export function VendorNewApplicationPortal() {
       </section>
 
       {/* 1. Personal Details */}
-      <section className="rounded-lg border border-[#E5E7EB] bg-white overflow-hidden">
-        <div className="flex items-center justify-between border-b border-[#E5E7EB] px-5 py-3">
-          <span className="inline-flex items-center gap-2 text-xs font-bold text-[#111111]">
-            <User className="size-3.5" />
+      <section className="rounded-xl border border-[#E2E8F0] bg-white overflow-hidden shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+        <div className="flex items-center justify-between border-b border-[#E2E8F0] px-5 py-3">
+          <span className="inline-flex items-center gap-2 text-xs font-bold text-[#0F172A]">
+            <User className="size-3.5 text-[#2563EB]" />
             1. Personal Details
           </span>
-          <span className="text-[11px] text-[#6B7280]">
+          <span className="text-[11px] text-[#64748B]">
             Student Identification &amp; Contact
           </span>
         </div>
@@ -591,13 +591,13 @@ export function VendorNewApplicationPortal() {
       </section>
 
       {/* 2. Academic Background & Qualifications */}
-      <section className="rounded-lg border border-[#E5E7EB] bg-white overflow-hidden">
-        <div className="flex items-center justify-between border-b border-[#E5E7EB] px-5 py-3">
-          <span className="inline-flex items-center gap-2 text-xs font-bold text-[#111111]">
-            <GraduationCap className="size-3.5" />
+      <section className="rounded-xl border border-[#E2E8F0] bg-white overflow-hidden shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+        <div className="flex items-center justify-between border-b border-[#E2E8F0] px-5 py-3">
+          <span className="inline-flex items-center gap-2 text-xs font-bold text-[#0F172A]">
+            <GraduationCap className="size-3.5 text-[#2563EB]" />
             2. Academic Background &amp; Qualifications
           </span>
-          <span className="text-[11px] text-[#6B7280]">
+          <span className="text-[11px] text-[#64748B]">
             Prior education history and English proficiency
           </span>
         </div>
@@ -706,12 +706,12 @@ export function VendorNewApplicationPortal() {
             )}
 
           {englishTestType === "IELTS" && (
-            <div className="sm:col-span-3 rounded-md border border-[#E5E7EB] bg-[#F9FAFB] p-4 space-y-4">
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E5E7EB] pb-2">
-                <span className="text-xs font-bold text-[#111111]">
+            <div className="sm:col-span-3 rounded-xl border border-[#BFDBFE] bg-[#EFF6FF]/50 p-4 space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#BFDBFE]/80 pb-2">
+                <span className="text-xs font-bold text-[#1E3A8A]">
                   IELTS Score Breakdown
                 </span>
-                <span className="text-[11px] text-[#6B7280]">
+                <span className="text-[11px] text-[#3B82F6]">
                   Enter band scores (0.0 – 9.0) &amp; TRF details
                 </span>
               </div>
@@ -836,13 +836,13 @@ export function VendorNewApplicationPortal() {
       </section>
 
       {/* 3. Application Preferences */}
-      <section className="rounded-lg border border-[#E5E7EB] bg-white overflow-hidden">
-        <div className="flex items-center justify-between border-b border-[#E5E7EB] px-5 py-3">
-          <span className="inline-flex items-center gap-2 text-xs font-bold text-[#111111]">
-            <Building2 className="size-3.5" />
+      <section className="rounded-xl border border-[#E2E8F0] bg-white overflow-hidden shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+        <div className="flex items-center justify-between border-b border-[#E2E8F0] px-5 py-3">
+          <span className="inline-flex items-center gap-2 text-xs font-bold text-[#0F172A]">
+            <Building2 className="size-3.5 text-[#2563EB]" />
             3. Application Preferences
           </span>
-          <span className="text-[11px] text-[#6B7280]">
+          <span className="text-[11px] text-[#64748B]">
             Target University, Study Level, Program &amp; Intake
           </span>
         </div>
@@ -972,31 +972,31 @@ export function VendorNewApplicationPortal() {
       </section>
 
       {/* 4. Document Management */}
-      <section className="rounded-lg border border-[#E5E7EB] bg-white overflow-hidden">
-        <div className="flex items-center justify-between border-b border-[#E5E7EB] px-5 py-3">
-          <span className="inline-flex items-center gap-2 text-xs font-bold text-[#111111]">
-            <FolderOpen className="size-3.5" />
+      <section className="rounded-xl border border-[#E2E8F0] bg-white overflow-hidden shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+        <div className="flex items-center justify-between border-b border-[#E2E8F0] px-5 py-3">
+          <span className="inline-flex items-center gap-2 text-xs font-bold text-[#0F172A]">
+            <FolderOpen className="size-3.5 text-[#2563EB]" />
             4. Document Management
           </span>
-          <span className="text-[11px] text-[#6B7280]">
+          <span className="text-[11px] text-[#64748B]">
             Upload required verification documents (PDF, JPG, PNG — Max 15MB each)
           </span>
         </div>
 
         <div className="p-5 space-y-5">
           {/* Active Requirements Checklist */}
-          <div className="rounded-md border border-[#E5E7EB] bg-[#F9FAFB] p-3.5 flex flex-wrap items-center justify-between gap-2">
+          <div className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-3.5 flex flex-wrap items-center justify-between gap-2">
             <div className="space-y-2">
-              <p className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#111111]">
-                <FileCheck className="size-3.5" />
+              <p className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0F172A]">
+                <FileCheck className="size-3.5 text-[#2563EB]" />
                 Active Document Requirements Checklist:
               </p>
               <div className="flex flex-wrap items-center gap-2 text-[11px]">
                 <span
                   className={
                     slotFiles.passport
-                      ? "inline-flex items-center gap-1 rounded bg-[#111111] px-2.5 py-1 font-medium text-white"
-                      : "inline-flex items-center gap-1 rounded border border-[#D1D5DB] bg-white px-2.5 py-1 font-medium text-[#111111]"
+                      ? "inline-flex items-center gap-1 rounded-full bg-[#2563EB] px-2.5 py-1 font-medium text-white"
+                      : "inline-flex items-center gap-1 rounded-full border border-[#CBD5E1] bg-white px-2.5 py-1 font-medium text-[#334155]"
                   }
                 >
                   <Check className="size-3" />
@@ -1005,8 +1005,8 @@ export function VendorNewApplicationPortal() {
                 <span
                   className={
                     slotFiles.aadhaar
-                      ? "inline-flex items-center gap-1 rounded bg-[#111111] px-2.5 py-1 font-medium text-white"
-                      : "inline-flex items-center gap-1 rounded border border-[#E5E7EB] bg-white px-2.5 py-1 text-[#4B5563]"
+                      ? "inline-flex items-center gap-1 rounded-full bg-[#2563EB] px-2.5 py-1 font-medium text-white"
+                      : "inline-flex items-center gap-1 rounded-full border border-[#E2E8F0] bg-white px-2.5 py-1 text-[#64748B]"
                   }
                 >
                   Aadhaar Card (Optional)
@@ -1015,8 +1015,8 @@ export function VendorNewApplicationPortal() {
                   <span
                     className={
                       slotFiles.english
-                        ? "inline-flex items-center gap-1 rounded bg-[#111111] px-2.5 py-1 font-medium text-white"
-                        : "inline-flex items-center gap-1 rounded border border-[#D1D5DB] bg-white px-2.5 py-1 font-medium text-[#111111]"
+                        ? "inline-flex items-center gap-1 rounded-full bg-[#2563EB] px-2.5 py-1 font-medium text-white"
+                        : "inline-flex items-center gap-1 rounded-full border border-[#CBD5E1] bg-white px-2.5 py-1 font-medium text-[#334155]"
                     }
                   >
                     <Check className="size-3" />
@@ -1025,7 +1025,7 @@ export function VendorNewApplicationPortal() {
                 )}
               </div>
             </div>
-            <span className="rounded bg-[#4B5563] px-2.5 py-1 text-[10px] font-semibold text-white">
+            <span className="rounded-full bg-[#EFF6FF] border border-[#BFDBFE] px-2.5 py-1 text-[10px] font-semibold text-[#1D4ED8]">
               Universal Standard
             </span>
           </div>
@@ -1192,7 +1192,7 @@ export function VendorNewApplicationPortal() {
         <button
           type="button"
           onClick={() => handleSave("Draft")}
-          className="inline-flex h-9 items-center rounded-md border border-[#E5E7EB] bg-white px-4 text-xs font-medium text-[#111111] hover:bg-[#F3F4F6] cursor-pointer"
+          className="inline-flex h-9 items-center rounded-lg border border-[#E2E8F0] bg-white px-4 text-xs font-medium text-[#334155] hover:bg-[#F8FAFC] cursor-pointer"
         >
           <Save className="mr-1.5 size-3.5" />
           Save Draft
@@ -1200,7 +1200,7 @@ export function VendorNewApplicationPortal() {
         <button
           type="button"
           onClick={() => handleSave("Submit")}
-          className="inline-flex h-9 items-center rounded-md bg-[#111111] px-5 text-xs font-semibold text-white hover:bg-[#262626] cursor-pointer"
+          className="inline-flex h-9 items-center rounded-lg bg-[#2563EB] px-5 text-xs font-semibold text-white hover:bg-[#1D4ED8] shadow-xs cursor-pointer"
         >
           <Send className="mr-1.5 size-3.5" />
           Submit Application

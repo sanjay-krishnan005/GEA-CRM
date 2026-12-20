@@ -9,6 +9,7 @@ import {
   Building2,
   ChevronDown,
   FileText,
+  GraduationCap,
   History,
   Home,
   LogOut,
@@ -88,21 +89,25 @@ function VendorSidebarNav({ onNavigate }: { onNavigate?: () => void }) {
   const pathname = usePathname();
 
   return (
-    <div className="flex h-full flex-col bg-[#0B0B0B] text-white select-none">
-      <div className="flex h-14 items-center border-b border-white/10 px-4">
+    <div className="flex h-full flex-col border-r border-[#E2E8F0] bg-white text-[#0F172A] select-none">
+      <div className="flex h-14 items-center gap-2.5 border-b border-[#E2E8F0] px-4">
+        <div className="flex size-7 items-center justify-center rounded-lg bg-[#2563EB] text-white">
+          <GraduationCap className="size-4" />
+        </div>
         <Link
           href="/vendor/dashboard"
           onClick={onNavigate}
-          className="text-sm font-semibold tracking-tight text-white"
+          className="text-sm font-bold tracking-tight text-[#0F172A]"
         >
-          GEA-SK <span className="text-xs font-normal text-white/60">Vendor</span>
+          GEA-SK{" "}
+          <span className="text-xs font-medium text-[#64748B]">Vendor</span>
         </Link>
       </div>
 
       <div className="flex-1 overflow-y-auto px-3 py-4 space-y-5">
         {VENDOR_SIDEBAR_GROUPS.map((group) => (
           <div key={group.heading} className="space-y-1">
-            <p className="px-2.5 pb-1 text-[10px] font-semibold uppercase tracking-wider text-white/40">
+            <p className="px-3 pb-1 text-[10px] font-semibold uppercase tracking-wider text-[#94A3B8]">
               {group.heading}
             </p>
             {group.items.map((item) => {
@@ -122,16 +127,16 @@ function VendorSidebarNav({ onNavigate }: { onNavigate?: () => void }) {
                   href={item.href}
                   onClick={onNavigate}
                   className={cn(
-                    "flex items-center gap-2.5 rounded-md px-2.5 py-2 text-[13px] font-medium transition-colors",
+                    "flex items-center gap-2.5 rounded-xl px-3 py-2 text-[13px] font-medium transition-colors",
                     isActive
-                      ? "bg-[#1C1C1C] text-white"
-                      : "text-[#A1A1AA] hover:bg-white/5 hover:text-white"
+                      ? "bg-[#EFF6FF] font-semibold text-[#1D4ED8]"
+                      : "text-[#475569] hover:bg-[#F8FAFC] hover:text-[#0F172A]"
                   )}
                 >
                   <Icon
                     className={cn(
                       "size-4 shrink-0",
-                      isActive ? "text-white" : "text-[#71717A]"
+                      isActive ? "text-[#2563EB]" : "text-[#64748B]"
                     )}
                   />
                   <span className="truncate">{item.label}</span>
@@ -193,9 +198,9 @@ function VendorShellInner({ children }: { children: React.ReactNode }) {
   const unreadMessages = conversations.filter((c) => c.unread).length;
 
   return (
-    <div className="min-h-screen flex bg-[#F8F9FA] text-[#111111]">
-      {/* Desktop Fixed Dark Left Rail */}
-      <aside className="hidden lg:block w-56 shrink-0 bg-[#0B0B0B]">
+    <div className="min-h-screen flex bg-[#F8FAFC] text-[#0F172A]">
+      {/* Desktop Clean Light Left Sidebar */}
+      <aside className="hidden lg:block w-56 shrink-0 bg-white">
         <div className="sticky top-0 h-screen">
           <VendorSidebarNav />
         </div>
@@ -204,16 +209,16 @@ function VendorShellInner({ children }: { children: React.ReactNode }) {
       {/* Main Column */}
       <div className="flex flex-1 flex-col min-w-0">
         {/* Crisp White Top Header */}
-        <header className="sticky top-0 z-30 flex h-14 items-center justify-between gap-3 border-b border-[#E5E7EB] bg-white px-4 sm:px-6">
+        <header className="sticky top-0 z-30 flex h-14 items-center justify-between gap-3 border-b border-[#E2E8F0] bg-white/95 backdrop-blur-sm px-4 sm:px-6">
           <div className="flex flex-1 items-center gap-2.5 min-w-0">
             <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
               <SheetTrigger
                 aria-label="Open vendor navigation"
-                className="inline-flex size-8 items-center justify-center rounded-md border border-[#E5E7EB] text-[#111111] hover:bg-[#F3F4F6] lg:hidden cursor-pointer"
+                className="inline-flex size-8 items-center justify-center rounded-lg border border-[#E2E8F0] text-[#0F172A] hover:bg-[#F8FAFC] lg:hidden cursor-pointer"
               >
                 <Menu className="size-4" />
               </SheetTrigger>
-              <SheetContent side="left" className="w-60 bg-[#0B0B0B] p-0 border-r-0">
+              <SheetContent side="left" className="w-60 bg-white p-0">
                 <SheetHeader className="sr-only">
                   <SheetTitle>Vendor Navigation</SheetTitle>
                 </SheetHeader>
@@ -221,19 +226,19 @@ function VendorShellInner({ children }: { children: React.ReactNode }) {
               </SheetContent>
             </Sheet>
 
-            {/* Left Search Box */}
+            {/* Soft Rounded Search Bar */}
             <div className="relative w-full max-w-sm">
-              <Search className="pointer-events-none absolute top-1/2 left-3 size-3.5 -translate-y-1/2 text-[#9CA3AF]" />
+              <Search className="pointer-events-none absolute top-1/2 left-3.5 size-3.5 -translate-y-1/2 text-[#64748B]" />
               <Input
                 value={searchQuery}
                 onFocus={() => setSearchFocused(true)}
                 onBlur={() => setTimeout(() => setSearchFocused(false), 150)}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search applications, courses, universities..."
-                className="h-9 rounded-md border-[#E5E7EB] bg-[#F9FAFB] pl-8 text-xs focus-visible:bg-white"
+                className="h-9 rounded-full border-[#E2E8F0] bg-[#F1F5F9] pl-9 text-xs focus-visible:bg-white focus-visible:border-[#93C5FD]"
               />
               {searchFocused && searchHits.length > 0 && (
-                <div className="absolute top-10 left-0 z-40 w-full rounded-md border border-[#E5E7EB] bg-white py-1 shadow-lg">
+                <div className="absolute top-10 left-0 z-40 w-full rounded-xl border border-[#E2E8F0] bg-white py-1 shadow-lg">
                   {searchHits.map((hit, idx) => (
                     <button
                       key={`${hit.href}-${idx}`}
@@ -242,12 +247,12 @@ function VendorShellInner({ children }: { children: React.ReactNode }) {
                         router.push(hit.href);
                         setSearchQuery("");
                       }}
-                      className="flex w-full flex-col px-3 py-2 text-left hover:bg-[#F3F4F6] cursor-pointer"
+                      className="flex w-full flex-col px-3.5 py-2 text-left hover:bg-[#F8FAFC] cursor-pointer"
                     >
-                      <span className="text-xs font-semibold text-[#111111]">
+                      <span className="text-xs font-semibold text-[#0F172A]">
                         {hit.title}
                       </span>
-                      <span className="text-[11px] text-[#6B7280]">
+                      <span className="text-[11px] text-[#64748B]">
                         {hit.subtitle}
                       </span>
                     </button>
@@ -266,60 +271,60 @@ function VendorShellInner({ children }: { children: React.ReactNode }) {
             <Link
               href="/vendor/messages"
               aria-label="Notifications & Messages"
-              className="relative inline-flex size-8 items-center justify-center rounded-full text-[#4B5563] hover:bg-[#F3F4F6]"
+              className="relative inline-flex size-8 items-center justify-center rounded-full text-[#475569] hover:bg-[#F1F5F9]"
             >
               <Bell className="size-4" />
               {unreadMessages > 0 && (
-                <span className="absolute top-1.5 right-1.5 size-1.5 rounded-full bg-[#111111]" />
+                <span className="absolute top-1.5 right-1.5 size-1.5 rounded-full bg-[#2563EB]" />
               )}
             </Link>
 
             <DropdownMenu>
-              <DropdownMenuTrigger className="inline-flex items-center gap-2 rounded-full py-1 pl-1 pr-2 hover:bg-[#F3F4F6] focus-visible:outline-none cursor-pointer">
+              <DropdownMenuTrigger className="inline-flex items-center gap-2 rounded-full py-1 pl-1 pr-2 hover:bg-[#F1F5F9] focus-visible:outline-none cursor-pointer">
                 <Avatar className="size-8">
-                  <AvatarFallback className="bg-[#0B0B0B] text-xs font-semibold text-white">
+                  <AvatarFallback className="bg-[#2563EB] text-xs font-semibold text-white">
                     {profile.avatarInitials}
                   </AvatarFallback>
                 </Avatar>
                 <div className="hidden md:flex flex-col items-start text-left leading-tight">
-                  <span className="text-xs font-semibold text-[#111111]">
+                  <span className="text-xs font-semibold text-[#0F172A]">
                     {profile.vendorName}
                   </span>
-                  <span className="text-[10px] text-[#6B7280]">
+                  <span className="text-[10px] text-[#64748B]">
                     {profile.fullName} ({profile.roleLabel})
                   </span>
                 </div>
-                <ChevronDown className="hidden md:inline size-3.5 text-[#6B7280]" />
+                <ChevronDown className="hidden md:inline size-3.5 text-[#64748B]" />
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-56 rounded-lg p-1.5">
+              <DropdownMenuContent align="end" className="w-56 rounded-xl p-1.5">
                 <div className="px-2.5 py-2">
-                  <p className="text-xs font-semibold text-[#111111]">
+                  <p className="text-xs font-semibold text-[#0F172A]">
                     {profile.vendorName}
                   </p>
-                  <p className="text-[11px] text-[#6B7280]">
+                  <p className="text-[11px] text-[#64748B]">
                     {profile.fullName} · {profile.roleLabel}
                   </p>
-                  <p className="text-[11px] text-[#6B7280]">{profile.email}</p>
+                  <p className="text-[11px] text-[#64748B]">{profile.email}</p>
                 </div>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem
                   onClick={() => router.push("/vendor/profile")}
-                  className="flex items-center gap-2 rounded-md px-2.5 py-2 text-xs cursor-pointer"
+                  className="flex items-center gap-2 rounded-lg px-2.5 py-2 text-xs cursor-pointer"
                 >
-                  <User className="size-3.5 text-[#6B7280]" />
+                  <User className="size-3.5 text-[#64748B]" />
                   My Profile
                 </DropdownMenuItem>
                 <DropdownMenuItem
                   onClick={() => router.push("/vendor/login-history")}
-                  className="flex items-center gap-2 rounded-md px-2.5 py-2 text-xs cursor-pointer"
+                  className="flex items-center gap-2 rounded-lg px-2.5 py-2 text-xs cursor-pointer"
                 >
-                  <History className="size-3.5 text-[#6B7280]" />
+                  <History className="size-3.5 text-[#64748B]" />
                   Login History
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem
                   onClick={() => router.push("/login")}
-                  className="flex items-center gap-2 rounded-md px-2.5 py-2 text-xs text-[#DC2626] cursor-pointer"
+                  className="flex items-center gap-2 rounded-lg px-2.5 py-2 text-xs text-[#DC2626] cursor-pointer"
                 >
                   <LogOut className="size-3.5" />
                   Sign Out

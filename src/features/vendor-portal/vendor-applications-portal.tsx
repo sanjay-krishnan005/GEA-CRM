@@ -48,7 +48,7 @@ export function VendorApplicationsPortal() {
         label: "TOTAL APPLICATIONS",
         value: applications.length,
         filter: "all",
-        valueColor: "text-[#111111]",
+        valueColor: "text-[#0F172A]",
       },
       {
         label: "PENDING VERIFICATION",
@@ -60,7 +60,7 @@ export function VendorApplicationsPortal() {
         label: "RESUBMIT REQUESTED",
         value: countOf("Resubmit Requested"),
         filter: "Resubmit Requested",
-        valueColor: "text-[#111111]",
+        valueColor: "text-[#D97706]",
       },
       {
         label: "VERIFIED BY GEA-SK",
@@ -84,7 +84,7 @@ export function VendorApplicationsPortal() {
         label: "DRAFTS",
         value: countOf("Draft"),
         filter: "Draft",
-        valueColor: "text-[#111111]",
+        valueColor: "text-[#475569]",
       },
     ];
   }, [applications]);
@@ -131,17 +131,17 @@ export function VendorApplicationsPortal() {
       {/* Header */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-xl font-bold text-[#111111]">My Applications</h1>
-          <p className="text-xs text-[#6B7280]">
+          <h1 className="text-xl font-bold text-[#0F172A]">My Applications</h1>
+          <p className="text-xs text-[#64748B]">
             Track, submit, and manage your students&apos; university applications and admission offers.
           </p>
         </div>
         <Link
           href="/vendor/applications/new"
-          className="inline-flex h-9 items-center gap-1.5 rounded-md bg-[#111111] px-4 text-[11px] font-semibold uppercase tracking-wider text-white hover:bg-[#262626]"
+          className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#2563EB] px-4 text-xs font-semibold text-white hover:bg-[#1D4ED8]"
         >
           <Plus className="size-3.5" />
-          NEW STUDENT APPLICATION
+          New Student Application
         </Link>
       </div>
 
@@ -159,13 +159,13 @@ export function VendorApplicationsPortal() {
                 setAppliedStatus(card.filter);
               }}
               className={cn(
-                "rounded-lg bg-white p-4 text-left transition-all cursor-pointer",
+                "rounded-xl bg-white p-4 text-left transition-all cursor-pointer shadow-[0_1px_2px_rgba(15,23,42,0.03)]",
                 isSelected
-                  ? "border-2 border-[#111111]"
-                  : "border border-[#E5E7EB] hover:border-[#9CA3AF]"
+                  ? "border-2 border-[#2563EB] bg-[#EFF6FF]/40"
+                  : "border border-[#E2E8F0] hover:border-[#94A3B8]"
               )}
             >
-              <p className="text-[10px] font-semibold uppercase tracking-wider text-[#6B7280] leading-tight">
+              <p className="text-[10px] font-semibold uppercase tracking-wider text-[#64748B] leading-tight">
                 {card.label}
               </p>
               <p className={cn("mt-2 text-2xl font-bold tabular-nums", card.valueColor)}>
@@ -179,14 +179,14 @@ export function VendorApplicationsPortal() {
       {/* Filter Bar */}
       <form
         onSubmit={handleApplyFilter}
-        className="rounded-lg border border-[#E5E7EB] bg-white p-4 grid grid-cols-1 gap-3 md:grid-cols-12 items-end"
+        className="rounded-xl border border-[#E2E8F0] bg-white p-4 shadow-[0_1px_2px_rgba(15,23,42,0.03)] grid grid-cols-1 gap-3 md:grid-cols-12 items-end"
       >
         <div className="md:col-span-5 space-y-1">
-          <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#6B7280]">
+          <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#64748B]">
             SEARCH
           </label>
           <div className="relative">
-            <Search className="pointer-events-none absolute top-1/2 left-3 size-3.5 -translate-y-1/2 text-[#9CA3AF]" />
+            <Search className="pointer-events-none absolute top-1/2 left-3 size-3.5 -translate-y-1/2 text-[#94A3B8]" />
             <Input
               value={searchInput}
               onChange={(e) => {
@@ -194,20 +194,20 @@ export function VendorApplicationsPortal() {
                 setAppliedSearch(e.target.value);
               }}
               placeholder="Student name, passport, app #..."
-              className="h-9 rounded-md border-[#E5E7EB] pl-8 text-xs"
+              className="h-9 rounded-lg border-[#E2E8F0] bg-[#F8FAFC] pl-8 text-xs focus-visible:bg-white"
             />
           </div>
         </div>
 
         <div className="md:col-span-3 space-y-1">
-          <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#6B7280]">
+          <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#64748B]">
             STATUS
           </label>
           <select
             aria-label="Filter status"
             value={statusSelect}
             onChange={(e) => setStatusSelect(e.target.value)}
-            className="h-9 w-full rounded-md border border-[#E5E7EB] bg-white px-3 text-xs text-[#111111]"
+            className="h-9 w-full rounded-lg border border-[#E2E8F0] bg-white px-3 text-xs text-[#0F172A]"
           >
             <option value="all">All Statuses</option>
             <option value="Pending Verification">Pending Verification</option>
@@ -220,14 +220,14 @@ export function VendorApplicationsPortal() {
         </div>
 
         <div className="md:col-span-3 space-y-1">
-          <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#6B7280]">
+          <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#64748B]">
             SORT BY
           </label>
           <select
             aria-label="Sort applications"
             value={sortBy}
             onChange={(e) => setSortBy(e.target.value)}
-            className="h-9 w-full rounded-md border border-[#E5E7EB] bg-white px-3 text-xs text-[#111111]"
+            className="h-9 w-full rounded-lg border border-[#E2E8F0] bg-white px-3 text-xs text-[#0F172A]"
           >
             <option value="newest">Newest First</option>
             <option value="oldest">Oldest First</option>
@@ -238,43 +238,43 @@ export function VendorApplicationsPortal() {
         <div className="md:col-span-1">
           <Button
             type="submit"
-            className="h-9 w-full rounded-md bg-[#111111] text-[11px] font-semibold uppercase tracking-wider text-white hover:bg-[#262626] cursor-pointer"
+            className="h-9 w-full rounded-lg bg-[#2563EB] text-xs font-semibold text-white hover:bg-[#1D4ED8] cursor-pointer"
           >
-            FILTER
+            Filter
           </Button>
         </div>
       </form>
 
       {/* Applications Table / Empty State */}
-      <div className="rounded-lg border border-[#E5E7EB] bg-white overflow-hidden">
-        <div className="border-b border-[#E5E7EB] px-5 py-3">
-          <p className="text-xs font-semibold text-[#111111]">
+      <div className="rounded-xl border border-[#E2E8F0] bg-white shadow-[0_1px_2px_rgba(15,23,42,0.03)] overflow-hidden">
+        <div className="border-b border-[#E2E8F0] px-5 py-3">
+          <p className="text-xs font-semibold text-[#0F172A]">
             {filteredApps.length} Application{filteredApps.length === 1 ? "" : "s"} Found
           </p>
         </div>
 
         {filteredApps.length === 0 ? (
           <div className="flex flex-col items-center justify-center gap-2.5 py-14 text-center px-4">
-            <FileText className="size-8 text-[#D1D5DB]" strokeWidth={1.5} />
-            <p className="text-sm font-semibold text-[#111111]">
+            <FileText className="size-8 text-[#CBD5E1]" strokeWidth={1.5} />
+            <p className="text-sm font-semibold text-[#0F172A]">
               No student applications found
             </p>
-            <p className="text-xs text-[#6B7280]">
+            <p className="text-xs text-[#64748B]">
               Submit a new student dossier or adjust your filter parameters.
             </p>
             <Link
               href="/vendor/applications/new"
-              className="mt-1 inline-flex h-9 items-center gap-1.5 rounded-md bg-[#111111] px-4 text-[11px] font-semibold uppercase tracking-wider text-white hover:bg-[#262626]"
+              className="mt-1 inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#2563EB] px-4 text-xs font-semibold text-white hover:bg-[#1D4ED8]"
             >
               <Plus className="size-3.5" />
-              SUBMIT NEW APPLICATION
+              Submit New Application
             </Link>
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-xs">
               <thead>
-                <tr className="border-b border-[#E5E7EB] bg-[#F9FAFB] text-[11px] font-semibold uppercase tracking-wider text-[#6B7280]">
+                <tr className="border-b border-[#E2E8F0] bg-[#F8FAFC] text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">
                   <th className="px-4 py-3">App Ref</th>
                   <th className="px-4 py-3">Applicant</th>
                   <th className="px-4 py-3">Passport</th>
@@ -284,34 +284,34 @@ export function VendorApplicationsPortal() {
                   <th className="px-4 py-3 text-right">Action</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#F3F4F6]">
+              <tbody className="divide-y divide-[#F1F5F9]">
                 {filteredApps.map((app) => (
-                  <tr key={app.id} className="hover:bg-[#F9FAFB]">
-                    <td className="px-4 py-3 font-mono font-semibold text-[#111111] whitespace-nowrap">
+                  <tr key={app.id} className="hover:bg-[#F8FAFC] transition-colors">
+                    <td className="px-4 py-3 font-mono font-semibold text-[#1D4ED8] whitespace-nowrap">
                       {app.appRef}
                     </td>
                     <td className="px-4 py-3">
-                      <p className="font-semibold text-[#111111]">
+                      <p className="font-semibold text-[#0F172A]">
                         {app.firstName} {app.lastName}
                       </p>
-                      <p className="text-[11px] text-[#6B7280]">{app.studentEmail}</p>
+                      <p className="text-[11px] text-[#64748B]">{app.studentEmail}</p>
                     </td>
-                    <td className="px-4 py-3 font-mono text-[#374151] whitespace-nowrap">
+                    <td className="px-4 py-3 font-mono text-[#334155] whitespace-nowrap">
                       {app.passportNumber}
                     </td>
                     <td className="px-4 py-3">
-                      <p className="font-medium text-[#111111]">{app.universityName}</p>
-                      <p className="text-[11px] text-[#6B7280]">
+                      <p className="font-medium text-[#0F172A]">{app.universityName}</p>
+                      <p className="text-[11px] text-[#64748B]">
                         {app.studyLevel} · {app.programName}
                       </p>
                     </td>
-                    <td className="px-4 py-3 text-[#6B7280] whitespace-nowrap">
+                    <td className="px-4 py-3 text-[#64748B] whitespace-nowrap">
                       {formatDateShort(app.updatedAt)}
                     </td>
                     <td className="px-4 py-3 whitespace-nowrap">
                       <span
                         className={cn(
-                          "inline-block rounded px-2 py-0.5 text-[11px] font-medium",
+                          "inline-block rounded-full px-2.5 py-0.5 text-[11px] font-medium",
                           STATUS_BADGE_CLASS[app.status]
                         )}
                       >
@@ -345,7 +345,7 @@ function StudentDossierSheet({
             type="button"
             size="sm"
             variant="outline"
-            className="h-8 rounded-md border-[#E5E7EB] bg-white px-3 text-xs font-medium text-[#111111] hover:bg-[#F3F4F6] cursor-pointer"
+            className="h-8 rounded-lg border-[#E2E8F0] bg-white px-3 text-xs font-medium text-[#334155] hover:bg-[#F8FAFC] hover:text-[#2563EB] cursor-pointer"
           />
         }
       >
@@ -356,71 +356,71 @@ function StudentDossierSheet({
         side="right"
         className="flex w-[94vw] sm:w-[54vw] lg:w-[50vw] flex-col bg-white p-0"
       >
-        <SheetHeader className="border-b border-[#E5E7EB] px-6 py-4">
+        <SheetHeader className="border-b border-[#E2E8F0] bg-[#F8FAFC] px-6 py-4">
           <div className="flex items-center gap-2 pr-8">
-            <span className="font-mono text-xs font-semibold text-[#111111]">
+            <span className="font-mono text-xs font-semibold text-[#1D4ED8]">
               {application.appRef}
             </span>
             <span
               className={cn(
-                "rounded px-2 py-0.5 text-[11px] font-medium",
+                "rounded-full px-2.5 py-0.5 text-[11px] font-medium",
                 STATUS_BADGE_CLASS[application.status]
               )}
             >
               {application.status}
             </span>
           </div>
-          <SheetTitle className="mt-1 text-base font-bold text-[#111111]">
+          <SheetTitle className="mt-1 text-base font-bold text-[#0F172A]">
             {application.firstName} {application.lastName}
           </SheetTitle>
-          <SheetDescription className="text-xs text-[#6B7280]">
+          <SheetDescription className="text-xs text-[#64748B]">
             {application.universityName} · {application.programName} ({application.targetIntake})
           </SheetDescription>
         </SheetHeader>
 
         <div className="flex-1 overflow-y-auto px-6 py-5 space-y-6 text-xs">
           <section className="space-y-3">
-            <h3 className="text-[11px] font-semibold uppercase tracking-wider text-[#6B7280]">
+            <h3 className="text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">
               1. Personal Details
             </h3>
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 rounded-lg border border-[#E5E7EB] bg-[#F9FAFB] p-4">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-4">
               <div>
-                <p className="text-[11px] text-[#6B7280]">Full Name</p>
-                <p className="font-semibold text-[#111111]">
+                <p className="text-[11px] text-[#64748B]">Full Name</p>
+                <p className="font-semibold text-[#0F172A]">
                   {application.firstName} {application.lastName}
                 </p>
               </div>
               <div>
-                <p className="text-[11px] text-[#6B7280]">Passport Number</p>
-                <p className="font-mono font-semibold text-[#111111]">
+                <p className="text-[11px] text-[#64748B]">Passport Number</p>
+                <p className="font-mono font-semibold text-[#0F172A]">
                   {application.passportNumber}
                 </p>
               </div>
               <div>
-                <p className="text-[11px] text-[#6B7280]">Date of Birth &amp; Gender</p>
-                <p className="font-medium text-[#111111]">
+                <p className="text-[11px] text-[#64748B]">Date of Birth &amp; Gender</p>
+                <p className="font-medium text-[#0F172A]">
                   {application.dateOfBirth || "—"} · {application.gender}
                 </p>
               </div>
               <div>
-                <p className="text-[11px] text-[#6B7280]">Nationality</p>
-                <p className="font-medium text-[#111111]">
+                <p className="text-[11px] text-[#64748B]">Nationality</p>
+                <p className="font-medium text-[#0F172A]">
                   {application.nationality}
                 </p>
               </div>
               <div>
-                <p className="text-[11px] text-[#6B7280]">Email</p>
-                <p className="font-medium text-[#111111]">{application.studentEmail}</p>
+                <p className="text-[11px] text-[#64748B]">Email</p>
+                <p className="font-medium text-[#0F172A]">{application.studentEmail}</p>
               </div>
               <div>
-                <p className="text-[11px] text-[#6B7280]">Contact</p>
-                <p className="font-medium text-[#111111]">
+                <p className="text-[11px] text-[#64748B]">Contact</p>
+                <p className="font-medium text-[#0F172A]">
                   {application.primaryContactNo}
                 </p>
               </div>
               <div className="sm:col-span-2">
-                <p className="text-[11px] text-[#6B7280]">Permanent Address</p>
-                <p className="font-medium text-[#111111]">
+                <p className="text-[11px] text-[#64748B]">Permanent Address</p>
+                <p className="font-medium text-[#0F172A]">
                   {application.permanentAddress || "—"}
                 </p>
               </div>
@@ -428,31 +428,31 @@ function StudentDossierSheet({
           </section>
 
           <section className="space-y-3">
-            <h3 className="text-[11px] font-semibold uppercase tracking-wider text-[#6B7280]">
+            <h3 className="text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">
               2. Academic Background
             </h3>
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 rounded-lg border border-[#E5E7EB] bg-[#F9FAFB] p-4">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-4">
               <div>
-                <p className="text-[11px] text-[#6B7280]">Qualification</p>
-                <p className="font-semibold text-[#111111]">
+                <p className="text-[11px] text-[#64748B]">Qualification</p>
+                <p className="font-semibold text-[#0F172A]">
                   {application.highestQualification}
                 </p>
               </div>
               <div>
-                <p className="text-[11px] text-[#6B7280]">Institution</p>
-                <p className="font-medium text-[#111111]">
+                <p className="text-[11px] text-[#64748B]">Institution</p>
+                <p className="font-medium text-[#0F172A]">
                   {application.institutionName}
                 </p>
               </div>
               <div>
-                <p className="text-[11px] text-[#6B7280]">Major / Passing Year</p>
-                <p className="font-medium text-[#111111]">
+                <p className="text-[11px] text-[#64748B]">Major / Passing Year</p>
+                <p className="font-medium text-[#0F172A]">
                   {application.fieldMajor} ({application.yearOfPassing})
                 </p>
               </div>
               <div>
-                <p className="text-[11px] text-[#6B7280]">Marks / English</p>
-                <p className="font-medium text-[#111111]">
+                <p className="text-[11px] text-[#64748B]">Marks / English</p>
+                <p className="font-medium text-[#0F172A]">
                   {application.marksScore}
                   {application.englishTestScore
                     ? ` · ${application.englishTestScore}`
@@ -460,19 +460,19 @@ function StudentDossierSheet({
                 </p>
               </div>
               {application.ieltsDetails && (
-                <div className="sm:col-span-2 rounded border border-[#E5E7EB] bg-white p-3 space-y-1">
+                <div className="sm:col-span-2 rounded-lg border border-[#BFDBFE] bg-[#EFF6FF]/60 p-3 space-y-1">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="font-semibold text-[#111111]">
+                    <span className="font-semibold text-[#1E3A8A]">
                       IELTS ({application.ieltsDetails.testVariant}) — Overall{" "}
                       {application.ieltsDetails.overallBand}
                     </span>
                     {application.ieltsDetails.trfNumber && (
-                      <span className="font-mono text-[11px] text-[#6B7280]">
+                      <span className="font-mono text-[11px] text-[#1D4ED8]">
                         TRF: {application.ieltsDetails.trfNumber}
                       </span>
                     )}
                   </div>
-                  <p className="text-[11px] text-[#4B5563]">
+                  <p className="text-[11px] text-[#334155]">
                     L: {application.ieltsDetails.listening || "—"} · R:{" "}
                     {application.ieltsDetails.reading || "—"} · W:{" "}
                     {application.ieltsDetails.writing || "—"} · S:{" "}
@@ -487,22 +487,22 @@ function StudentDossierSheet({
           </section>
 
           <section className="space-y-3">
-            <h3 className="text-[11px] font-semibold uppercase tracking-wider text-[#6B7280]">
+            <h3 className="text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">
               3. Documents ({application.documents.length})
             </h3>
-            <div className="divide-y divide-[#F3F4F6] rounded-lg border border-[#E5E7EB]">
+            <div className="divide-y divide-[#F1F5F9] rounded-xl border border-[#E2E8F0]">
               {application.documents.map((doc) => (
                 <div
                   key={`${doc.slotKey}-${doc.fileName}`}
                   className="flex items-center justify-between px-4 py-3"
                 >
                   <div>
-                    <p className="font-semibold text-[#111111]">{doc.label}</p>
-                    <p className="font-mono text-[11px] text-[#6B7280]">
+                    <p className="font-semibold text-[#0F172A]">{doc.label}</p>
+                    <p className="font-mono text-[11px] text-[#64748B]">
                       {doc.fileName} · {doc.sizeLabel}
                     </p>
                   </div>
-                  <span className="rounded bg-[#DCFCE7] px-2 py-0.5 text-[11px] font-medium text-[#166534]">
+                  <span className="rounded-full bg-[#DCFCE7] px-2.5 py-0.5 text-[11px] font-medium text-[#166534]">
                     Uploaded
                   </span>
                 </div>
