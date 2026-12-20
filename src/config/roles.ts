@@ -32,6 +32,46 @@ export const ROLE_METADATA: Record<UserRole, RoleMeta> = {
       lastActiveAt: "2026-12-14T09:15:00Z",
     },
   },
+  operation: {
+    role: "operation",
+    label: "Operation",
+    shortLabel: "Operation",
+    badgeText: "Ops & Verification",
+    dashboardPath: "/operation/dashboard",
+    welcomeHeading: "Operation Console",
+    welcomeSubtext:
+      "Verify student applications, check single-entry documents, manage follow-ups, and track operational reports.",
+    defaultUser: {
+      id: "usr-ops-01",
+      fullName: "Kavya Menon",
+      email: "operations@gea-sk.com",
+      role: "operation",
+      organizationName: "GEA-SK Operations",
+      avatarInitials: "KM",
+      status: "Active",
+      lastActiveAt: "2026-12-20T09:30:00Z",
+    },
+  },
+  university: {
+    role: "university",
+    label: "University",
+    shortLabel: "University",
+    badgeText: "Admissions Portal",
+    dashboardPath: "/university/dashboard",
+    welcomeHeading: "University Portal",
+    welcomeSubtext:
+      "Review verified student applications, issue conditional or unconditional offers, and confirm enrolments.",
+    defaultUser: {
+      id: "usr-uni-01",
+      fullName: "Dr. Erik Lindholm",
+      email: "admissions@kth.se",
+      role: "university",
+      organizationName: "KTH Royal Institute of Technology",
+      avatarInitials: "EL",
+      status: "Active",
+      lastActiveAt: "2026-12-20T10:00:00Z",
+    },
+  },
   read_master: {
     role: "read_master",
     label: "Read Master",
@@ -96,8 +136,10 @@ export const ROLE_METADATA: Record<UserRole, RoleMeta> = {
 
 export const ROLE_ORDER: UserRole[] = [
   "master_admin",
-  "read_master",
+  "operation",
   "vendor",
+  "university",
+  "read_master",
   "c_verification",
 ];
 

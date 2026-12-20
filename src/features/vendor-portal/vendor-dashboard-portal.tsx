@@ -9,14 +9,13 @@ import {
   FileText,
   FolderOpen,
   Plus,
-  Search,
   XCircle,
 } from "lucide-react";
 import { useVendorPortal } from "@/features/vendor-portal/vendor-store";
 import { formatDateShort } from "@/lib/utils/format";
 
 export function VendorDashboardPortal() {
-  const { profile, applications, loginHistory } = useVendorPortal();
+  const { profile, activePartner, applications, loginHistory } = useVendorPortal();
 
   const totalCount = applications.length;
   const pendingCount = applications.filter(
@@ -29,60 +28,73 @@ export function VendorDashboardPortal() {
 
   const statCards = [
     {
-      label: "MY APPLICATIONS",
+      label: "My Applications",
       value: totalCount,
       icon: FileText,
-      iconStyle: "bg-[#EFF6FF] text-[#2563EB]",
+      cardBg: "bg-gradient-to-br from-white to-[#EFF6FF]/60 border-[#BFDBFE]/80",
+      iconStyle: "bg-[#2563EB] text-white",
+      valueColor: "text-[#1E3A8A]",
     },
     {
-      label: "PENDING VERIFICATION",
+      label: "Pending Verification",
       value: pendingCount,
       icon: Clock,
-      iconStyle: "bg-[#FEF3C7] text-[#D97706]",
+      cardBg: "bg-gradient-to-br from-white to-[#FFFBEB]/70 border-[#FDE68A]/80",
+      iconStyle: "bg-[#D97706] text-white",
+      valueColor: "text-[#92400E]",
     },
     {
-      label: "VERIFIED APPLICATIONS",
+      label: "Verified & Offers",
       value: verifiedCount,
       icon: CheckCircle2,
-      iconStyle: "bg-[#DCFCE7] text-[#16A34A]",
+      cardBg: "bg-gradient-to-br from-white to-[#ECFDF5]/70 border-[#A7F3D0]/80",
+      iconStyle: "bg-[#16A34A] text-white",
+      valueColor: "text-[#14532D]",
     },
     {
-      label: "REJECTED APPLICATIONS",
+      label: "Rejected",
       value: rejectedCount,
       icon: XCircle,
-      iconStyle: "bg-[#FEE2E2] text-[#DC2626]",
+      cardBg: "bg-gradient-to-br from-white to-[#FEF2F2]/70 border-[#FECACA]/80",
+      iconStyle: "bg-[#DC2626] text-white",
+      valueColor: "text-[#991B1B]",
     },
   ];
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       {/* Top Welcome Card */}
-      <div className="rounded-xl border border-[#E2E8F0] bg-white px-5 py-5 shadow-[0_1px_2px_rgba(15,23,42,0.03)] flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="rounded-2xl border border-[#E2E8F0] bg-gradient-to-r from-white via-white to-[#EFF6FF]/70 px-6 py-5 shadow-[0_1px_3px_rgba(15,23,42,0.04)] flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <p className="text-xs text-[#64748B]">Welcome back,</p>
-          <h1 className="mt-0.5 text-2xl font-bold tracking-tight text-[#0F172A]">
+          <div className="flex flex-wrap items-center gap-2">
+            <p className="text-xs font-medium text-[#64748B]">Welcome back,</p>
+            <span className="rounded-full border border-[#BFDBFE] bg-[#EFF6FF] px-2.5 py-0.5 font-mono text-xs font-semibold text-[#1D4ED8]">
+              {activePartner.partnerCode}
+            </span>
+          </div>
+          <h1 className="mt-1 text-2xl font-bold tracking-tight text-[#0F172A]">
             {profile.vendorName}
           </h1>
-          <p className="mt-0.5 text-xs text-[#64748B]">
-            Welcome, {profile.fullName} • {profile.roleLabel} Workspace
+          <p className="mt-0.5 text-[13px] text-[#475569]">
+            {profile.fullName} · Partner Workspace
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
-          <div className="inline-flex h-9 items-center gap-2 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 text-xs font-medium text-[#334155]">
+          <div className="inline-flex h-9 items-center gap-2 rounded-lg border border-[#E2E8F0] bg-white px-3.5 text-xs font-medium text-[#334155]">
             <Calendar className="size-3.5 text-[#64748B]" />
-            <span>18 Dec 2026</span>
+            <span>20 Dec 2026</span>
           </div>
           <Link
-            href="/vendor/course-finder"
-            className="inline-flex h-9 items-center gap-2 rounded-lg border border-[#CBD5E1] bg-white px-4 text-xs font-semibold text-[#0F172A] hover:bg-[#F8FAFC]"
+            href="/vendor/payments"
+            className="inline-flex h-9 items-center gap-2 rounded-lg border border-[#CBD5E1] bg-white px-4 text-xs font-semibold text-[#1E293B] hover:bg-[#F8FAFC]"
           >
-            <Search className="size-3.5 text-[#64748B]" />
-            Course Finder
+            <FileText className="size-3.5 text-[#2563EB]" />
+            Invoices &amp; Payments
           </Link>
           <Link
             href="/vendor/applications/new"
-            className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#2563EB] px-4 text-xs font-semibold text-white hover:bg-[#1D4ED8]"
+            className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#2563EB] px-4 text-xs font-semibold text-white shadow-xs hover:bg-[#1D4ED8]"
           >
             <Plus className="size-3.5" />
             New Application
@@ -90,28 +102,30 @@ export function VendorDashboardPortal() {
         </div>
       </div>
 
-      {/* 4 Crisp KPI Cards */}
+      {/* 4 Color-Coded KPI Cards */}
       <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {statCards.map((card) => {
           const Icon = card.icon;
           return (
             <div
               key={card.label}
-              className="rounded-xl border border-[#E2E8F0] bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.03)] space-y-3"
+              className={`rounded-2xl border p-5 shadow-[0_1px_2px_rgba(15,23,42,0.03)] space-y-3 ${card.cardBg}`}
             >
-              <div
-                className={`inline-flex size-8 items-center justify-center rounded-lg ${card.iconStyle}`}
-              >
-                <Icon className="size-4" />
-              </div>
-              <div>
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">
+              <div className="flex items-center justify-between">
+                <p className="text-xs font-medium text-[#475569]">
                   {card.label}
                 </p>
-                <p className="mt-1 text-3xl font-bold tracking-tight text-[#0F172A] tabular-nums">
-                  {card.value}
-                </p>
+                <div
+                  className={`inline-flex size-8 items-center justify-center rounded-xl ${card.iconStyle}`}
+                >
+                  <Icon className="size-4" />
+                </div>
               </div>
+              <p
+                className={`text-3xl font-bold tracking-tight tabular-nums ${card.valueColor}`}
+              >
+                {card.value}
+              </p>
             </div>
           );
         })}
@@ -119,14 +133,14 @@ export function VendorDashboardPortal() {
 
       {/* Bottom 2-Column Section: Recent Applications + Recent Logins */}
       <section className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-        <div className="rounded-xl border border-[#E2E8F0] bg-white shadow-[0_1px_2px_rgba(15,23,42,0.03)] lg:col-span-8">
-          <div className="flex items-center justify-between border-b border-[#E2E8F0] px-5 py-3.5">
-            <h2 className="text-sm font-semibold text-[#0F172A]">
+        <div className="rounded-2xl border border-[#CBD5E1] bg-white shadow-[0_2px_6px_rgba(15,23,42,0.06)] lg:col-span-8 overflow-hidden">
+          <div className="flex items-center justify-between border-b border-[#CBD5E1] bg-[#F1F5F9] px-5 py-3.5">
+            <h2 className="text-sm font-bold text-[#0F172A]">
               Recent Applications
             </h2>
             <Link
               href="/vendor/applications"
-              className="text-xs font-medium text-[#2563EB] hover:underline"
+              className="text-xs font-semibold text-[#1D4ED8] hover:underline"
             >
               View All ({totalCount})
             </Link>
@@ -186,14 +200,14 @@ export function VendorDashboardPortal() {
           )}
         </div>
 
-        <div className="rounded-xl border border-[#E2E8F0] bg-white shadow-[0_1px_2px_rgba(15,23,42,0.03)] lg:col-span-4 self-start">
-          <div className="flex items-center justify-between border-b border-[#E2E8F0] px-5 py-3.5">
-            <h2 className="text-sm font-semibold text-[#0F172A]">
+        <div className="rounded-2xl border border-[#CBD5E1] bg-white shadow-[0_2px_6px_rgba(15,23,42,0.06)] lg:col-span-4 self-start overflow-hidden">
+          <div className="flex items-center justify-between border-b border-[#CBD5E1] bg-[#F1F5F9] px-5 py-3.5">
+            <h2 className="text-sm font-bold text-[#0F172A]">
               Recent Logins
             </h2>
             <Link
               href="/vendor/login-history"
-              className="text-xs font-medium text-[#2563EB] hover:underline"
+              className="text-xs font-semibold text-[#1D4ED8] hover:underline"
             >
               View All
             </Link>

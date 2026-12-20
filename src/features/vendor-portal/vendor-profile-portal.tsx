@@ -92,7 +92,7 @@ export function VendorProfilePortal() {
   return (
     <div className="grid grid-cols-1 gap-5 lg:grid-cols-12 items-start">
       {/* Left Identity Summary Card */}
-      <aside className="rounded-xl border border-[#E2E8F0] bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.03)] lg:col-span-3 space-y-5">
+      <aside className="rounded-xl border border-[#CBD5E1] bg-white p-5 shadow-[0_2px_6px_rgba(15,23,42,0.06)] lg:col-span-3 space-y-5">
         <div className="flex flex-col items-center text-center">
           <div className="relative flex size-20 items-center justify-center rounded-full bg-[#2563EB] text-xl font-bold text-white">
             {profile.avatarInitials}
@@ -109,7 +109,7 @@ export function VendorProfilePortal() {
           <h2 className="mt-3 text-sm font-bold text-[#0F172A]">
             {profile.fullName}
           </h2>
-          <p className="text-xs text-[#64748B]">{profile.email}</p>
+          <p className="text-xs text-[#475569]">{profile.email}</p>
           <span className="mt-2 rounded-full bg-[#DCFCE7] px-2.5 py-0.5 text-[11px] font-medium text-[#166534]">
             {profile.roleLabel}
           </span>
@@ -132,7 +132,7 @@ export function VendorProfilePortal() {
         {/* 1. PERSONAL INFORMATION */}
         <form
           onSubmit={handleSavePersonal}
-          className="rounded-xl border border-[#E2E8F0] bg-white p-5 space-y-4 shadow-[0_1px_2px_rgba(15,23,42,0.03)]"
+          className="rounded-xl border border-[#CBD5E1] bg-white p-5 space-y-4 shadow-[0_2px_6px_rgba(15,23,42,0.06)]"
         >
           <h3 className="text-xs font-bold uppercase tracking-wider text-[#0F172A]">
             PERSONAL INFORMATION
@@ -140,32 +140,32 @@ export function VendorProfilePortal() {
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div className="space-y-1">
-              <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#4B5563]">
+              <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#1E293B]">
                 FULL NAME
               </label>
               <Input
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
-                className="h-9 rounded-md border-[#E5E7EB] text-xs"
+                className="h-9 rounded-md border-[#94A3B8] bg-[#F8FAFC] text-xs"
                 required
               />
             </div>
 
             <div className="space-y-1">
-              <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#4B5563]">
+              <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#1E293B]">
                 EMAIL ADDRESS
               </label>
               <Input
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="h-9 rounded-md border-[#E5E7EB] text-xs"
+                className="h-9 rounded-md border-[#94A3B8] bg-[#F8FAFC] text-xs"
                 required
               />
             </div>
 
             <div className="space-y-1">
-              <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#4B5563]">
+              <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#1E293B]">
                 ROLE
               </label>
               <Input
@@ -195,7 +195,7 @@ export function VendorProfilePortal() {
         {/* 2. CHANGE PASSWORD */}
         <form
           onSubmit={handleUpdatePassword}
-          className="rounded-xl border border-[#E2E8F0] bg-white p-5 space-y-4 shadow-[0_1px_2px_rgba(15,23,42,0.03)]"
+          className="rounded-xl border border-[#CBD5E1] bg-white p-5 space-y-4 shadow-[0_2px_6px_rgba(15,23,42,0.06)]"
         >
           <h3 className="text-xs font-bold uppercase tracking-wider text-[#0F172A]">
             CHANGE PASSWORD
@@ -203,7 +203,7 @@ export function VendorProfilePortal() {
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
             <div className="space-y-1">
-              <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#4B5563]">
+              <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#1E293B]">
                 CURRENT PASSWORD
               </label>
               <Input
@@ -211,12 +211,12 @@ export function VendorProfilePortal() {
                 value={currentPassword}
                 onChange={(e) => setCurrentPassword(e.target.value)}
                 placeholder="••••••••"
-                className="h-9 rounded-md border-[#E5E7EB] text-xs"
+                className="h-9 rounded-md border-[#94A3B8] bg-[#F8FAFC] text-xs"
               />
             </div>
 
             <div className="space-y-1">
-              <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#4B5563]">
+              <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#1E293B]">
                 NEW PASSWORD
               </label>
               <Input
@@ -224,12 +224,12 @@ export function VendorProfilePortal() {
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
                 placeholder="Min. 8 characters"
-                className="h-9 rounded-md border-[#E5E7EB] text-xs"
+                className="h-9 rounded-md border-[#94A3B8] bg-[#F8FAFC] text-xs"
               />
             </div>
 
             <div className="space-y-1">
-              <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#4B5563]">
+              <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#1E293B]">
                 CONFIRM NEW PASSWORD
               </label>
               <Input
@@ -237,7 +237,7 @@ export function VendorProfilePortal() {
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 placeholder="Repeat new password"
-                className="h-9 rounded-md border-[#E5E7EB] text-xs"
+                className="h-9 rounded-md border-[#94A3B8] bg-[#F8FAFC] text-xs"
               />
             </div>
           </div>
@@ -265,19 +265,19 @@ export function VendorProfilePortal() {
         {/* 3. VENDOR PROFILE */}
         <form
           onSubmit={handleSaveVendorProfile}
-          className="rounded-xl border border-[#E2E8F0] bg-white p-5 space-y-4 shadow-[0_1px_2px_rgba(15,23,42,0.03)]"
+          className="rounded-xl border border-[#CBD5E1] bg-white p-5 space-y-4 shadow-[0_2px_6px_rgba(15,23,42,0.06)]"
         >
           <h3 className="text-xs font-bold uppercase tracking-wider text-[#0F172A]">
             VENDOR PROFILE
           </h3>
 
           <div className="space-y-1">
-            <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#4B5563]">
+            <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#1E293B]">
               ORGANISATION LOGO
             </label>
             <label className="flex flex-col items-center justify-center rounded-md border border-dashed border-[#D1D5DB] bg-[#F9FAFB] px-4 py-6 text-center cursor-pointer hover:bg-[#F3F4F6]">
               <UploadCloud className="size-6 text-[#9CA3AF]" />
-              <p className="mt-1.5 text-xs text-[#6B7280]">
+              <p className="mt-1.5 text-xs text-[#475569]">
                 {logoFileName
                   ? `Selected: ${logoFileName}`
                   : "Click to upload logo (JPG, PNG, max 2MB)"}
@@ -296,121 +296,121 @@ export function VendorProfilePortal() {
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div className="space-y-1">
-              <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#4B5563]">
+              <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#1E293B]">
                 VENDOR NAME *
               </label>
               <Input
                 value={vendorName}
                 onChange={(e) => setVendorName(e.target.value)}
-                className="h-9 rounded-md border-[#E5E7EB] text-xs"
+                className="h-9 rounded-md border-[#94A3B8] bg-[#F8FAFC] text-xs"
                 required
               />
             </div>
 
             <div className="space-y-1">
-              <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#4B5563]">
+              <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#1E293B]">
                 CONTACT PERSON *
               </label>
               <Input
                 value={contactPerson}
                 onChange={(e) => setContactPerson(e.target.value)}
-                className="h-9 rounded-md border-[#E5E7EB] text-xs"
+                className="h-9 rounded-md border-[#94A3B8] bg-[#F8FAFC] text-xs"
                 required
               />
             </div>
 
             <div className="space-y-1">
-              <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#4B5563]">
+              <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#1E293B]">
                 CONTACT NUMBER 1 *
               </label>
               <Input
                 value={contactNumber1}
                 onChange={(e) => setContactNumber1(e.target.value)}
-                className="h-9 rounded-md border-[#E5E7EB] text-xs"
+                className="h-9 rounded-md border-[#94A3B8] bg-[#F8FAFC] text-xs"
                 required
               />
             </div>
 
             <div className="space-y-1">
-              <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#4B5563]">
+              <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#1E293B]">
                 CONTACT NUMBER 2
               </label>
               <Input
                 value={contactNumber2}
                 onChange={(e) => setContactNumber2(e.target.value)}
-                className="h-9 rounded-md border-[#E5E7EB] text-xs"
+                className="h-9 rounded-md border-[#94A3B8] bg-[#F8FAFC] text-xs"
               />
             </div>
 
             <div className="space-y-1">
-              <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#4B5563]">
+              <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#1E293B]">
                 EMAIL ADDRESS *
               </label>
               <Input
                 type="email"
                 value={vendorEmail}
                 onChange={(e) => setVendorEmail(e.target.value)}
-                className="h-9 rounded-md border-[#E5E7EB] text-xs"
+                className="h-9 rounded-md border-[#94A3B8] bg-[#F8FAFC] text-xs"
                 required
               />
             </div>
 
             <div className="space-y-1">
-              <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#4B5563]">
+              <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#1E293B]">
                 WEBSITE
               </label>
               <Input
                 value={website}
                 onChange={(e) => setWebsite(e.target.value)}
-                className="h-9 rounded-md border-[#E5E7EB] text-xs"
+                className="h-9 rounded-md border-[#94A3B8] bg-[#F8FAFC] text-xs"
               />
             </div>
           </div>
 
           <div className="space-y-1">
-            <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#4B5563]">
+            <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#1E293B]">
               ADDRESS
             </label>
             <Textarea
               value={address}
               onChange={(e) => setAddress(e.target.value)}
               placeholder="Street, Building..."
-              className="min-h-16 rounded-md border-[#E5E7EB] text-xs"
+              className="min-h-16 rounded-md border-[#94A3B8] bg-[#F8FAFC] text-xs"
             />
           </div>
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
             <div className="space-y-1">
-              <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#4B5563]">
+              <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#1E293B]">
                 CITY *
               </label>
               <Input
                 value={city}
                 onChange={(e) => setCity(e.target.value)}
-                className="h-9 rounded-md border-[#E5E7EB] text-xs"
+                className="h-9 rounded-md border-[#94A3B8] bg-[#F8FAFC] text-xs"
                 required
               />
             </div>
 
             <div className="space-y-1">
-              <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#4B5563]">
+              <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#1E293B]">
                 STATE / PROVINCE
               </label>
               <Input
                 value={stateProvince}
                 onChange={(e) => setStateProvince(e.target.value)}
-                className="h-9 rounded-md border-[#E5E7EB] text-xs"
+                className="h-9 rounded-md border-[#94A3B8] bg-[#F8FAFC] text-xs"
               />
             </div>
 
             <div className="space-y-1">
-              <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#4B5563]">
+              <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#1E293B]">
                 COUNTRY *
               </label>
               <Input
                 value={country}
                 onChange={(e) => setCountry(e.target.value)}
-                className="h-9 rounded-md border-[#E5E7EB] text-xs"
+                className="h-9 rounded-md border-[#94A3B8] bg-[#F8FAFC] text-xs"
                 required
               />
             </div>

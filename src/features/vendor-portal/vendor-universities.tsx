@@ -12,7 +12,7 @@ export function VendorUniversitiesView() {
         <h1 className="text-xl font-bold text-[#0F172A]">
           Partner Universities
         </h1>
-        <p className="text-xs text-[#64748B]">
+        <p className="text-xs text-[#475569]">
           Accredited partner institutions available in your GEA-SK network.
         </p>
       </div>
@@ -21,7 +21,7 @@ export function VendorUniversitiesView() {
         {PARTNER_UNIVERSITIES.map((uni) => (
           <div
             key={uni.id}
-            className="rounded-xl border border-[#E2E8F0] bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.03)] flex flex-col justify-between gap-4"
+            className="rounded-xl border border-[#CBD5E1] bg-white p-5 shadow-[0_2px_6px_rgba(15,23,42,0.06)] flex flex-col justify-between gap-4"
           >
             <div className="space-y-2.5">
               <div className="flex items-center justify-between">
@@ -35,7 +35,7 @@ export function VendorUniversitiesView() {
               </div>
               <div>
                 <h2 className="text-sm font-bold text-[#0F172A]">{uni.name}</h2>
-                <p className="text-xs text-[#64748B]">
+                <p className="text-xs text-[#475569]">
                   {uni.city}, {uni.country}
                 </p>
               </div>
@@ -56,10 +56,10 @@ export function VendorUniversitiesView() {
             </div>
 
             <Link
-              href="/vendor/course-finder"
+              href={`/vendor/applications/new?universityId=${uni.id}`}
               className="inline-flex h-8 w-full items-center justify-center gap-1.5 rounded-lg border border-[#CBD5E1] bg-white text-xs font-semibold text-[#0F172A] hover:bg-[#F8FAFC]"
             >
-              Browse Courses
+              Start Application
               <ArrowRight className="size-3.5 text-[#2563EB]" />
             </Link>
           </div>

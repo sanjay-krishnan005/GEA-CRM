@@ -81,7 +81,7 @@ export function VendorReportsPortal() {
             <BarChart3 className="size-5 text-[#2563EB]" />
             Application Reports &amp; Analytics
           </h1>
-          <p className="text-xs text-[#64748B]">
+          <p className="text-xs text-[#475569]">
             Track application flow, conversion metrics, and export reporting spreadsheets.
           </p>
         </div>
@@ -97,16 +97,16 @@ export function VendorReportsPortal() {
       </div>
 
       {/* Filter Bar */}
-      <div className="rounded-xl border border-[#E2E8F0] bg-white p-4 grid grid-cols-1 gap-3 md:grid-cols-12 items-end shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+      <div className="rounded-xl border border-[#CBD5E1] bg-white p-4 grid grid-cols-1 gap-3 md:grid-cols-12 items-end shadow-[0_2px_6px_rgba(15,23,42,0.06)]">
         <div className="md:col-span-4 space-y-1">
-          <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#64748B]">
+          <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#475569]">
             TIMEFRAME
           </label>
           <select
             aria-label="Timeframe"
             value={timeframe}
             onChange={(e) => setTimeframe(e.target.value)}
-            className="h-9 w-full rounded-lg border border-[#E2E8F0] bg-white px-3 text-xs text-[#0F172A] focus:border-[#2563EB] focus:outline-none"
+            className="h-9 w-full rounded-lg border border-[#94A3B8] bg-[#F8FAFC] px-3 text-xs text-[#0F172A] focus:border-[#2563EB] focus:outline-none"
           >
             <option value="This Month">This Month</option>
             <option value="Last 3 Months">Last 3 Months</option>
@@ -115,14 +115,14 @@ export function VendorReportsPortal() {
         </div>
 
         <div className="md:col-span-4 space-y-1">
-          <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#64748B]">
+          <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#475569]">
             STATUS
           </label>
           <select
             aria-label="Status filter"
             value={statusInput}
             onChange={(e) => setStatusInput(e.target.value)}
-            className="h-9 w-full rounded-lg border border-[#E2E8F0] bg-white px-3 text-xs text-[#0F172A] focus:border-[#2563EB] focus:outline-none"
+            className="h-9 w-full rounded-lg border border-[#94A3B8] bg-[#F8FAFC] px-3 text-xs text-[#0F172A] focus:border-[#2563EB] focus:outline-none"
           >
             <option value="all">All Statuses</option>
             <option value="Pending Verification">Pending Verification</option>
@@ -160,9 +160,9 @@ export function VendorReportsPortal() {
 
       {/* 4 KPI Cards with Right Circular Icons */}
       <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <div className="rounded-xl border border-[#E2E8F0] bg-white p-5 flex items-center justify-between shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+        <div className="rounded-xl border border-[#CBD5E1] bg-white p-5 flex items-center justify-between shadow-[0_2px_6px_rgba(15,23,42,0.06)]">
           <div>
-            <p className="text-[10px] font-semibold uppercase tracking-wider text-[#64748B]">
+            <p className="text-[10px] font-semibold uppercase tracking-wider text-[#475569]">
               TOTAL IN RANGE
             </p>
             <p className="mt-1.5 text-2xl font-bold text-[#0F172A] tabular-nums">
@@ -174,9 +174,9 @@ export function VendorReportsPortal() {
           </div>
         </div>
 
-        <div className="rounded-xl border border-[#E2E8F0] bg-white p-5 flex items-center justify-between shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+        <div className="rounded-xl border border-[#CBD5E1] bg-white p-5 flex items-center justify-between shadow-[0_2px_6px_rgba(15,23,42,0.06)]">
           <div>
-            <p className="text-[10px] font-semibold uppercase tracking-wider text-[#64748B]">
+            <p className="text-[10px] font-semibold uppercase tracking-wider text-[#475569]">
               SUBMITTED / REVIEW
             </p>
             <p className="mt-1.5 text-2xl font-bold text-[#2563EB] tabular-nums">
@@ -188,9 +188,9 @@ export function VendorReportsPortal() {
           </div>
         </div>
 
-        <div className="rounded-xl border border-[#E2E8F0] bg-white p-5 flex items-center justify-between shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+        <div className="rounded-xl border border-[#CBD5E1] bg-white p-5 flex items-center justify-between shadow-[0_2px_6px_rgba(15,23,42,0.06)]">
           <div>
-            <p className="text-[10px] font-semibold uppercase tracking-wider text-[#64748B]">
+            <p className="text-[10px] font-semibold uppercase tracking-wider text-[#475569]">
               VERIFIED / READY
             </p>
             <p className="mt-1.5 text-2xl font-bold text-[#0891B2] tabular-nums">
@@ -202,9 +202,9 @@ export function VendorReportsPortal() {
           </div>
         </div>
 
-        <div className="rounded-xl border border-[#E2E8F0] bg-white p-5 flex items-center justify-between shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+        <div className="rounded-xl border border-[#CBD5E1] bg-white p-5 flex items-center justify-between shadow-[0_2px_6px_rgba(15,23,42,0.06)]">
           <div>
-            <p className="text-[10px] font-semibold uppercase tracking-wider text-[#64748B]">
+            <p className="text-[10px] font-semibold uppercase tracking-wider text-[#475569]">
               APPROVED ENROLLED
             </p>
             <p className="mt-1.5 text-2xl font-bold text-[#16A34A] tabular-nums">
@@ -219,13 +219,13 @@ export function VendorReportsPortal() {
 
       {/* 2 Breakdown Panels */}
       <section className="grid grid-cols-1 gap-4 md:grid-cols-2">
-        <div className="rounded-xl border border-[#E2E8F0] bg-white p-5 space-y-3 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+        <div className="rounded-xl border border-[#CBD5E1] bg-white p-5 space-y-3 shadow-[0_2px_6px_rgba(15,23,42,0.06)]">
           <h2 className="flex items-center gap-2 text-xs font-bold text-[#0F172A]">
             <Building2 className="size-3.5 text-[#2563EB]" />
             Applications by University
           </h2>
           {byUniversity.length === 0 ? (
-            <p className="text-xs text-[#64748B]">
+            <p className="text-xs text-[#475569]">
               No application data for this period.
             </p>
           ) : (
@@ -245,13 +245,13 @@ export function VendorReportsPortal() {
           )}
         </div>
 
-        <div className="rounded-xl border border-[#E2E8F0] bg-white p-5 space-y-3 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+        <div className="rounded-xl border border-[#CBD5E1] bg-white p-5 space-y-3 shadow-[0_2px_6px_rgba(15,23,42,0.06)]">
           <h2 className="flex items-center gap-2 text-xs font-bold text-[#0F172A]">
             <GraduationCap className="size-3.5 text-[#0891B2]" />
             Applications by Degree Level
           </h2>
           {byDegreeLevel.length === 0 ? (
-            <p className="text-xs text-[#64748B]">
+            <p className="text-xs text-[#475569]">
               No application data for this period.
             </p>
           ) : (
@@ -270,12 +270,12 @@ export function VendorReportsPortal() {
       </section>
 
       {/* Applications Log Table */}
-      <div className="rounded-xl border border-[#E2E8F0] bg-white overflow-hidden shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+      <div className="rounded-xl border border-[#CBD5E1] bg-white overflow-hidden shadow-[0_2px_6px_rgba(15,23,42,0.06)]">
         <div className="flex items-center justify-between border-b border-[#E2E8F0] px-5 py-3.5">
           <h2 className="text-xs font-bold text-[#0F172A]">
             Applications Log (Showing up to 100)
           </h2>
-          <span className="text-[11px] text-[#64748B]">
+          <span className="text-[11px] text-[#475569]">
             Total: {filtered.length} record{filtered.length === 1 ? "" : "s"}
           </span>
         </div>
@@ -298,7 +298,7 @@ export function VendorReportsPortal() {
                 <tr>
                   <td
                     colSpan={7}
-                    className="px-4 py-10 text-center text-xs text-[#64748B]"
+                    className="px-4 py-10 text-center text-xs text-[#475569]"
                   >
                     No applications found matching the selected report filters.
                   </td>
@@ -318,7 +318,7 @@ export function VendorReportsPortal() {
                     <td className="px-4 py-3 text-[#475569]">
                       {app.universityName}
                     </td>
-                    <td className="px-4 py-3 text-[#64748B]">
+                    <td className="px-4 py-3 text-[#475569]">
                       {formatDateShort(app.createdAt)}
                     </td>
                     <td className="px-4 py-3">

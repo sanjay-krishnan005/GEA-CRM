@@ -4,10 +4,10 @@ import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
-  BarChart3,
   Bell,
-  Building2,
   ChevronDown,
+  CreditCard,
+  FilePlus2,
   FileText,
   GraduationCap,
   History,
@@ -15,6 +15,7 @@ import {
   LogOut,
   Menu,
   MessageSquare,
+  Percent,
   Search,
   User,
 } from "lucide-react";
@@ -54,27 +55,31 @@ interface SidebarGroup {
 
 const VENDOR_SIDEBAR_GROUPS: SidebarGroup[] = [
   {
-    heading: "MAIN",
+    heading: "VENDOR PORTAL",
     items: [
       { label: "Dashboard", href: "/vendor/dashboard", icon: Home },
-      { label: "Course Finder", href: "/vendor/course-finder", icon: Search },
-      { label: "Applications", href: "/vendor/applications", icon: FileText },
-      { label: "Messages", href: "/vendor/messages", icon: MessageSquare },
-    ],
-  },
-  {
-    heading: "NETWORK",
-    items: [
       {
-        label: "Partner Universities",
-        href: "/vendor/universities",
-        icon: Building2,
+        label: "New Student Application",
+        href: "/vendor/applications/new",
+        icon: FilePlus2,
       },
+      {
+        label: "Application Management",
+        href: "/vendor/applications",
+        icon: FileText,
+      },
+      {
+        label: "Payment and Invoices",
+        href: "/vendor/payments",
+        icon: CreditCard,
+      },
+      {
+        label: "Commission Management",
+        href: "/vendor/commission",
+        icon: Percent,
+      },
+      { label: "Chat", href: "/vendor/messages", icon: MessageSquare },
     ],
-  },
-  {
-    heading: "REPORTS & ADMIN",
-    items: [{ label: "Reports", href: "/vendor/reports", icon: BarChart3 }],
   },
   {
     heading: "ACCOUNT",
@@ -89,9 +94,9 @@ function VendorSidebarNav({ onNavigate }: { onNavigate?: () => void }) {
   const pathname = usePathname();
 
   return (
-    <div className="flex h-full flex-col border-r border-[#E2E8F0] bg-white text-[#0F172A] select-none">
-      <div className="flex h-14 items-center gap-2.5 border-b border-[#E2E8F0] px-4">
-        <div className="flex size-7 items-center justify-center rounded-lg bg-[#2563EB] text-white">
+    <div className="flex h-full flex-col border-r border-[#CBD5E1] bg-[#F1F5FB] text-[#0F172A] select-none">
+      <div className="flex h-14 items-center gap-2.5 border-b border-[#CBD5E1] bg-white px-4">
+        <div className="flex size-7 items-center justify-center rounded-lg bg-[#2563EB] text-white shadow-2xs">
           <GraduationCap className="size-4" />
         </div>
         <Link
@@ -100,14 +105,14 @@ function VendorSidebarNav({ onNavigate }: { onNavigate?: () => void }) {
           className="text-sm font-bold tracking-tight text-[#0F172A]"
         >
           GEA-SK{" "}
-          <span className="text-xs font-medium text-[#64748B]">Vendor</span>
+          <span className="text-xs font-semibold text-[#2563EB]">Vendor</span>
         </Link>
       </div>
 
       <div className="flex-1 overflow-y-auto px-3 py-4 space-y-5">
         {VENDOR_SIDEBAR_GROUPS.map((group) => (
           <div key={group.heading} className="space-y-1">
-            <p className="px-3 pb-1 text-[10px] font-semibold uppercase tracking-wider text-[#94A3B8]">
+            <p className="px-3 pb-1 text-[11px] font-bold uppercase tracking-wider text-[#475569]">
               {group.heading}
             </p>
             {group.items.map((item) => {
@@ -127,16 +132,16 @@ function VendorSidebarNav({ onNavigate }: { onNavigate?: () => void }) {
                   href={item.href}
                   onClick={onNavigate}
                   className={cn(
-                    "flex items-center gap-2.5 rounded-xl px-3 py-2 text-[13px] font-medium transition-colors",
+                    "flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-[13px] transition-colors",
                     isActive
-                      ? "bg-[#EFF6FF] font-semibold text-[#1D4ED8]"
-                      : "text-[#475569] hover:bg-[#F8FAFC] hover:text-[#0F172A]"
+                      ? "bg-[#2563EB] font-semibold text-white shadow-xs"
+                      : "font-medium text-[#1E293B] hover:bg-[#DBEAFE]/70 hover:text-[#0F172A]"
                   )}
                 >
                   <Icon
                     className={cn(
                       "size-4 shrink-0",
-                      isActive ? "text-[#2563EB]" : "text-[#64748B]"
+                      isActive ? "text-white" : "text-[#475569]"
                     )}
                   />
                   <span className="truncate">{item.label}</span>
@@ -188,8 +193,8 @@ function VendorShellInner({ children }: { children: React.ReactNode }) {
         u.country.toLowerCase().includes(q)
     ).map((u) => ({
       title: u.name,
-      subtitle: `${u.city}, ${u.country}`,
-      href: "/vendor/course-finder",
+      subtitle: `${u.city}, ${u.country} · Apply Now`,
+      href: `/vendor/applications/new?universityId=${u.id}`,
     }));
 
     return [...appHits, ...uniHits].slice(0, 6);
@@ -198,9 +203,9 @@ function VendorShellInner({ children }: { children: React.ReactNode }) {
   const unreadMessages = conversations.filter((c) => c.unread).length;
 
   return (
-    <div className="min-h-screen flex bg-[#F8FAFC] text-[#0F172A]">
+    <div className="min-h-screen flex bg-[#E5ECF4] text-[#0F172A]">
       {/* Desktop Clean Light Left Sidebar */}
-      <aside className="hidden lg:block w-56 shrink-0 bg-white">
+      <aside className="hidden lg:block w-60 shrink-0 bg-[#F1F5FB]">
         <div className="sticky top-0 h-screen">
           <VendorSidebarNav />
         </div>
@@ -209,16 +214,16 @@ function VendorShellInner({ children }: { children: React.ReactNode }) {
       {/* Main Column */}
       <div className="flex flex-1 flex-col min-w-0">
         {/* Crisp White Top Header */}
-        <header className="sticky top-0 z-30 flex h-14 items-center justify-between gap-3 border-b border-[#E2E8F0] bg-white/95 backdrop-blur-sm px-4 sm:px-6">
+        <header className="sticky top-0 z-30 flex h-14 items-center justify-between gap-3 border-b border-[#CBD5E1] bg-white px-4 sm:px-6 shadow-xs">
           <div className="flex flex-1 items-center gap-2.5 min-w-0">
             <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
               <SheetTrigger
                 aria-label="Open vendor navigation"
-                className="inline-flex size-8 items-center justify-center rounded-lg border border-[#E2E8F0] text-[#0F172A] hover:bg-[#F8FAFC] lg:hidden cursor-pointer"
+                className="inline-flex size-8 items-center justify-center rounded-lg border border-[#CBD5E1] bg-[#F8FAFC] text-[#0F172A] hover:bg-[#EFF6FF] lg:hidden cursor-pointer"
               >
                 <Menu className="size-4" />
               </SheetTrigger>
-              <SheetContent side="left" className="w-60 bg-white p-0">
+              <SheetContent side="left" className="w-60 bg-[#F1F5FB] p-0">
                 <SheetHeader className="sr-only">
                   <SheetTitle>Vendor Navigation</SheetTitle>
                 </SheetHeader>
@@ -228,14 +233,14 @@ function VendorShellInner({ children }: { children: React.ReactNode }) {
 
             {/* Soft Rounded Search Bar */}
             <div className="relative w-full max-w-sm">
-              <Search className="pointer-events-none absolute top-1/2 left-3.5 size-3.5 -translate-y-1/2 text-[#64748B]" />
+              <Search className="pointer-events-none absolute top-1/2 left-3.5 size-3.5 -translate-y-1/2 text-[#475569]" />
               <Input
                 value={searchQuery}
                 onFocus={() => setSearchFocused(true)}
                 onBlur={() => setTimeout(() => setSearchFocused(false), 150)}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search applications, courses, universities..."
-                className="h-9 rounded-full border-[#E2E8F0] bg-[#F1F5F9] pl-9 text-xs focus-visible:bg-white focus-visible:border-[#93C5FD]"
+                placeholder="Search student IDs, applications, universities..."
+                className="h-9 rounded-full border-[#94A3B8] bg-[#F8FAFC] pl-9 text-xs focus-visible:bg-white focus-visible:border-[#2563EB]"
               />
               {searchFocused && searchHits.length > 0 && (
                 <div className="absolute top-10 left-0 z-40 w-full rounded-xl border border-[#E2E8F0] bg-white py-1 shadow-lg">

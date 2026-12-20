@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import { AdminApplicationsListView } from "@/features/applications/applications-list-views";
+import { MasterDataPortal } from "@/features/master-portal/master-data";
 
-export const metadata: Metadata = { title: "All Applications" };
+export const metadata: Metadata = { title: "Applications — Master Data" };
 
 export default function AdminApplicationsPage() {
-  return <AdminApplicationsListView />;
+  return <MasterDataPortal />;
 }

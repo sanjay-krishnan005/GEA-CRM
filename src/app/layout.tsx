@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { Geist_Mono, Plus_Jakarta_Sans } from "next/font/google";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { RoleProvider } from "@/features/authentication/role-context";
+import { CrmStoreProvider } from "@/features/crm-store/crm-store";
+import { FloatingGchatPopup } from "@/components/common/floating-gchat-popup";
 import "./globals.css";
 
 const plusJakartaSans = Plus_Jakarta_Sans({
@@ -32,7 +34,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="min-h-full flex flex-col bg-[#F8F9FA] text-[#1F1F1F] selection:bg-[#E8F0FE] selection:text-[#1967D2]">
         <TooltipProvider>
-          <RoleProvider>{children}</RoleProvider>
+          <RoleProvider>
+            <CrmStoreProvider>
+              {children}
+              <FloatingGchatPopup />
+            </CrmStoreProvider>
+          </RoleProvider>
         </TooltipProvider>
       </body>
     </html>

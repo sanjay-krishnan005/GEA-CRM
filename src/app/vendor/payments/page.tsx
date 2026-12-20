@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import { PaymentsView } from "@/features/payments/payments-view";
+import { VendorPaymentsPortal } from "@/features/vendor-portal/vendor-payments-portal";
 
-export const metadata: Metadata = { title: "Vendor Payments" };
+export const metadata: Metadata = { title: "Payment and Invoices" };
 
 export default function VendorPaymentsPage() {
-  return <PaymentsView role="vendor" />;
+  return <VendorPaymentsPortal />;
 }

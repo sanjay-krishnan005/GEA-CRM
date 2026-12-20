@@ -25,7 +25,9 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 
 interface SlotFileMap {
-  [slotKey: string]: { fileName: string; sizeLabel: string } | undefined;
+  [slotKey: string]:
+    | { fileName: string; sizeLabel: string; previewUrl?: string }
+    | undefined;
 }
 
 const SUPPORTING_DOC_SLOTS = [
@@ -101,20 +103,21 @@ export function VendorNewApplicationPortal() {
   const [customCourseTitle, setCustomCourseTitle] = useState("");
   const [targetIntake, setTargetIntake] = useState("");
   const [specialRequests, setSpecialRequests] = useState("");
+  const [referenceLink, setReferenceLink] = useState("");
 
   // 4. Document Management
   const [slotFiles, setSlotFiles] = useState<SlotFileMap>({});
   const [extraSupportingDocs, setExtraSupportingDocs] = useState<
-    Array<{ id: string; fileName: string; sizeLabel: string }>
+    Array<{ id: string; fileName: string; sizeLabel: string; previewUrl?: string }>
   >([]);
 
   const [aiMessage, setAiMessage] = useState<string | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
 
-  // Read optional pre-fill query params from Course Finder safely on client
+  // Read optional pre-fill query params safely on client
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
-    const uni = params.get("uni");
+    const uni = params.get("universityId") ?? params.get("uni");
     const level = params.get("level");
     const course = params.get("course");
     const intake = params.get("intake");
@@ -151,6 +154,7 @@ export function VendorNewApplicationPortal() {
     const file = e.target.files?.[0];
     if (!file) return;
 
+    const previewUrl = URL.createObjectURL(file);
     const sizeMb = Math.max(0.1, file.size / (1024 * 1024)).toFixed(1);
     setFirstName("Rohan");
     setLastName("Verma");
@@ -161,7 +165,7 @@ export function VendorNewApplicationPortal() {
     setPermanentAddress("14 Indiranagar, Bengaluru, Karnataka, India");
     setSlotFiles((prev) => ({
       ...prev,
-      passport: { fileName: file.name, sizeLabel: `${sizeMb} MB` },
+      passport: { fileName: file.name, sizeLabel: `${sizeMb} MB`, previewUrl },
     }));
     setAiMessage(
       `Extracted details from ${file.name} and auto-attached to Passport Copy.`
@@ -175,13 +179,14 @@ export function VendorNewApplicationPortal() {
   ) {
     const file = e.target.files?.[0];
     if (!file) return;
+    const previewUrl = URL.createObjectURL(file);
     const sizeLabel =
       file.size >= 1024 * 1024
         ? `${(file.size / (1024 * 1024)).toFixed(1)} MB`
         : `${Math.max(12, Math.round(file.size / 1024))} KB`;
     setSlotFiles((prev) => ({
       ...prev,
-      [slotKey]: { fileName: file.name, sizeLabel },
+      [slotKey]: { fileName: file.name, sizeLabel, previewUrl },
     }));
     e.target.value = "";
   }
@@ -192,6 +197,7 @@ export function VendorNewApplicationPortal() {
     const additions = files.map((file, idx) => ({
       id: `extra-${Date.now()}-${idx}`,
       fileName: file.name,
+      previewUrl: URL.createObjectURL(file),
       sizeLabel:
         file.size >= 1024 * 1024
           ? `${(file.size / (1024 * 1024)).toFixed(1)} MB`
@@ -207,6 +213,7 @@ export function VendorNewApplicationPortal() {
       label: string;
       fileName: string;
       sizeLabel: string;
+      previewUrl?: string;
     }> = [];
 
     if (slotFiles.passport) {
@@ -235,6 +242,7 @@ export function VendorNewApplicationPortal() {
         label: "Other Supporting Document",
         fileName: extra.fileName,
         sizeLabel: extra.sizeLabel,
+        previewUrl: extra.previewUrl,
       });
     }
     return list;
@@ -347,10 +355,12 @@ export function VendorNewApplicationPortal() {
       universityId: selectedUniversity?.id ?? "uni-tue",
       universityName:
         selectedUniversity?.name ?? "Technical University of Munich (TUM)",
+      destinationCountry: selectedUniversity?.country ?? "Germany",
       studyLevel: studyLevel || "Bachelor's Degree",
       programName: programFinal,
       targetIntake: targetIntake || "Autumn 2026",
       specialRequests: specialRequests.trim() || undefined,
+      referenceLink: referenceLink.trim() || undefined,
       documents: collectDocuments(),
     });
 
@@ -360,11 +370,11 @@ export function VendorNewApplicationPortal() {
   return (
     <div className="space-y-5 pb-10">
       {/* Sticky Top Action Bar */}
-      <div className="sticky top-14 z-20 rounded-xl border border-[#E2E8F0] bg-white/95 backdrop-blur-sm px-5 py-3 shadow-[0_1px_3px_rgba(15,23,42,0.04)] flex flex-wrap items-center justify-between gap-3">
+      <div className="sticky top-14 z-20 rounded-xl border border-[#CBD5E1] bg-white/95 backdrop-blur-sm px-5 py-3 shadow-[0_1px_3px_rgba(15,23,42,0.04)] flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           <Link
             href="/vendor/applications"
-            className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-[#E2E8F0] bg-white px-3 text-xs font-medium text-[#334155] hover:bg-[#F8FAFC]"
+            className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-[#CBD5E1] bg-white px-3 text-xs font-medium text-[#334155] hover:bg-[#F8FAFC]"
           >
             <ArrowLeft className="size-3.5" />
             Back
@@ -373,7 +383,7 @@ export function VendorNewApplicationPortal() {
             <h1 className="text-sm font-bold text-[#0F172A]">
               New Student Application
             </h1>
-            <p className="text-[11px] text-[#64748B]">
+            <p className="text-[11px] text-[#475569]">
               Complete student dossier &amp; document submission
             </p>
           </div>
@@ -383,7 +393,7 @@ export function VendorNewApplicationPortal() {
           <button
             type="button"
             onClick={() => handleSave("Draft")}
-            className="inline-flex h-8 items-center rounded-lg border border-[#E2E8F0] bg-white px-3 text-xs font-medium text-[#334155] hover:bg-[#F8FAFC] cursor-pointer"
+            className="inline-flex h-8 items-center rounded-lg border border-[#CBD5E1] bg-white px-3 text-xs font-medium text-[#334155] hover:bg-[#F8FAFC] cursor-pointer"
           >
             <Save className="mr-1.5 size-3.5" />
             Save Draft
@@ -406,7 +416,7 @@ export function VendorNewApplicationPortal() {
       )}
 
       {/* AI Auto-Fill from Passport Card */}
-      <section className="rounded-xl border border-[#BFDBFE] bg-white overflow-hidden shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+      <section className="rounded-xl border border-[#BFDBFE] bg-white overflow-hidden shadow-[0_2px_6px_rgba(15,23,42,0.06)]">
         <div className="flex items-center justify-between border-b border-[#BFDBFE] bg-[#EFF6FF] px-5 py-2.5 text-[#1E3A8A]">
           <span className="inline-flex items-center gap-2 text-xs font-semibold">
             <Sparkles className="size-3.5 text-[#2563EB]" />
@@ -426,7 +436,7 @@ export function VendorNewApplicationPortal() {
               Drop student passport here, or{" "}
               <span className="text-[#2563EB] underline">browse document</span>
             </p>
-            <p className="mt-1 text-[11px] text-[#64748B]">
+            <p className="mt-1 text-[11px] text-[#475569]">
               Supports Multi-page PDF or Photo (JPG, PNG, WEBP) • Max 15MB
             </p>
             <p className="mt-0.5 text-[11px] text-[#94A3B8]">
@@ -449,72 +459,72 @@ export function VendorNewApplicationPortal() {
       </section>
 
       {/* 1. Personal Details */}
-      <section className="rounded-xl border border-[#E2E8F0] bg-white overflow-hidden shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
-        <div className="flex items-center justify-between border-b border-[#E2E8F0] px-5 py-3">
+      <section className="rounded-xl border border-[#CBD5E1] bg-white overflow-hidden shadow-[0_2px_6px_rgba(15,23,42,0.06)]">
+        <div className="flex items-center justify-between border-b border-[#CBD5E1] bg-[#F1F5F9] px-5 py-3.5">
           <span className="inline-flex items-center gap-2 text-xs font-bold text-[#0F172A]">
             <User className="size-3.5 text-[#2563EB]" />
             1. Personal Details
           </span>
-          <span className="text-[11px] text-[#64748B]">
+          <span className="text-[11px] text-[#475569]">
             Student Identification &amp; Contact
           </span>
         </div>
 
         <div className="p-5 grid grid-cols-1 gap-4 sm:grid-cols-3">
           <div className="space-y-1">
-            <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#4B5563]">
+            <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#1E293B]">
               FIRST NAME *
             </label>
             <Input
               value={firstName}
               onChange={(e) => setFirstName(e.target.value)}
               placeholder="e.g. Alexander"
-              className="h-9 rounded-md border-[#E5E7EB] text-xs"
+              className="h-9 rounded-md border-[#94A3B8] bg-[#F8FAFC] text-xs"
             />
           </div>
           <div className="space-y-1">
-            <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#4B5563]">
+            <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#1E293B]">
               LAST NAME *
             </label>
             <Input
               value={lastName}
               onChange={(e) => setLastName(e.target.value)}
               placeholder="e.g. Hoxha"
-              className="h-9 rounded-md border-[#E5E7EB] text-xs"
+              className="h-9 rounded-md border-[#94A3B8] bg-[#F8FAFC] text-xs"
             />
           </div>
           <div className="space-y-1">
-            <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#4B5563]">
+            <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#1E293B]">
               PASSPORT NUMBER *
             </label>
             <Input
               value={passportNumber}
               onChange={(e) => setPassportNumber(e.target.value)}
               placeholder="e.g. P12345678"
-              className="h-9 rounded-md border-[#E5E7EB] font-mono text-xs"
+              className="h-9 rounded-md border-[#94A3B8] bg-[#F8FAFC] font-mono text-xs"
             />
           </div>
 
           <div className="space-y-1">
-            <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#4B5563]">
+            <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#1E293B]">
               DATE OF BIRTH
             </label>
             <Input
               type="date"
               value={dateOfBirth}
               onChange={(e) => setDateOfBirth(e.target.value)}
-              className="h-9 rounded-md border-[#E5E7EB] text-xs"
+              className="h-9 rounded-md border-[#94A3B8] bg-[#F8FAFC] text-xs"
             />
           </div>
           <div className="space-y-1">
-            <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#4B5563]">
+            <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#1E293B]">
               GENDER
             </label>
             <select
               aria-label="Gender"
               value={gender}
               onChange={(e) => setGender(e.target.value)}
-              className="h-9 w-full rounded-md border border-[#E5E7EB] bg-white px-3 text-xs text-[#111111]"
+              className="h-9 w-full rounded-md border border-[#94A3B8] bg-[#F8FAFC] px-3 text-xs text-[#111111]"
             >
               <option value="Male">Male</option>
               <option value="Female">Female</option>
@@ -522,14 +532,14 @@ export function VendorNewApplicationPortal() {
             </select>
           </div>
           <div className="space-y-1">
-            <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#4B5563]">
+            <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#1E293B]">
               NATIONALITY *
             </label>
             <select
               aria-label="Nationality"
               value={nationality}
               onChange={(e) => setNationality(e.target.value)}
-              className="h-9 w-full rounded-md border border-[#E5E7EB] bg-white px-3 text-xs text-[#111111]"
+              className="h-9 w-full rounded-md border border-[#94A3B8] bg-[#F8FAFC] px-3 text-xs text-[#111111]"
             >
               <option value="">— Select Country —</option>
               <option value="India">India</option>
@@ -542,7 +552,7 @@ export function VendorNewApplicationPortal() {
           </div>
 
           <div className="space-y-1">
-            <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#4B5563]">
+            <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#1E293B]">
               STUDENT EMAIL *
             </label>
             <Input
@@ -550,117 +560,117 @@ export function VendorNewApplicationPortal() {
               value={studentEmail}
               onChange={(e) => setStudentEmail(e.target.value)}
               placeholder="student@example.com"
-              className="h-9 rounded-md border-[#E5E7EB] text-xs"
+              className="h-9 rounded-md border-[#94A3B8] bg-[#F8FAFC] text-xs"
             />
           </div>
           <div className="space-y-1">
-            <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#4B5563]">
+            <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#1E293B]">
               PRIMARY CONTACT NO *
             </label>
             <Input
               value={primaryContactNo}
               onChange={(e) => setPrimaryContactNo(e.target.value)}
               placeholder="+91 98000 00000"
-              className="h-9 rounded-md border-[#E5E7EB] text-xs"
+              className="h-9 rounded-md border-[#94A3B8] bg-[#F8FAFC] text-xs"
             />
           </div>
           <div className="space-y-1">
-            <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#4B5563]">
+            <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#1E293B]">
               SECONDARY CONTACT NO (OPTIONAL)
             </label>
             <Input
               value={secondaryContactNo}
               onChange={(e) => setSecondaryContactNo(e.target.value)}
               placeholder="Guardian / alternate phone"
-              className="h-9 rounded-md border-[#E5E7EB] text-xs"
+              className="h-9 rounded-md border-[#94A3B8] bg-[#F8FAFC] text-xs"
             />
           </div>
 
           <div className="space-y-1 sm:col-span-3">
-            <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#4B5563]">
+            <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#1E293B]">
               PERMANENT / RESIDENTIAL ADDRESS
             </label>
             <Input
               value={permanentAddress}
               onChange={(e) => setPermanentAddress(e.target.value)}
               placeholder="Street address, city, state/province, postal code, country"
-              className="h-9 rounded-md border-[#E5E7EB] text-xs"
+              className="h-9 rounded-md border-[#94A3B8] bg-[#F8FAFC] text-xs"
             />
           </div>
         </div>
       </section>
 
       {/* 2. Academic Background & Qualifications */}
-      <section className="rounded-xl border border-[#E2E8F0] bg-white overflow-hidden shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
-        <div className="flex items-center justify-between border-b border-[#E2E8F0] px-5 py-3">
+      <section className="rounded-xl border border-[#CBD5E1] bg-white overflow-hidden shadow-[0_2px_6px_rgba(15,23,42,0.06)]">
+        <div className="flex items-center justify-between border-b border-[#CBD5E1] bg-[#F1F5F9] px-5 py-3.5">
           <span className="inline-flex items-center gap-2 text-xs font-bold text-[#0F172A]">
             <GraduationCap className="size-3.5 text-[#2563EB]" />
             2. Academic Background &amp; Qualifications
           </span>
-          <span className="text-[11px] text-[#64748B]">
+          <span className="text-[11px] text-[#475569]">
             Prior education history and English proficiency
           </span>
         </div>
 
         <div className="p-5 grid grid-cols-1 gap-4 sm:grid-cols-3">
           <div className="space-y-1">
-            <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#4B5563]">
+            <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#1E293B]">
               HIGHEST QUALIFICATION *
             </label>
             <Input
               value={highestQualification}
               onChange={(e) => setHighestQualification(e.target.value)}
               placeholder="e.g. High School Diploma, Bachelor of Science"
-              className="h-9 rounded-md border-[#E5E7EB] text-xs"
+              className="h-9 rounded-md border-[#94A3B8] bg-[#F8FAFC] text-xs"
             />
           </div>
           <div className="space-y-1">
-            <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#4B5563]">
+            <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#1E293B]">
               INSTITUTION / UNIVERSITY NAME *
             </label>
             <Input
               value={institutionName}
               onChange={(e) => setInstitutionName(e.target.value)}
               placeholder="e.g. National Institute of Technology"
-              className="h-9 rounded-md border-[#E5E7EB] text-xs"
+              className="h-9 rounded-md border-[#94A3B8] bg-[#F8FAFC] text-xs"
             />
           </div>
           <div className="space-y-1">
-            <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#4B5563]">
+            <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#1E293B]">
               FIELD / STREAM / MAJOR *
             </label>
             <Input
               value={fieldMajor}
               onChange={(e) => setFieldMajor(e.target.value)}
               placeholder="e.g. Science & Mathematics, Commerce"
-              className="h-9 rounded-md border-[#E5E7EB] text-xs"
+              className="h-9 rounded-md border-[#94A3B8] bg-[#F8FAFC] text-xs"
             />
           </div>
 
           <div className="space-y-1">
-            <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#4B5563]">
+            <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#1E293B]">
               YEAR OF PASSING *
             </label>
             <Input
               value={yearOfPassing}
               onChange={(e) => setYearOfPassing(e.target.value)}
               placeholder="e.g. 2025"
-              className="h-9 rounded-md border-[#E5E7EB] text-xs"
+              className="h-9 rounded-md border-[#94A3B8] bg-[#F8FAFC] text-xs"
             />
           </div>
           <div className="space-y-1">
-            <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#4B5563]">
+            <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#1E293B]">
               MARKS / PERCENTAGE / CGPA *
             </label>
             <Input
               value={marksScore}
               onChange={(e) => setMarksScore(e.target.value)}
               placeholder="e.g. 82.5% or 3.6/4.0 CGPA"
-              className="h-9 rounded-md border-[#E5E7EB] text-xs"
+              className="h-9 rounded-md border-[#94A3B8] bg-[#F8FAFC] text-xs"
             />
           </div>
           <div className="space-y-1">
-            <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#4B5563]">
+            <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#1E293B]">
               ENGLISH PROFICIENCY TEST
             </label>
             <select
@@ -671,7 +681,7 @@ export function VendorNewApplicationPortal() {
                   e.target.value as typeof englishTestType
                 )
               }
-              className="h-9 w-full rounded-md border border-[#E5E7EB] bg-white px-3 text-xs text-[#111111]"
+              className="h-9 w-full rounded-md border border-[#94A3B8] bg-[#F8FAFC] px-3 text-xs text-[#111111]"
             >
               <option value="">— Select Test —</option>
               <option value="IELTS">IELTS (Academic / UKVI / General)</option>
@@ -687,7 +697,7 @@ export function VendorNewApplicationPortal() {
             englishTestType !== "IELTS" &&
             englishTestType !== "MOI" && (
               <div className="space-y-1 sm:col-span-3">
-                <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#4B5563]">
+                <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#1E293B]">
                   {englishTestType === "Not Taken Yet"
                     ? "EXPECTED TEST & BOOKED DATE"
                     : `${englishTestType} SCORE`}
@@ -700,7 +710,7 @@ export function VendorNewApplicationPortal() {
                       ? "e.g. IELTS booked for Jan 2027"
                       : "e.g. Overall score / breakdown"
                   }
-                  className="h-9 rounded-md border-[#E5E7EB] text-xs"
+                  className="h-9 rounded-md border-[#94A3B8] bg-[#F8FAFC] text-xs"
                 />
               </div>
             )}
@@ -718,7 +728,7 @@ export function VendorNewApplicationPortal() {
 
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-4">
                 <div className="space-y-1">
-                  <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#4B5563]">
+                  <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#1E293B]">
                     IELTS TYPE
                   </label>
                   <select
@@ -727,7 +737,7 @@ export function VendorNewApplicationPortal() {
                     onChange={(e) =>
                       setIeltsVariant(e.target.value as typeof ieltsVariant)
                     }
-                    className="h-9 w-full rounded-md border border-[#E5E7EB] bg-white px-2.5 text-xs text-[#111111]"
+                    className="h-9 w-full rounded-md border border-[#94A3B8] bg-[#F8FAFC] px-2.5 text-xs text-[#111111]"
                   >
                     <option value="Academic">IELTS Academic</option>
                     <option value="UKVI">IELTS for UKVI</option>
@@ -736,85 +746,85 @@ export function VendorNewApplicationPortal() {
                 </div>
 
                 <div className="space-y-1">
-                  <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#4B5563]">
+                  <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#1E293B]">
                     OVERALL BAND *
                   </label>
                   <Input
                     value={ieltsOverall}
                     onChange={(e) => setIeltsOverall(e.target.value)}
                     placeholder="e.g. 7.0"
-                    className="h-9 rounded-md border-[#E5E7EB] bg-white font-mono text-xs"
+                    className="h-9 rounded-md border-[#94A3B8] bg-[#F8FAFC] font-mono text-xs"
                   />
                 </div>
 
                 <div className="space-y-1">
-                  <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#4B5563]">
+                  <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#1E293B]">
                     TRF NUMBER
                   </label>
                   <Input
                     value={ieltsTrfNumber}
                     onChange={(e) => setIeltsTrfNumber(e.target.value)}
                     placeholder="e.g. 25IN123456AB"
-                    className="h-9 rounded-md border-[#E5E7EB] bg-white font-mono text-xs"
+                    className="h-9 rounded-md border-[#94A3B8] bg-[#F8FAFC] font-mono text-xs"
                   />
                 </div>
 
                 <div className="space-y-1">
-                  <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#4B5563]">
+                  <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#1E293B]">
                     TEST DATE
                   </label>
                   <Input
                     type="date"
                     value={ieltsTestDate}
                     onChange={(e) => setIeltsTestDate(e.target.value)}
-                    className="h-9 rounded-md border-[#E5E7EB] bg-white text-xs"
+                    className="h-9 rounded-md border-[#94A3B8] bg-[#F8FAFC] text-xs"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
                 <div className="space-y-1">
-                  <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#4B5563]">
+                  <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#1E293B]">
                     LISTENING *
                   </label>
                   <Input
                     value={ieltsListening}
                     onChange={(e) => setIeltsListening(e.target.value)}
                     placeholder="e.g. 7.5"
-                    className="h-9 rounded-md border-[#E5E7EB] bg-white font-mono text-xs"
+                    className="h-9 rounded-md border-[#94A3B8] bg-[#F8FAFC] font-mono text-xs"
                   />
                 </div>
                 <div className="space-y-1">
-                  <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#4B5563]">
+                  <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#1E293B]">
                     READING *
                   </label>
                   <Input
                     value={ieltsReading}
                     onChange={(e) => setIeltsReading(e.target.value)}
                     placeholder="e.g. 7.0"
-                    className="h-9 rounded-md border-[#E5E7EB] bg-white font-mono text-xs"
+                    className="h-9 rounded-md border-[#94A3B8] bg-[#F8FAFC] font-mono text-xs"
                   />
                 </div>
                 <div className="space-y-1">
-                  <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#4B5563]">
+                  <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#1E293B]">
                     WRITING *
                   </label>
                   <Input
                     value={ieltsWriting}
                     onChange={(e) => setIeltsWriting(e.target.value)}
                     placeholder="e.g. 6.5"
-                    className="h-9 rounded-md border-[#E5E7EB] bg-white font-mono text-xs"
+                    className="h-9 rounded-md border-[#94A3B8] bg-[#F8FAFC] font-mono text-xs"
                   />
                 </div>
                 <div className="space-y-1">
-                  <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#4B5563]">
+                  <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#1E293B]">
                     SPEAKING *
                   </label>
                   <Input
                     value={ieltsSpeaking}
                     onChange={(e) => setIeltsSpeaking(e.target.value)}
                     placeholder="e.g. 7.0"
-                    className="h-9 rounded-md border-[#E5E7EB] bg-white font-mono text-xs"
+                    className="h-9 rounded-md border-[#94A3B8] bg-[#F8FAFC] font-mono text-xs"
                   />
                 </div>
               </div>
@@ -822,41 +832,41 @@ export function VendorNewApplicationPortal() {
           )}
 
           <div className="space-y-1 sm:col-span-3">
-            <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#4B5563]">
+            <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#1E293B]">
               OTHER ACADEMIC NOTES / GAP YEAR / BACKLOG DETAILS
             </label>
             <Textarea
               value={academicNotes}
               onChange={(e) => setAcademicNotes(e.target.value)}
               placeholder="Mention any academic achievements, extracurriculars, or explanation of study gaps..."
-              className="min-h-16 rounded-md border-[#E5E7EB] text-xs"
+              className="min-h-16 rounded-md border-[#94A3B8] bg-[#F8FAFC] text-xs"
             />
           </div>
         </div>
       </section>
 
       {/* 3. Application Preferences */}
-      <section className="rounded-xl border border-[#E2E8F0] bg-white overflow-hidden shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
-        <div className="flex items-center justify-between border-b border-[#E2E8F0] px-5 py-3">
+      <section className="rounded-xl border border-[#CBD5E1] bg-white overflow-hidden shadow-[0_2px_6px_rgba(15,23,42,0.06)]">
+        <div className="flex items-center justify-between border-b border-[#CBD5E1] bg-[#F1F5F9] px-5 py-3.5">
           <span className="inline-flex items-center gap-2 text-xs font-bold text-[#0F172A]">
             <Building2 className="size-3.5 text-[#2563EB]" />
             3. Application Preferences
           </span>
-          <span className="text-[11px] text-[#64748B]">
+          <span className="text-[11px] text-[#475569]">
             Target University, Study Level, Program &amp; Intake
           </span>
         </div>
 
         <div className="p-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div className="space-y-1">
-            <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#4B5563]">
+            <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#1E293B]">
               1. PREFERRED PARTNER UNIVERSITY *
             </label>
             <select
               aria-label="Preferred partner university"
               value={universityId}
               onChange={(e) => handleUniversityChange(e.target.value)}
-              className="h-9 w-full rounded-md border border-[#E5E7EB] bg-white px-3 text-xs text-[#111111]"
+              className="h-9 w-full rounded-md border border-[#94A3B8] bg-[#F8FAFC] px-3 text-xs text-[#111111]"
             >
               <option value="">— Select University —</option>
               {PARTNER_UNIVERSITIES.map((uni) => (
@@ -865,13 +875,13 @@ export function VendorNewApplicationPortal() {
                 </option>
               ))}
             </select>
-            <p className="text-[10px] text-[#6B7280]">
+            <p className="text-[10px] text-[#475569]">
               Select partner institution to load available degree levels.
             </p>
           </div>
 
           <div className="space-y-1">
-            <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#4B5563]">
+            <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#1E293B]">
               2. AVAILABLE DEGREE / STUDY LEVEL *
             </label>
             <select
@@ -882,7 +892,7 @@ export function VendorNewApplicationPortal() {
                 setStudyLevel(e.target.value);
                 setCatalogCourse("");
               }}
-              className="h-9 w-full rounded-md border border-[#E5E7EB] bg-white px-3 text-xs text-[#111111] disabled:bg-[#F9FAFB] disabled:text-[#9CA3AF]"
+              className="h-9 w-full rounded-md border border-[#94A3B8] bg-[#F8FAFC] px-3 text-xs text-[#111111] disabled:bg-[#F9FAFB] disabled:text-[#9CA3AF]"
             >
               <option value="">
                 {selectedUniversity
@@ -895,13 +905,13 @@ export function VendorNewApplicationPortal() {
                 </option>
               ))}
             </select>
-            <p className="text-[10px] text-[#6B7280]">
+            <p className="text-[10px] text-[#475569]">
               Levels offered at selected university.
             </p>
           </div>
 
           <div className="space-y-1">
-            <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#4B5563]">
+            <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#1E293B]">
               3. PREFERRED COURSE / DEGREE PROGRAM *
             </label>
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
@@ -913,7 +923,7 @@ export function VendorNewApplicationPortal() {
                   setCatalogCourse(e.target.value);
                   setCustomCourseTitle(e.target.value);
                 }}
-                className="h-9 rounded-md border border-[#E5E7EB] bg-white px-2.5 text-xs text-[#111111] disabled:bg-[#F9FAFB] disabled:text-[#9CA3AF]"
+                className="h-9 rounded-md border border-[#94A3B8] bg-[#F8FAFC] px-2.5 text-xs text-[#111111] disabled:bg-[#F9FAFB] disabled:text-[#9CA3AF]"
               >
                 <option value="">— Select Catalog Course —</option>
                 {availableCourses.map((c) => (
@@ -926,16 +936,16 @@ export function VendorNewApplicationPortal() {
                 value={customCourseTitle}
                 onChange={(e) => setCustomCourseTitle(e.target.value)}
                 placeholder="Course title (e.g. BSc Computer Science)"
-                className="h-9 rounded-md border-[#E5E7EB] text-xs"
+                className="h-9 rounded-md border-[#94A3B8] bg-[#F8FAFC] text-xs"
               />
             </div>
-            <p className="text-[10px] text-[#6B7280]">
+            <p className="text-[10px] text-[#475569]">
               Courses filtered by university and selected study level.
             </p>
           </div>
 
           <div className="space-y-1">
-            <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#4B5563]">
+            <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#1E293B]">
               4. AVAILABLE TARGET INTAKE *
             </label>
             <select
@@ -943,7 +953,7 @@ export function VendorNewApplicationPortal() {
               disabled={availableIntakes.length === 0}
               value={targetIntake}
               onChange={(e) => setTargetIntake(e.target.value)}
-              className="h-9 w-full rounded-md border border-[#E5E7EB] bg-white px-3 text-xs text-[#111111] disabled:bg-[#F9FAFB] disabled:text-[#9CA3AF]"
+              className="h-9 w-full rounded-md border border-[#94A3B8] bg-[#F8FAFC] px-3 text-xs text-[#111111] disabled:bg-[#F9FAFB] disabled:text-[#9CA3AF]"
             >
               <option value="">— Select Intake —</option>
               {availableIntakes.map((intake) => (
@@ -952,33 +962,33 @@ export function VendorNewApplicationPortal() {
                 </option>
               ))}
             </select>
-            <p className="text-[10px] text-[#6B7280]">
+            <p className="text-[10px] text-[#475569]">
               Offered intake semesters for chosen course offering.
             </p>
           </div>
 
           <div className="space-y-1 sm:col-span-2">
-            <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#4B5563]">
+            <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#1E293B]">
               5. ADDITIONAL INFORMATION / SPECIAL REQUESTS
             </label>
             <Input
               value={specialRequests}
               onChange={(e) => setSpecialRequests(e.target.value)}
               placeholder="Scholarship requests, accommodation preferences, or specific notes for university admissions..."
-              className="h-9 rounded-md border-[#E5E7EB] text-xs"
+              className="h-9 rounded-md border-[#94A3B8] bg-[#F8FAFC] text-xs"
             />
           </div>
         </div>
       </section>
 
       {/* 4. Document Management */}
-      <section className="rounded-xl border border-[#E2E8F0] bg-white overflow-hidden shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
-        <div className="flex items-center justify-between border-b border-[#E2E8F0] px-5 py-3">
+      <section className="rounded-xl border border-[#CBD5E1] bg-white overflow-hidden shadow-[0_2px_6px_rgba(15,23,42,0.06)]">
+        <div className="flex items-center justify-between border-b border-[#CBD5E1] bg-[#F1F5F9] px-5 py-3.5">
           <span className="inline-flex items-center gap-2 text-xs font-bold text-[#0F172A]">
             <FolderOpen className="size-3.5 text-[#2563EB]" />
             4. Document Management
           </span>
-          <span className="text-[11px] text-[#64748B]">
+          <span className="text-[11px] text-[#475569]">
             Upload required verification documents (PDF, JPG, PNG — Max 15MB each)
           </span>
         </div>
@@ -1006,7 +1016,7 @@ export function VendorNewApplicationPortal() {
                   className={
                     slotFiles.aadhaar
                       ? "inline-flex items-center gap-1 rounded-full bg-[#2563EB] px-2.5 py-1 font-medium text-white"
-                      : "inline-flex items-center gap-1 rounded-full border border-[#E2E8F0] bg-white px-2.5 py-1 text-[#64748B]"
+                      : "inline-flex items-center gap-1 rounded-full border border-[#CBD5E1] bg-white px-2.5 py-1 text-[#475569]"
                   }
                 >
                   Aadhaar Card (Optional)
@@ -1037,10 +1047,10 @@ export function VendorNewApplicationPortal() {
             </p>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="space-y-1">
-                <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#4B5563]">
+                <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#1E293B]">
                   PASSPORT COPY (FIRST &amp; ADDRESS PAGES) *
                 </label>
-                <div className="flex h-9 items-center gap-2 rounded-md border border-[#E5E7EB] bg-white px-2.5 text-xs">
+                <div className="flex h-9 items-center gap-2 rounded-md border border-[#94A3B8] bg-[#F8FAFC] px-2.5 text-xs">
                   <label className="cursor-pointer rounded border border-[#D1D5DB] bg-[#F3F4F6] px-2 py-0.5 text-[11px] font-medium text-[#111111] hover:bg-[#E5E7EB]">
                     Choose File
                     <input
@@ -1050,23 +1060,23 @@ export function VendorNewApplicationPortal() {
                       className="sr-only"
                     />
                   </label>
-                  <span className="truncate text-[#6B7280]">
+                  <span className="truncate text-[#475569]">
                     {slotFiles.passport?.fileName ?? "No file chosen"}
                   </span>
                 </div>
-                <p className="text-[10px] text-[#6B7280]">
+                <p className="text-[10px] text-[#475569]">
                   Clear scanned copy of student&apos;s passport (Auto-attached if AI scan was used).
                 </p>
               </div>
 
               <div className="space-y-1">
-                <label className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-[#4B5563]">
+                <label className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-[#1E293B]">
                   AADHAAR CARD (GOVERNMENT ID)
-                  <span className="rounded border border-[#E5E7EB] px-1.5 py-0 text-[9px] text-[#6B7280]">
+                  <span className="rounded border border-[#E5E7EB] px-1.5 py-0 text-[9px] text-[#475569]">
                     OPTIONAL
                   </span>
                 </label>
-                <div className="flex h-9 items-center gap-2 rounded-md border border-[#E5E7EB] bg-white px-2.5 text-xs">
+                <div className="flex h-9 items-center gap-2 rounded-md border border-[#94A3B8] bg-[#F8FAFC] px-2.5 text-xs">
                   <label className="cursor-pointer rounded border border-[#D1D5DB] bg-[#F3F4F6] px-2 py-0.5 text-[11px] font-medium text-[#111111] hover:bg-[#E5E7EB]">
                     Choose File
                     <input
@@ -1076,11 +1086,11 @@ export function VendorNewApplicationPortal() {
                       className="sr-only"
                     />
                   </label>
-                  <span className="truncate text-[#6B7280]">
+                  <span className="truncate text-[#475569]">
                     {slotFiles.aadhaar?.fileName ?? "No file chosen"}
                   </span>
                 </div>
-                <p className="text-[10px] text-[#6B7280]">
+                <p className="text-[10px] text-[#475569]">
                   Aadhaar Card front and back scanned copy (Optional supporting identification).
                 </p>
               </div>
@@ -1106,10 +1116,10 @@ export function VendorNewApplicationPortal() {
 
                 return (
                   <div key={slot.key} className="space-y-1">
-                    <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#4B5563]">
+                    <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#1E293B]">
                       {labelText}
                     </label>
-                    <div className="flex h-9 items-center gap-2 rounded-md border border-[#E5E7EB] bg-white px-2.5 text-xs">
+                    <div className="flex h-9 items-center gap-2 rounded-md border border-[#94A3B8] bg-[#F8FAFC] px-2.5 text-xs">
                       <label className="shrink-0 cursor-pointer rounded border border-[#D1D5DB] bg-[#F3F4F6] px-2 py-0.5 text-[11px] font-medium text-[#111111] hover:bg-[#E5E7EB]">
                         Choose File
                         <input
@@ -1119,11 +1129,11 @@ export function VendorNewApplicationPortal() {
                           className="sr-only"
                         />
                       </label>
-                      <span className="truncate text-[#6B7280]">
+                      <span className="truncate text-[#475569]">
                         {slotFiles[slot.key]?.fileName ?? "No file chosen"}
                       </span>
                     </div>
-                    <p className="text-[10px] text-[#6B7280]">{hintText}</p>
+                    <p className="text-[10px] text-[#475569]">{hintText}</p>
                   </div>
                 );
               })}
@@ -1132,9 +1142,9 @@ export function VendorNewApplicationPortal() {
 
           {/* Other Supporting Documents Multi-File Dropzone */}
           <div className="space-y-2 border-t border-[#E5E7EB] pt-4">
-            <div className="flex flex-wrap items-center justify-between gap-2 text-[10px] font-semibold uppercase tracking-wider text-[#4B5563]">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-[10px] font-semibold uppercase tracking-wider text-[#1E293B]">
               <span>OTHER SUPPORTING DOCUMENTS (OPTIONAL)</span>
-              <span className="text-[#6B7280]">
+              <span className="text-[#475569]">
                 DRAG &amp; DROP MULTIPLE FILES (PDF, IMAGES, DOC, DOCX UP TO 15MB EACH)
               </span>
             </div>
@@ -1147,7 +1157,7 @@ export function VendorNewApplicationPortal() {
                 Drag &amp; drop files here, or{" "}
                 <span className="underline">browse</span>
               </p>
-              <p className="mt-0.5 text-[11px] text-[#6B7280]">
+              <p className="mt-0.5 text-[11px] text-[#475569]">
                 Statement of Purpose (SOP), letters of recommendation, apostille copies, or portfolio
               </p>
               <input
@@ -1184,6 +1194,23 @@ export function VendorNewApplicationPortal() {
               </div>
             )}
           </div>
+
+          {/* Google Drive Folder Link */}
+          <div className="space-y-1.5 border-t border-[#E2E8F0] pt-4">
+            <label className="block text-xs font-medium text-[#334155]">
+              Google Drive Folder Link (Optional)
+            </label>
+            <Input
+              type="url"
+              value={referenceLink}
+              onChange={(e) => setReferenceLink(e.target.value)}
+              placeholder="https://drive.google.com/drive/folders/... (auto-linked if left blank)"
+              className="h-9 rounded-lg border-[#CBD5E1] text-xs"
+            />
+            <p className="text-xs text-[#475569]">
+              Uploaded documents are viewable directly inside the CRM and through this shared Google Drive folder for Super Admin, Operations, and Universities.
+            </p>
+          </div>
         </div>
       </section>
 
@@ -1192,7 +1219,7 @@ export function VendorNewApplicationPortal() {
         <button
           type="button"
           onClick={() => handleSave("Draft")}
-          className="inline-flex h-9 items-center rounded-lg border border-[#E2E8F0] bg-white px-4 text-xs font-medium text-[#334155] hover:bg-[#F8FAFC] cursor-pointer"
+          className="inline-flex h-9 items-center rounded-lg border border-[#CBD5E1] bg-white px-4 text-xs font-medium text-[#334155] hover:bg-[#F8FAFC] cursor-pointer"
         >
           <Save className="mr-1.5 size-3.5" />
           Save Draft

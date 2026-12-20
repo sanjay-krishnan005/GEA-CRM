@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import { AdminVendorsView } from "@/features/vendors/admin-vendors-view";
+import { MasterPartnersPortal } from "@/features/master-portal/master-partners";
 
-export const metadata: Metadata = { title: "Vendors" };
+export const metadata: Metadata = { title: "Partners Management" };
 
 export default function AdminVendorsPage() {
-  return <AdminVendorsView />;
+  return <MasterPartnersPortal />;
 }

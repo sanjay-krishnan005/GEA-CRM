@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import { AdminDashboardView } from "@/features/applications/admin-dashboard-view";
+import { MasterDashboardPortal } from "@/features/master-portal/master-dashboard";
 
-export const metadata: Metadata = { title: "Master Admin Dashboard" };
+export const metadata: Metadata = { title: "Master Dashboard" };
 
 export default function AdminDashboardPage() {
-  return <AdminDashboardView />;
+  return <MasterDashboardPortal />;
 }

@@ -76,7 +76,7 @@ export function VendorMessagesPortal() {
   }
 
   return (
-    <div className="rounded-xl border border-[#E2E8F0] bg-white shadow-[0_1px_2px_rgba(15,23,42,0.03)] overflow-hidden grid grid-cols-1 md:grid-cols-12 min-h-[540px]">
+    <div className="rounded-xl border border-[#CBD5E1] bg-white shadow-[0_2px_6px_rgba(15,23,42,0.06)] overflow-hidden grid grid-cols-1 md:grid-cols-12 min-h-[540px]">
       {/* Left Conversations Pane */}
       <div className="border-b md:border-b-0 md:border-r border-[#E2E8F0] md:col-span-4 flex flex-col">
         <div className="flex items-center justify-between border-b border-[#E2E8F0] px-4 py-3.5">
@@ -109,7 +109,7 @@ export function VendorMessagesPortal() {
 
         <div className="flex-1 overflow-y-auto divide-y divide-[#F1F5F9]">
           {filteredConversations.length === 0 ? (
-            <div className="flex flex-col items-center justify-center py-12 text-center text-xs text-[#64748B]">
+            <div className="flex flex-col items-center justify-center py-12 text-center text-xs text-[#475569]">
               <MessageSquare className="mb-2 size-6 text-[#CBD5E1]" />
               No conversations found.
             </div>
@@ -128,7 +128,7 @@ export function VendorMessagesPortal() {
                   <span className="truncate text-xs font-semibold text-[#0F172A]">
                     {conv.recipient}
                   </span>
-                  <span className="text-[10px] text-[#64748B] shrink-0">
+                  <span className="text-[10px] text-[#475569] shrink-0">
                     {conv.updatedAt}
                   </span>
                 </div>
@@ -152,7 +152,7 @@ export function VendorMessagesPortal() {
               <p className="text-sm font-bold text-[#0F172A]">
                 Select a Conversation
               </p>
-              <p className="mt-0.5 text-xs text-[#64748B]">
+              <p className="mt-0.5 text-xs text-[#475569]">
                 Choose an existing thread from the left pane or start a new inquiry to get direct assistance.
               </p>
             </div>
@@ -166,13 +166,18 @@ export function VendorMessagesPortal() {
           </div>
         ) : (
           <>
-            <div className="border-b border-[#E2E8F0] px-5 py-3.5">
-              <p className="text-xs font-bold text-[#0F172A]">
-                {activeThread.subject}
-              </p>
-              <p className="text-[11px] text-[#64748B]">
-                With {activeThread.recipient}
-              </p>
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E2E8F0] px-5 py-3.5">
+              <div>
+                <p className="text-xs font-bold text-[#0F172A]">
+                  {activeThread.subject}
+                </p>
+                <p className="text-[11px] text-[#475569]">
+                  With {activeThread.recipient}
+                </p>
+              </div>
+              <span className="rounded-full border border-[#BFDBFE] bg-[#EFF6FF] px-2.5 py-0.5 text-[10px] font-semibold text-[#1D4ED8]">
+                {activeThread.channel}
+              </span>
             </div>
 
             <div className="flex-1 overflow-y-auto p-5 space-y-3 bg-[#F8FAFC]">
@@ -209,7 +214,7 @@ export function VendorMessagesPortal() {
                 value={replyText}
                 onChange={(e) => setReplyText(e.target.value)}
                 placeholder="Write a reply..."
-                className="h-9 rounded-lg border-[#E2E8F0] text-xs"
+                className="h-9 rounded-lg border-[#94A3B8] bg-[#F8FAFC] text-xs"
               />
               <Button
                 type="submit"
@@ -246,14 +251,14 @@ export function VendorMessagesPortal() {
 
           <form onSubmit={handleCreateConversation} className="p-5 space-y-4">
             <div className="space-y-1">
-              <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#4B5563]">
+              <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#1E293B]">
                 RECIPIENT *
               </label>
               <select
                 aria-label="Conversation recipient"
                 value={recipient}
                 onChange={(e) => setRecipient(e.target.value)}
-                className="h-9 w-full rounded-md border border-[#E5E7EB] bg-white px-3 text-xs text-[#111111]"
+                className="h-9 w-full rounded-md border border-[#94A3B8] bg-[#F8FAFC] px-3 text-xs text-[#111111]"
               >
                 <option value="GEA-SK Administration">
                   GEA-SK Administration
@@ -264,42 +269,42 @@ export function VendorMessagesPortal() {
                   </option>
                 ))}
               </select>
-              <p className="text-[10px] text-[#6B7280]">
+              <p className="text-[10px] text-[#475569]">
                 Select a partner university to reach their admission office directly, or choose GEA-SK Administration for general support.
               </p>
             </div>
 
             <div className="space-y-1">
-              <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#4B5563]">
+              <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#1E293B]">
                 CONVERSATION TITLE / SUBJECT *
               </label>
               <Input
                 value={subject}
                 onChange={(e) => setSubject(e.target.value)}
                 placeholder="e.g., Application Inquiry APP-2026-0001, Visa Questions..."
-                className="h-9 rounded-md border-[#E5E7EB] text-xs"
+                className="h-9 rounded-md border-[#94A3B8] bg-[#F8FAFC] text-xs"
                 required
               />
             </div>
 
             <div className="space-y-1">
-              <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#4B5563]">
+              <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#1E293B]">
                 MESSAGE *
               </label>
               <Textarea
                 value={messageBody}
                 onChange={(e) => setMessageBody(e.target.value)}
                 placeholder="Write your message details here..."
-                className="min-h-20 rounded-md border-[#E5E7EB] text-xs"
+                className="min-h-20 rounded-md border-[#94A3B8] bg-[#F8FAFC] text-xs"
                 required
               />
             </div>
 
             <div className="space-y-1">
-              <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#4B5563]">
+              <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#1E293B]">
                 ATTACHMENT (OPTIONAL)
               </label>
-              <div className="flex h-9 items-center gap-2 rounded-md border border-[#E5E7EB] bg-white px-2.5 text-xs">
+              <div className="flex h-9 items-center gap-2 rounded-md border border-[#94A3B8] bg-[#F8FAFC] px-2.5 text-xs">
                 <label className="cursor-pointer rounded border border-[#D1D5DB] bg-[#F3F4F6] px-2 py-0.5 text-[11px] font-medium text-[#111111] hover:bg-[#E5E7EB]">
                   Choose File
                   <input
@@ -311,11 +316,11 @@ export function VendorMessagesPortal() {
                     className="sr-only"
                   />
                 </label>
-                <span className="truncate text-[#6B7280]">
+                <span className="truncate text-[#475569]">
                   {attachmentName ?? "No file chosen"}
                 </span>
               </div>
-              <p className="text-[10px] text-[#6B7280]">
+              <p className="text-[10px] text-[#475569]">
                 PDF, DOCX, Images, ZIP up to 15MB.
               </p>
             </div>
@@ -325,7 +330,7 @@ export function VendorMessagesPortal() {
                 type="button"
                 variant="outline"
                 onClick={() => setNewChatOpen(false)}
-                className="h-8 rounded-md border-[#E5E7EB] text-xs cursor-pointer"
+                className="h-8 rounded-md border-[#94A3B8] bg-[#F8FAFC] text-xs cursor-pointer"
               >
                 Cancel
               </Button>

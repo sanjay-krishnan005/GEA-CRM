@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import { PaymentsView } from "@/features/payments/payments-view";
+import { MasterPaymentsPortal } from "@/features/master-portal/master-payments";
 
-export const metadata: Metadata = { title: "Payments" };
+export const metadata: Metadata = { title: "Invoice and Payment" };
 
 export default function AdminPaymentsPage() {
-  return <PaymentsView role="master_admin" />;
+  return <MasterPaymentsPortal />;
 }

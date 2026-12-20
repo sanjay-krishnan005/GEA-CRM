@@ -16,15 +16,15 @@ export function VendorLoginHistoryView() {
         </p>
       </div>
 
-      <div className="rounded-xl border border-[#E2E8F0] bg-white shadow-[0_1px_2px_rgba(15,23,42,0.03)] overflow-hidden">
+      <div className="rounded-2xl border border-[#CBD5E1] bg-white shadow-[0_2px_6px_rgba(15,23,42,0.06)] overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse text-xs">
             <thead>
-              <tr className="border-b border-[#E2E8F0] bg-[#F8FAFC] text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">
-                <th className="px-5 py-3">Date</th>
-                <th className="px-5 py-3">Time &amp; IP Address</th>
-                <th className="px-5 py-3">Device / Browser</th>
-                <th className="px-5 py-3 text-right">Status</th>
+              <tr className="border-b border-[#CBD5E1] bg-[#F1F5F9] text-xs font-semibold text-[#1E293B]">
+                <th className="px-5 py-3.5">Date</th>
+                <th className="px-5 py-3.5">Time &amp; IP Address</th>
+                <th className="px-5 py-3.5">Device / Browser</th>
+                <th className="px-5 py-3.5 text-right">Status</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[#F1F5F9]">

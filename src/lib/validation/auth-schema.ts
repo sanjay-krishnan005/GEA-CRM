@@ -10,7 +10,14 @@ export const loginSchema = z.object({
     .string()
     .min(8, "Password must be at least 8 characters"),
   roleHint: z
-    .enum(["master_admin", "read_master", "vendor", "c_verification"])
+    .enum([
+      "master_admin",
+      "operation",
+      "university",
+      "read_master",
+      "vendor",
+      "c_verification",
+    ])
     .optional(),
 });
 

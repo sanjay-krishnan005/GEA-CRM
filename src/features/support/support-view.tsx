@@ -28,6 +28,20 @@ const ROLE_FAQS: Record<UserRole, FaqItem[]> = {
         "Vendors never see which reviewer was assigned, and reviewers never see the vendor's name or contact details.",
     },
   ],
+  operation: [
+    {
+      question: "What does Operation verify?",
+      answer:
+        "Operations verifies student details, IELTS/academic records, and single-entry documents before forwarding to the University.",
+    },
+  ],
+  university: [
+    {
+      question: "How do I issue a conditional or unconditional offer?",
+      answer:
+        "Open Application Review, inspect the student dossier and verified documents, and select Issue Conditional Offer or Issue Unconditional Offer.",
+    },
+  ],
   vendor: [
     {
       question: "How do I submit a new application?",

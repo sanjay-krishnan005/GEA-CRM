@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import { AdminReportsView } from "@/features/audit/admin-reports-view";
+import { MasterReportsPortal } from "@/features/master-portal/master-reports";
 
-export const metadata: Metadata = { title: "Compliance & Daily Reports" };
+export const metadata: Metadata = { title: "Report and Analytics" };
 
 export default function AdminReportsPage() {
-  return <AdminReportsView />;
+  return <MasterReportsPortal />;
 }

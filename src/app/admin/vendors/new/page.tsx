@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import { CreateVendorForm } from "@/features/vendors/create-vendor-form";
+import { MasterPartnersPortal } from "@/features/master-portal/master-partners";
 
-export const metadata: Metadata = { title: "Create Vendor" };
+export const metadata: Metadata = { title: "Add Partner" };
 
-export default function AdminNewVendorPage() {
-  return <CreateVendorForm />;
+export default function AdminVendorsNewPage() {
+  return <MasterPartnersPortal defaultOpenAdd />;
 }
