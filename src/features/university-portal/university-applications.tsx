@@ -28,7 +28,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { cn } from "cn";
 
 const OFFER_BADGE: Record<string, string> = {
-  Pending: "bg-[#DBEAFE] text-[#1E3A8A]",
+  Pending: "bg-[#FEF3C7] text-[#78350F]",
   "Conditional Offer": "bg-[#FEF3C7] text-[#92400E]",
   "Unconditional Offer": "bg-[#DCFCE7] text-[#166534]",
   "More Docs Requested": "bg-[#FFEDD5] text-[#9A3412]",
@@ -128,8 +128,8 @@ export function UniversityApplicationsPortal() {
               {visibleApps.map((app) => {
                 const offerLabel = app.offerStatus ?? "Pending";
                 return (
-                  <tr key={app.id} className="hover:bg-[#EFF6FF]/40">
-                    <td className="px-4 py-3.5 font-mono font-bold text-[#1D4ED8] whitespace-nowrap">
+                  <tr key={app.id} className="hover:bg-[#FFFBEB]/40">
+                    <td className="px-4 py-3.5 font-mono font-bold text-[#92400E] whitespace-nowrap">
                       {app.appRef}
                     </td>
                     <td className="px-4 py-3.5">
@@ -233,7 +233,7 @@ function UniversityDecisionSheet({
           <Button
             type="button"
             size="sm"
-            className="h-8 rounded-lg bg-[#2563EB] px-3 text-xs font-semibold text-white hover:bg-[#1D4ED8] cursor-pointer"
+            className="h-8 rounded-lg bg-[#B45309] px-3 text-xs font-semibold text-white hover:bg-[#92400E] cursor-pointer"
           />
         }
       >
@@ -246,7 +246,7 @@ function UniversityDecisionSheet({
       >
         <SheetHeader className="border-b border-[#CBD5E1] bg-[#F1F5F9] px-6 py-4">
           <div className="flex flex-wrap items-center gap-2 pr-8">
-            <span className="rounded-md bg-[#DBEAFE] px-2.5 py-0.5 font-mono text-xs font-bold text-[#1E3A8A]">
+            <span className="rounded-md bg-[#FEF3C7] px-2.5 py-0.5 font-mono text-xs font-bold text-[#78350F]">
               {application.appRef}
             </span>
             <span
@@ -294,8 +294,8 @@ function UniversityDecisionSheet({
               </p>
             </div>
             {application.ieltsDetails && (
-              <div className="col-span-2 rounded-lg border border-[#93C5FD] bg-[#EFF6FF] p-3">
-                <p className="font-bold text-[#1E3A8A]">
+              <div className="col-span-2 rounded-lg border border-[#FCD34D] bg-[#FFFBEB] p-3">
+                <p className="font-bold text-[#78350F]">
                   IELTS ({application.ieltsDetails.testVariant}) — Overall{" "}
                   {application.ieltsDetails.overallBand} · TRF:{" "}
                   {application.ieltsDetails.trfNumber || "—"}
@@ -320,7 +320,7 @@ function UniversityDecisionSheet({
                 href={application.referenceLink}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-[#6D28D9] px-3 text-xs font-semibold text-white hover:bg-[#5B21B6]"
+                className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-[#B45309] px-3 text-xs font-semibold text-white hover:bg-[#92400E]"
               >
                 Open Google Drive
                 <ExternalLink className="size-3.5" />
@@ -350,8 +350,8 @@ function UniversityDecisionSheet({
           </div>
 
           {/* University Actions Panel (matching client architecture diagram) */}
-          <div className="rounded-xl border border-[#93C5FD] bg-[#EFF6FF]/60 p-4 space-y-3">
-            <h3 className="text-sm font-bold text-[#1E3A8A]">
+          <div className="rounded-xl border border-[#FCD34D] bg-[#FFFBEB]/60 p-4 space-y-3">
+            <h3 className="text-sm font-bold text-[#78350F]">
               Admissions Decision Actions
             </h3>
 
@@ -383,7 +383,7 @@ function UniversityDecisionSheet({
                 Attach Offer Letter PDF (Optional)
               </label>
               <label className="inline-flex h-9 items-center gap-2 rounded-lg border border-[#94A3B8] bg-white px-3 text-xs font-semibold text-[#1E293B] hover:bg-[#F8FAFC] cursor-pointer">
-                <FileUp className="size-3.5 text-[#2563EB]" />
+                <FileUp className="size-3.5 text-[#B45309]" />
                 {offerFileName || "Upload Offer Letter PDF"}
                 <input
                   type="file"

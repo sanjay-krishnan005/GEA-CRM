@@ -22,7 +22,7 @@ import { cn } from "cn";
 
 const STATUS_BADGE: Record<string, string> = {
   "Pending Reconciliation": "bg-[#FEF3C7] text-[#92400E] border border-[#FDE68A]",
-  "Partially Paid": "bg-[#DBEAFE] text-[#1E40AF] border border-[#BFDBFE]",
+  "Partially Paid": "bg-[#EDE9FE] text-[#5B21B6] border border-[#DDD6FE]",
   Reconciled: "bg-[#DCFCE7] text-[#166534] border border-[#BBF7D0]",
   Paid: "bg-[#DCFCE7] text-[#166534] border border-[#BBF7D0]",
 };
@@ -115,7 +115,7 @@ export function MasterPaymentsPortal() {
         <Button
           type="button"
           onClick={() => setAddOpen(true)}
-          className="h-9 rounded-lg bg-[#2563EB] px-4 text-xs font-semibold text-white hover:bg-[#1D4ED8] cursor-pointer shrink-0"
+          className="h-9 rounded-lg bg-[#6D28D9] px-4 text-xs font-semibold text-white hover:bg-[#5B21B6] cursor-pointer shrink-0"
         >
           <Plus className="mr-1.5 size-4" />
           Add Invoice
@@ -131,11 +131,11 @@ export function MasterPaymentsPortal() {
 
       {/* Summary Cards */}
       <section className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <div className="rounded-2xl border border-[#93C5FD] bg-white p-5 shadow-[0_2px_6px_rgba(15,23,42,0.05)]">
+        <div className="rounded-2xl border border-[#C4B5FD] bg-white p-5 shadow-[0_2px_6px_rgba(15,23,42,0.05)]">
           <p className="text-xs font-semibold text-[#334155]">
             Total Invoiced (Vendor + Master)
           </p>
-          <p className="mt-1 text-2xl font-bold text-[#1E3A8A] tabular-nums">
+          <p className="mt-1 text-2xl font-bold text-[#4C1D95] tabular-nums">
             ₹{totalInvoiced.toLocaleString("en-IN")}
           </p>
         </div>
@@ -161,7 +161,7 @@ export function MasterPaymentsPortal() {
       <div className="rounded-2xl border border-[#CBD5E1] bg-white shadow-[0_2px_6px_rgba(15,23,42,0.06)] overflow-hidden">
         <div className="flex items-center justify-between border-b border-[#CBD5E1] bg-[#F1F5F9] px-5 py-3.5">
           <h2 className="inline-flex items-center gap-2 text-sm font-bold text-[#0F172A]">
-            <CreditCard className="size-4 text-[#2563EB]" />
+            <CreditCard className="size-4 text-[#6D28D9]" />
             Vendor &amp; Student Invoices ({invoices.length})
           </h2>
         </div>
@@ -181,7 +181,7 @@ export function MasterPaymentsPortal() {
             </thead>
             <tbody className="divide-y divide-[#E2E8F0]">
               {invoices.map((inv) => (
-                <tr key={inv.id} className="hover:bg-[#EFF6FF]/40">
+                <tr key={inv.id} className="hover:bg-[#F5F3FF]/40">
                   <td className="px-4 py-3.5 font-medium text-[#0F172A] whitespace-nowrap">
                     {inv.invoiceDate}
                   </td>
@@ -189,7 +189,7 @@ export function MasterPaymentsPortal() {
                     <p className="font-semibold text-[#0F172A]">
                       {inv.vendorName}
                     </p>
-                    <p className="font-mono text-xs text-[#1D4ED8]">
+                    <p className="font-mono text-xs text-[#5B21B6]">
                       {inv.partnerCode}
                     </p>
                   </td>
@@ -218,7 +218,7 @@ export function MasterPaymentsPortal() {
                       size="sm"
                       variant="outline"
                       onClick={() => setPreviewInvoice(inv)}
-                      className="h-8 rounded-lg border-[#93C5FD] bg-[#EFF6FF] px-3 text-xs font-semibold text-[#1D4ED8] hover:bg-[#DBEAFE] cursor-pointer"
+                      className="h-8 rounded-lg border-[#C4B5FD] bg-[#F5F3FF] px-3 text-xs font-semibold text-[#5B21B6] hover:bg-[#EDE9FE] cursor-pointer"
                     >
                       <FileText className="mr-1.5 size-3.5" />
                       {inv.invoicePdfName}
@@ -235,12 +235,32 @@ export function MasterPaymentsPortal() {
                       {inv.paymentStatus}
                     </span>
                   </td>
-                  <td className="px-4 py-3.5 text-right whitespace-nowrap">
+                  <td className="px-4 py-3.5 text-right whitespace-nowrap space-x-1.5">
+                    {inv.paymentStatus !== "Paid" && (
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        onClick={() => {
+                          reconcileInvoice(inv.id, {
+                            paymentStatus: "Paid",
+                            amountReceivedFromStudent: inv.amountInvoiced,
+                            reconciliationNote: "Marked Paid by Super Admin",
+                          });
+                          setNotice(
+                            `Invoice ${inv.invoiceNumber} marked Paid (synced to ${inv.vendorName}).`
+                          );
+                        }}
+                        className="h-8 rounded-lg border-[#86EFAC] bg-[#ECFDF5] px-2.5 text-xs font-semibold text-[#166534] hover:bg-[#DCFCE7] cursor-pointer"
+                      >
+                        Mark Paid
+                      </Button>
+                    )}
                     <Button
                       type="button"
                       size="sm"
                       onClick={() => openReconcile(inv)}
-                      className="h-8 rounded-lg bg-[#2563EB] px-3 text-xs font-semibold text-white hover:bg-[#1D4ED8] cursor-pointer"
+                      className="h-8 rounded-lg bg-[#6D28D9] px-3 text-xs font-semibold text-white hover:bg-[#5B21B6] cursor-pointer"
                     >
                       <ShieldCheck className="mr-1 size-3.5" />
                       Reconcile
@@ -263,8 +283,8 @@ export function MasterPaymentsPortal() {
         <DialogContent className="sm:max-w-md rounded-2xl border border-[#CBD5E1] bg-white p-0 overflow-hidden shadow-2xl">
           {reconcileTarget && (
             <>
-              <div className="border-b border-[#BFDBFE] bg-[#DBEAFE]/60 px-5 py-4">
-                <DialogTitle className="text-sm font-bold text-[#1E3A8A]">
+              <div className="border-b border-[#DDD6FE] bg-[#EDE9FE]/60 px-5 py-4">
+                <DialogTitle className="text-sm font-bold text-[#4C1D95]">
                   Reconcile {reconcileTarget.invoiceNumber}
                 </DialogTitle>
               </div>
@@ -332,7 +352,7 @@ export function MasterPaymentsPortal() {
                   </Button>
                   <Button
                     type="submit"
-                    className="h-9 rounded-lg bg-[#2563EB] px-4 text-xs font-semibold text-white hover:bg-[#1D4ED8] cursor-pointer"
+                    className="h-9 rounded-lg bg-[#6D28D9] px-4 text-xs font-semibold text-white hover:bg-[#5B21B6] cursor-pointer"
                   >
                     Save Reconciliation
                   </Button>
@@ -346,8 +366,8 @@ export function MasterPaymentsPortal() {
       {/* Master Add Invoice Dialog */}
       <Dialog open={addOpen} onOpenChange={setAddOpen}>
         <DialogContent className="sm:max-w-md rounded-2xl border border-[#CBD5E1] bg-white p-0 overflow-hidden shadow-2xl">
-          <div className="border-b border-[#BFDBFE] bg-[#DBEAFE]/60 px-5 py-4">
-            <DialogTitle className="text-sm font-bold text-[#1E3A8A]">
+          <div className="border-b border-[#DDD6FE] bg-[#EDE9FE]/60 px-5 py-4">
+            <DialogTitle className="text-sm font-bold text-[#4C1D95]">
               Add Invoice
             </DialogTitle>
           </div>
@@ -394,9 +414,9 @@ export function MasterPaymentsPortal() {
               <label className="block font-semibold text-[#1E293B]">
                 Upload Invoice (PDF) *
               </label>
-              <label className="flex flex-col items-center justify-center rounded-xl border-2 border-dashed border-[#93C5FD] bg-[#EFF6FF]/60 px-4 py-4 text-center cursor-pointer hover:bg-[#DBEAFE]/50">
-                <FileUp className="size-5 text-[#2563EB]" />
-                <span className="mt-1 font-semibold text-[#1E3A8A]">
+              <label className="flex flex-col items-center justify-center rounded-xl border-2 border-dashed border-[#C4B5FD] bg-[#F5F3FF]/60 px-4 py-4 text-center cursor-pointer hover:bg-[#EDE9FE]/50">
+                <FileUp className="size-5 text-[#6D28D9]" />
+                <span className="mt-1 font-semibold text-[#4C1D95]">
                   {pdfName || "Choose Invoice PDF"}
                 </span>
                 <input
@@ -424,7 +444,7 @@ export function MasterPaymentsPortal() {
               </Button>
               <Button
                 type="submit"
-                className="h-9 rounded-lg bg-[#2563EB] px-4 text-xs font-semibold text-white hover:bg-[#1D4ED8] cursor-pointer"
+                className="h-9 rounded-lg bg-[#6D28D9] px-4 text-xs font-semibold text-white hover:bg-[#5B21B6] cursor-pointer"
               >
                 Save Invoice
               </Button>
@@ -462,7 +482,7 @@ export function MasterPaymentsPortal() {
                   />
                 ) : (
                   <div className="flex flex-col items-center justify-center gap-3 rounded-xl border border-[#CBD5E1] bg-white px-6 py-14 text-center">
-                    <div className="flex size-14 items-center justify-center rounded-2xl bg-[#DBEAFE] text-[#1D4ED8]">
+                    <div className="flex size-14 items-center justify-center rounded-2xl bg-[#EDE9FE] text-[#5B21B6]">
                       <FileText className="size-7" />
                     </div>
                     <p className="text-sm font-bold text-[#0F172A]">

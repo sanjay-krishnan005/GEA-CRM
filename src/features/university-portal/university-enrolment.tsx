@@ -39,7 +39,7 @@ export function UniversityEnrolmentPortal() {
       <div className="rounded-2xl border border-[#CBD5E1] bg-white shadow-[0_2px_6px_rgba(15,23,42,0.06)] overflow-hidden">
         <div className="border-b border-[#CBD5E1] bg-[#F1F5F9] px-5 py-3.5">
           <h2 className="inline-flex items-center gap-2 text-sm font-bold text-[#0F172A]">
-            <GraduationCap className="size-4 text-[#2563EB]" />
+            <GraduationCap className="size-4 text-[#B45309]" />
             Admitted &amp; Enrolled Students ({admittedOrEnrolled.length})
           </h2>
         </div>
@@ -67,8 +67,8 @@ export function UniversityEnrolmentPortal() {
                 </tr>
               ) : (
                 admittedOrEnrolled.map((app) => (
-                  <tr key={app.id} className="hover:bg-[#EFF6FF]/40">
-                    <td className="px-4 py-3.5 font-mono font-bold text-[#1D4ED8] whitespace-nowrap">
+                  <tr key={app.id} className="hover:bg-[#FFFBEB]/40">
+                    <td className="px-4 py-3.5 font-mono font-bold text-[#92400E] whitespace-nowrap">
                       {app.appRef}
                     </td>
                     <td className="px-4 py-3.5">
@@ -80,7 +80,7 @@ export function UniversityEnrolmentPortal() {
                       </p>
                     </td>
                     <td className="px-4 py-3.5 whitespace-nowrap">
-                      <span className="rounded-full bg-[#DBEAFE] px-2.5 py-0.5 text-xs font-semibold text-[#1E3A8A]">
+                      <span className="rounded-full bg-[#FEF3C7] px-2.5 py-0.5 text-xs font-semibold text-[#78350F]">
                         {app.offerStatus ?? "Offer Issued"}
                       </span>
                     </td>

@@ -33,27 +33,27 @@ interface SlotFileMap {
 const SUPPORTING_DOC_SLOTS = [
   {
     key: "photo",
-    label: "PASSPORT SIZE PHOTOGRAPH",
+    label: "Passport Photo",
     hint: "Color photograph with white background.",
   },
   {
     key: "english",
-    label: "ENGLISH LANGUAGE CERTIFICATE",
+    label: "English Test Certificate",
     hint: "IELTS, TOEFL, PTE, Duolingo or equivalent.",
   },
   {
     key: "work",
-    label: "WORK EXPERIENCE CERTIFICATES",
+    label: "Work Experience / CV",
     hint: "Prior internship letters or CV / resume.",
   },
   {
     key: "additionalAcademic",
-    label: "ADDITIONAL ACADEMIC CERTIFICATES (OPTIONAL)",
+    label: "Extra Marksheets (Optional)",
     hint: "Other diploma or higher secondary certificates.",
   },
   {
     key: "otherMarksheets",
-    label: "OTHER MARK SHEETS / GRADE CARDS (OPTIONAL)",
+    label: "Degree / School Certificates (Optional)",
     hint: "Previous school or college marksheets.",
   },
 ] as const;
@@ -62,7 +62,7 @@ export function VendorNewApplicationPortal() {
   const router = useRouter();
   const { addApplication } = useVendorPortal();
 
-  // 1. Personal Details
+  // 1. Student Details
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [passportNumber, setPassportNumber] = useState("");
@@ -96,7 +96,7 @@ export function VendorNewApplicationPortal() {
   const [ieltsTestDate, setIeltsTestDate] = useState("");
   const [academicNotes, setAcademicNotes] = useState("");
 
-  // 3. Application Preferences
+  // 3. University &amp; Course
   const [universityId, setUniversityId] = useState("");
   const [studyLevel, setStudyLevel] = useState("");
   const [catalogCourse, setCatalogCourse] = useState("");
@@ -105,7 +105,7 @@ export function VendorNewApplicationPortal() {
   const [specialRequests, setSpecialRequests] = useState("");
   const [referenceLink, setReferenceLink] = useState("");
 
-  // 4. Document Management
+  // 4. Upload Documents
   const [slotFiles, setSlotFiles] = useState<SlotFileMap>({});
   const [extraSupportingDocs, setExtraSupportingDocs] = useState<
     Array<{ id: string; fileName: string; sizeLabel: string; previewUrl?: string }>
@@ -384,7 +384,7 @@ export function VendorNewApplicationPortal() {
               New Student Application
             </h1>
             <p className="text-[11px] text-[#475569]">
-              Complete student dossier &amp; document submission
+              Fill student details, choose course, and upload documents
             </p>
           </div>
         </div>
@@ -401,7 +401,7 @@ export function VendorNewApplicationPortal() {
           <button
             type="button"
             onClick={() => handleSave("Submit")}
-            className="inline-flex h-8 items-center rounded-lg bg-[#2563EB] px-4 text-xs font-semibold text-white hover:bg-[#1D4ED8] shadow-xs cursor-pointer"
+            className="inline-flex h-8 items-center rounded-lg bg-[#1A73E8] px-4 text-xs font-semibold text-white hover:bg-[#1557B0] shadow-xs cursor-pointer"
           >
             <Send className="mr-1.5 size-3.5" />
             Submit Application
@@ -417,24 +417,24 @@ export function VendorNewApplicationPortal() {
 
       {/* AI Auto-Fill from Passport Card */}
       <section className="rounded-xl border border-[#BFDBFE] bg-white overflow-hidden shadow-[0_2px_6px_rgba(15,23,42,0.06)]">
-        <div className="flex items-center justify-between border-b border-[#BFDBFE] bg-[#EFF6FF] px-5 py-2.5 text-[#1E3A8A]">
+        <div className="flex items-center justify-between border-b border-[#BFDBFE] bg-[#E8F0FE] px-5 py-2.5 text-[#1967D2]">
           <span className="inline-flex items-center gap-2 text-xs font-semibold">
-            <Sparkles className="size-3.5 text-[#2563EB]" />
+            <Sparkles className="size-3.5 text-[#1A73E8]" />
             AI Auto-Fill from Passport
           </span>
-          <span className="rounded-full border border-[#BFDBFE] bg-white px-2.5 py-0.5 text-[10px] font-semibold tracking-wider text-[#1D4ED8]">
+          <span className="rounded-full border border-[#BFDBFE] bg-white px-2.5 py-0.5 text-[10px] font-semibold tracking-wider text-[#1557B0]">
             GEMINI FLASH AI
           </span>
         </div>
 
         <div className="p-4">
-          <label className="flex flex-col items-center justify-center rounded-xl border border-dashed border-[#CBD5E1] bg-[#F8FAFC] px-4 py-6 text-center cursor-pointer hover:bg-[#EFF6FF]/40 hover:border-[#93C5FD] transition-colors">
-            <div className="flex size-10 items-center justify-center rounded-full bg-[#EFF6FF] text-[#2563EB]">
+          <label className="flex flex-col items-center justify-center rounded-xl border border-dashed border-[#CBD5E1] bg-[#F8FAFC] px-4 py-6 text-center cursor-pointer hover:bg-[#E8F0FE]/40 hover:border-[#93C5FD] transition-colors">
+            <div className="flex size-10 items-center justify-center rounded-full bg-[#E8F0FE] text-[#1A73E8]">
               <Upload className="size-4" />
             </div>
             <p className="mt-2 text-xs font-medium text-[#0F172A]">
               Drop student passport here, or{" "}
-              <span className="text-[#2563EB] underline">browse document</span>
+              <span className="text-[#1A73E8] underline">browse document</span>
             </p>
             <p className="mt-1 text-[11px] text-[#475569]">
               Supports Multi-page PDF or Photo (JPG, PNG, WEBP) • Max 15MB
@@ -458,73 +458,73 @@ export function VendorNewApplicationPortal() {
         </div>
       </section>
 
-      {/* 1. Personal Details */}
+      {/* 1. Student Details */}
       <section className="rounded-xl border border-[#CBD5E1] bg-white overflow-hidden shadow-[0_2px_6px_rgba(15,23,42,0.06)]">
         <div className="flex items-center justify-between border-b border-[#CBD5E1] bg-[#F1F5F9] px-5 py-3.5">
           <span className="inline-flex items-center gap-2 text-xs font-bold text-[#0F172A]">
-            <User className="size-3.5 text-[#2563EB]" />
-            1. Personal Details
+            <User className="size-3.5 text-[#1A73E8]" />
+            1. Student Details
           </span>
           <span className="text-[11px] text-[#475569]">
-            Student Identification &amp; Contact
+            Basic identity and contact details
           </span>
         </div>
 
         <div className="p-5 grid grid-cols-1 gap-4 sm:grid-cols-3">
           <div className="space-y-1">
-            <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#1E293B]">
-              FIRST NAME *
+            <label className="block text-[13px] font-medium text-[#1E293B]">
+              First Name *
             </label>
             <Input
               value={firstName}
               onChange={(e) => setFirstName(e.target.value)}
               placeholder="e.g. Alexander"
-              className="h-9 rounded-md border-[#94A3B8] bg-[#F8FAFC] text-xs"
+              className="h-10 rounded-lg border-[#94A3B8] bg-[#F8FAFC] text-sm"
             />
           </div>
           <div className="space-y-1">
-            <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#1E293B]">
-              LAST NAME *
+            <label className="block text-[13px] font-medium text-[#1E293B]">
+              Last Name *
             </label>
             <Input
               value={lastName}
               onChange={(e) => setLastName(e.target.value)}
               placeholder="e.g. Hoxha"
-              className="h-9 rounded-md border-[#94A3B8] bg-[#F8FAFC] text-xs"
+              className="h-10 rounded-lg border-[#94A3B8] bg-[#F8FAFC] text-sm"
             />
           </div>
           <div className="space-y-1">
-            <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#1E293B]">
-              PASSPORT NUMBER *
+            <label className="block text-[13px] font-medium text-[#1E293B]">
+              Passport Number *
             </label>
             <Input
               value={passportNumber}
               onChange={(e) => setPassportNumber(e.target.value)}
               placeholder="e.g. P12345678"
-              className="h-9 rounded-md border-[#94A3B8] bg-[#F8FAFC] font-mono text-xs"
+              className="h-10 rounded-lg border-[#94A3B8] bg-[#F8FAFC] font-mono text-sm"
             />
           </div>
 
           <div className="space-y-1">
-            <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#1E293B]">
-              DATE OF BIRTH
+            <label className="block text-[13px] font-medium text-[#1E293B]">
+              Date of Birth
             </label>
             <Input
               type="date"
               value={dateOfBirth}
               onChange={(e) => setDateOfBirth(e.target.value)}
-              className="h-9 rounded-md border-[#94A3B8] bg-[#F8FAFC] text-xs"
+              className="h-10 rounded-lg border-[#94A3B8] bg-[#F8FAFC] text-sm"
             />
           </div>
           <div className="space-y-1">
-            <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#1E293B]">
-              GENDER
+            <label className="block text-[13px] font-medium text-[#1E293B]">
+              Gender
             </label>
             <select
               aria-label="Gender"
               value={gender}
               onChange={(e) => setGender(e.target.value)}
-              className="h-9 w-full rounded-md border border-[#94A3B8] bg-[#F8FAFC] px-3 text-xs text-[#111111]"
+              className="h-10 w-full rounded-lg border border-[#94A3B8] bg-[#F8FAFC] px-3 text-sm text-[#0F172A]"
             >
               <option value="Male">Male</option>
               <option value="Female">Female</option>
@@ -532,14 +532,14 @@ export function VendorNewApplicationPortal() {
             </select>
           </div>
           <div className="space-y-1">
-            <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#1E293B]">
-              NATIONALITY *
+            <label className="block text-[13px] font-medium text-[#1E293B]">
+              Nationality *
             </label>
             <select
               aria-label="Nationality"
               value={nationality}
               onChange={(e) => setNationality(e.target.value)}
-              className="h-9 w-full rounded-md border border-[#94A3B8] bg-[#F8FAFC] px-3 text-xs text-[#111111]"
+              className="h-10 w-full rounded-lg border border-[#94A3B8] bg-[#F8FAFC] px-3 text-sm text-[#0F172A]"
             >
               <option value="">— Select Country —</option>
               <option value="India">India</option>
@@ -552,49 +552,49 @@ export function VendorNewApplicationPortal() {
           </div>
 
           <div className="space-y-1">
-            <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#1E293B]">
-              STUDENT EMAIL *
+            <label className="block text-[13px] font-medium text-[#1E293B]">
+              Student Email *
             </label>
             <Input
               type="email"
               value={studentEmail}
               onChange={(e) => setStudentEmail(e.target.value)}
               placeholder="student@example.com"
-              className="h-9 rounded-md border-[#94A3B8] bg-[#F8FAFC] text-xs"
+              className="h-10 rounded-lg border-[#94A3B8] bg-[#F8FAFC] text-sm"
             />
           </div>
           <div className="space-y-1">
-            <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#1E293B]">
-              PRIMARY CONTACT NO *
+            <label className="block text-[13px] font-medium text-[#1E293B]">
+              Phone Number *
             </label>
             <Input
               value={primaryContactNo}
               onChange={(e) => setPrimaryContactNo(e.target.value)}
               placeholder="+91 98000 00000"
-              className="h-9 rounded-md border-[#94A3B8] bg-[#F8FAFC] text-xs"
+              className="h-10 rounded-lg border-[#94A3B8] bg-[#F8FAFC] text-sm"
             />
           </div>
           <div className="space-y-1">
-            <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#1E293B]">
-              SECONDARY CONTACT NO (OPTIONAL)
+            <label className="block text-[13px] font-medium text-[#1E293B]">
+              Alternate Phone (Optional)
             </label>
             <Input
               value={secondaryContactNo}
               onChange={(e) => setSecondaryContactNo(e.target.value)}
               placeholder="Guardian / alternate phone"
-              className="h-9 rounded-md border-[#94A3B8] bg-[#F8FAFC] text-xs"
+              className="h-10 rounded-lg border-[#94A3B8] bg-[#F8FAFC] text-sm"
             />
           </div>
 
           <div className="space-y-1 sm:col-span-3">
-            <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#1E293B]">
-              PERMANENT / RESIDENTIAL ADDRESS
+            <label className="block text-[13px] font-medium text-[#1E293B]">
+              Home Address
             </label>
             <Input
               value={permanentAddress}
               onChange={(e) => setPermanentAddress(e.target.value)}
               placeholder="Street address, city, state/province, postal code, country"
-              className="h-9 rounded-md border-[#94A3B8] bg-[#F8FAFC] text-xs"
+              className="h-10 rounded-lg border-[#94A3B8] bg-[#F8FAFC] text-sm"
             />
           </div>
         </div>
@@ -604,74 +604,74 @@ export function VendorNewApplicationPortal() {
       <section className="rounded-xl border border-[#CBD5E1] bg-white overflow-hidden shadow-[0_2px_6px_rgba(15,23,42,0.06)]">
         <div className="flex items-center justify-between border-b border-[#CBD5E1] bg-[#F1F5F9] px-5 py-3.5">
           <span className="inline-flex items-center gap-2 text-xs font-bold text-[#0F172A]">
-            <GraduationCap className="size-3.5 text-[#2563EB]" />
-            2. Academic Background &amp; Qualifications
+            <GraduationCap className="size-3.5 text-[#1A73E8]" />
+            2. Education &amp; English Tests
           </span>
           <span className="text-[11px] text-[#475569]">
-            Prior education history and English proficiency
+            Marks, institution, and English score
           </span>
         </div>
 
         <div className="p-5 grid grid-cols-1 gap-4 sm:grid-cols-3">
           <div className="space-y-1">
-            <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#1E293B]">
-              HIGHEST QUALIFICATION *
+            <label className="block text-[13px] font-medium text-[#1E293B]">
+              Highest Qualification *
             </label>
             <Input
               value={highestQualification}
               onChange={(e) => setHighestQualification(e.target.value)}
               placeholder="e.g. High School Diploma, Bachelor of Science"
-              className="h-9 rounded-md border-[#94A3B8] bg-[#F8FAFC] text-xs"
+              className="h-10 rounded-lg border-[#94A3B8] bg-[#F8FAFC] text-sm"
             />
           </div>
           <div className="space-y-1">
-            <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#1E293B]">
-              INSTITUTION / UNIVERSITY NAME *
+            <label className="block text-[13px] font-medium text-[#1E293B]">
+              School / College Name *
             </label>
             <Input
               value={institutionName}
               onChange={(e) => setInstitutionName(e.target.value)}
               placeholder="e.g. National Institute of Technology"
-              className="h-9 rounded-md border-[#94A3B8] bg-[#F8FAFC] text-xs"
+              className="h-10 rounded-lg border-[#94A3B8] bg-[#F8FAFC] text-sm"
             />
           </div>
           <div className="space-y-1">
-            <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#1E293B]">
-              FIELD / STREAM / MAJOR *
+            <label className="block text-[13px] font-medium text-[#1E293B]">
+              Course / Stream / Major *
             </label>
             <Input
               value={fieldMajor}
               onChange={(e) => setFieldMajor(e.target.value)}
               placeholder="e.g. Science & Mathematics, Commerce"
-              className="h-9 rounded-md border-[#94A3B8] bg-[#F8FAFC] text-xs"
+              className="h-10 rounded-lg border-[#94A3B8] bg-[#F8FAFC] text-sm"
             />
           </div>
 
           <div className="space-y-1">
-            <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#1E293B]">
-              YEAR OF PASSING *
+            <label className="block text-[13px] font-medium text-[#1E293B]">
+              Year Passed *
             </label>
             <Input
               value={yearOfPassing}
               onChange={(e) => setYearOfPassing(e.target.value)}
               placeholder="e.g. 2025"
-              className="h-9 rounded-md border-[#94A3B8] bg-[#F8FAFC] text-xs"
+              className="h-10 rounded-lg border-[#94A3B8] bg-[#F8FAFC] text-sm"
             />
           </div>
           <div className="space-y-1">
-            <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#1E293B]">
-              MARKS / PERCENTAGE / CGPA *
+            <label className="block text-[13px] font-medium text-[#1E293B]">
+              Marks / CGPA *
             </label>
             <Input
               value={marksScore}
               onChange={(e) => setMarksScore(e.target.value)}
               placeholder="e.g. 82.5% or 3.6/4.0 CGPA"
-              className="h-9 rounded-md border-[#94A3B8] bg-[#F8FAFC] text-xs"
+              className="h-10 rounded-lg border-[#94A3B8] bg-[#F8FAFC] text-sm"
             />
           </div>
           <div className="space-y-1">
-            <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#1E293B]">
-              ENGLISH PROFICIENCY TEST
+            <label className="block text-[13px] font-medium text-[#1E293B]">
+              English Test
             </label>
             <select
               aria-label="English proficiency test"
@@ -681,7 +681,7 @@ export function VendorNewApplicationPortal() {
                   e.target.value as typeof englishTestType
                 )
               }
-              className="h-9 w-full rounded-md border border-[#94A3B8] bg-[#F8FAFC] px-3 text-xs text-[#111111]"
+              className="h-10 w-full rounded-lg border border-[#94A3B8] bg-[#F8FAFC] px-3 text-sm text-[#0F172A]"
             >
               <option value="">— Select Test —</option>
               <option value="IELTS">IELTS (Academic / UKVI / General)</option>
@@ -697,7 +697,7 @@ export function VendorNewApplicationPortal() {
             englishTestType !== "IELTS" &&
             englishTestType !== "MOI" && (
               <div className="space-y-1 sm:col-span-3">
-                <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#1E293B]">
+                <label className="block text-[13px] font-medium text-[#1E293B]">
                   {englishTestType === "Not Taken Yet"
                     ? "EXPECTED TEST & BOOKED DATE"
                     : `${englishTestType} SCORE`}
@@ -710,15 +710,15 @@ export function VendorNewApplicationPortal() {
                       ? "e.g. IELTS booked for Jan 2027"
                       : "e.g. Overall score / breakdown"
                   }
-                  className="h-9 rounded-md border-[#94A3B8] bg-[#F8FAFC] text-xs"
+                  className="h-10 rounded-lg border-[#94A3B8] bg-[#F8FAFC] text-sm"
                 />
               </div>
             )}
 
           {englishTestType === "IELTS" && (
-            <div className="sm:col-span-3 rounded-xl border border-[#BFDBFE] bg-[#EFF6FF]/50 p-4 space-y-4">
+            <div className="sm:col-span-3 rounded-xl border border-[#BFDBFE] bg-[#E8F0FE]/50 p-4 space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#BFDBFE]/80 pb-2">
-                <span className="text-xs font-bold text-[#1E3A8A]">
+                <span className="text-xs font-bold text-[#1967D2]">
                   IELTS Score Breakdown
                 </span>
                 <span className="text-[11px] text-[#3B82F6]">
@@ -728,8 +728,8 @@ export function VendorNewApplicationPortal() {
 
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-4">
                 <div className="space-y-1">
-                  <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#1E293B]">
-                    IELTS TYPE
+                  <label className="block text-[13px] font-medium text-[#1E293B]">
+                    IELTS Type
                   </label>
                   <select
                     aria-label="IELTS test type"
@@ -746,85 +746,85 @@ export function VendorNewApplicationPortal() {
                 </div>
 
                 <div className="space-y-1">
-                  <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#1E293B]">
-                    OVERALL BAND *
+                  <label className="block text-[13px] font-medium text-[#1E293B]">
+                    Overall Band *
                   </label>
                   <Input
                     value={ieltsOverall}
                     onChange={(e) => setIeltsOverall(e.target.value)}
                     placeholder="e.g. 7.0"
-                    className="h-9 rounded-md border-[#94A3B8] bg-[#F8FAFC] font-mono text-xs"
+                    className="h-10 rounded-lg border-[#94A3B8] bg-[#F8FAFC] font-mono text-sm"
                   />
                 </div>
 
                 <div className="space-y-1">
-                  <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#1E293B]">
-                    TRF NUMBER
+                  <label className="block text-[13px] font-medium text-[#1E293B]">
+                    TRF Number
                   </label>
                   <Input
                     value={ieltsTrfNumber}
                     onChange={(e) => setIeltsTrfNumber(e.target.value)}
                     placeholder="e.g. 25IN123456AB"
-                    className="h-9 rounded-md border-[#94A3B8] bg-[#F8FAFC] font-mono text-xs"
+                    className="h-10 rounded-lg border-[#94A3B8] bg-[#F8FAFC] font-mono text-sm"
                   />
                 </div>
 
                 <div className="space-y-1">
-                  <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#1E293B]">
-                    TEST DATE
+                  <label className="block text-[13px] font-medium text-[#1E293B]">
+                    Test Date
                   </label>
                   <Input
                     type="date"
                     value={ieltsTestDate}
                     onChange={(e) => setIeltsTestDate(e.target.value)}
-                    className="h-9 rounded-md border-[#94A3B8] bg-[#F8FAFC] text-xs"
+                    className="h-10 rounded-lg border-[#94A3B8] bg-[#F8FAFC] text-sm"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
                 <div className="space-y-1">
-                  <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#1E293B]">
-                    LISTENING *
+                  <label className="block text-[13px] font-medium text-[#1E293B]">
+                    Listening *
                   </label>
                   <Input
                     value={ieltsListening}
                     onChange={(e) => setIeltsListening(e.target.value)}
                     placeholder="e.g. 7.5"
-                    className="h-9 rounded-md border-[#94A3B8] bg-[#F8FAFC] font-mono text-xs"
+                    className="h-10 rounded-lg border-[#94A3B8] bg-[#F8FAFC] font-mono text-sm"
                   />
                 </div>
                 <div className="space-y-1">
-                  <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#1E293B]">
-                    READING *
+                  <label className="block text-[13px] font-medium text-[#1E293B]">
+                    Reading *
                   </label>
                   <Input
                     value={ieltsReading}
                     onChange={(e) => setIeltsReading(e.target.value)}
                     placeholder="e.g. 7.0"
-                    className="h-9 rounded-md border-[#94A3B8] bg-[#F8FAFC] font-mono text-xs"
+                    className="h-10 rounded-lg border-[#94A3B8] bg-[#F8FAFC] font-mono text-sm"
                   />
                 </div>
                 <div className="space-y-1">
-                  <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#1E293B]">
-                    WRITING *
+                  <label className="block text-[13px] font-medium text-[#1E293B]">
+                    Writing *
                   </label>
                   <Input
                     value={ieltsWriting}
                     onChange={(e) => setIeltsWriting(e.target.value)}
                     placeholder="e.g. 6.5"
-                    className="h-9 rounded-md border-[#94A3B8] bg-[#F8FAFC] font-mono text-xs"
+                    className="h-10 rounded-lg border-[#94A3B8] bg-[#F8FAFC] font-mono text-sm"
                   />
                 </div>
                 <div className="space-y-1">
-                  <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#1E293B]">
-                    SPEAKING *
+                  <label className="block text-[13px] font-medium text-[#1E293B]">
+                    Speaking *
                   </label>
                   <Input
                     value={ieltsSpeaking}
                     onChange={(e) => setIeltsSpeaking(e.target.value)}
                     placeholder="e.g. 7.0"
-                    className="h-9 rounded-md border-[#94A3B8] bg-[#F8FAFC] font-mono text-xs"
+                    className="h-10 rounded-lg border-[#94A3B8] bg-[#F8FAFC] font-mono text-sm"
                   />
                 </div>
               </div>
@@ -832,8 +832,8 @@ export function VendorNewApplicationPortal() {
           )}
 
           <div className="space-y-1 sm:col-span-3">
-            <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#1E293B]">
-              OTHER ACADEMIC NOTES / GAP YEAR / BACKLOG DETAILS
+            <label className="block text-[13px] font-medium text-[#1E293B]">
+              Academic Notes or Gap Year Details (Optional)
             </label>
             <Textarea
               value={academicNotes}
@@ -845,28 +845,28 @@ export function VendorNewApplicationPortal() {
         </div>
       </section>
 
-      {/* 3. Application Preferences */}
+      {/* 3. University &amp; Course */}
       <section className="rounded-xl border border-[#CBD5E1] bg-white overflow-hidden shadow-[0_2px_6px_rgba(15,23,42,0.06)]">
         <div className="flex items-center justify-between border-b border-[#CBD5E1] bg-[#F1F5F9] px-5 py-3.5">
           <span className="inline-flex items-center gap-2 text-xs font-bold text-[#0F172A]">
-            <Building2 className="size-3.5 text-[#2563EB]" />
-            3. Application Preferences
+            <Building2 className="size-3.5 text-[#1A73E8]" />
+            3. University &amp; Course
           </span>
           <span className="text-[11px] text-[#475569]">
-            Target University, Study Level, Program &amp; Intake
+            Pick university, course, and intake
           </span>
         </div>
 
         <div className="p-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div className="space-y-1">
-            <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#1E293B]">
-              1. PREFERRED PARTNER UNIVERSITY *
+            <label className="block text-[13px] font-medium text-[#1E293B]">
+              1. Select University *
             </label>
             <select
               aria-label="Preferred partner university"
               value={universityId}
               onChange={(e) => handleUniversityChange(e.target.value)}
-              className="h-9 w-full rounded-md border border-[#94A3B8] bg-[#F8FAFC] px-3 text-xs text-[#111111]"
+              className="h-10 w-full rounded-lg border border-[#94A3B8] bg-[#F8FAFC] px-3 text-sm text-[#0F172A]"
             >
               <option value="">— Select University —</option>
               {PARTNER_UNIVERSITIES.map((uni) => (
@@ -881,8 +881,8 @@ export function VendorNewApplicationPortal() {
           </div>
 
           <div className="space-y-1">
-            <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#1E293B]">
-              2. AVAILABLE DEGREE / STUDY LEVEL *
+            <label className="block text-[13px] font-medium text-[#1E293B]">
+              2. Select Degree Level *
             </label>
             <select
               aria-label="Available study level"
@@ -911,8 +911,8 @@ export function VendorNewApplicationPortal() {
           </div>
 
           <div className="space-y-1">
-            <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#1E293B]">
-              3. PREFERRED COURSE / DEGREE PROGRAM *
+            <label className="block text-[13px] font-medium text-[#1E293B]">
+              3. Select Course *
             </label>
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
               <select
@@ -936,7 +936,7 @@ export function VendorNewApplicationPortal() {
                 value={customCourseTitle}
                 onChange={(e) => setCustomCourseTitle(e.target.value)}
                 placeholder="Course title (e.g. BSc Computer Science)"
-                className="h-9 rounded-md border-[#94A3B8] bg-[#F8FAFC] text-xs"
+                className="h-10 rounded-lg border-[#94A3B8] bg-[#F8FAFC] text-sm"
               />
             </div>
             <p className="text-[10px] text-[#475569]">
@@ -945,8 +945,8 @@ export function VendorNewApplicationPortal() {
           </div>
 
           <div className="space-y-1">
-            <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#1E293B]">
-              4. AVAILABLE TARGET INTAKE *
+            <label className="block text-[13px] font-medium text-[#1E293B]">
+              4. Select Intake *
             </label>
             <select
               aria-label="Available target intake"
@@ -968,28 +968,28 @@ export function VendorNewApplicationPortal() {
           </div>
 
           <div className="space-y-1 sm:col-span-2">
-            <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#1E293B]">
-              5. ADDITIONAL INFORMATION / SPECIAL REQUESTS
+            <label className="block text-[13px] font-medium text-[#1E293B]">
+              5. Notes or Special Requests (Optional)
             </label>
             <Input
               value={specialRequests}
               onChange={(e) => setSpecialRequests(e.target.value)}
               placeholder="Scholarship requests, accommodation preferences, or specific notes for university admissions..."
-              className="h-9 rounded-md border-[#94A3B8] bg-[#F8FAFC] text-xs"
+              className="h-10 rounded-lg border-[#94A3B8] bg-[#F8FAFC] text-sm"
             />
           </div>
         </div>
       </section>
 
-      {/* 4. Document Management */}
+      {/* 4. Upload Documents */}
       <section className="rounded-xl border border-[#CBD5E1] bg-white overflow-hidden shadow-[0_2px_6px_rgba(15,23,42,0.06)]">
         <div className="flex items-center justify-between border-b border-[#CBD5E1] bg-[#F1F5F9] px-5 py-3.5">
           <span className="inline-flex items-center gap-2 text-xs font-bold text-[#0F172A]">
-            <FolderOpen className="size-3.5 text-[#2563EB]" />
-            4. Document Management
+            <FolderOpen className="size-3.5 text-[#1A73E8]" />
+            4. Upload Documents
           </span>
           <span className="text-[11px] text-[#475569]">
-            Upload required verification documents (PDF, JPG, PNG — Max 15MB each)
+            Upload PDF or photo copies (up to 15MB each)
           </span>
         </div>
 
@@ -998,14 +998,14 @@ export function VendorNewApplicationPortal() {
           <div className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-3.5 flex flex-wrap items-center justify-between gap-2">
             <div className="space-y-2">
               <p className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0F172A]">
-                <FileCheck className="size-3.5 text-[#2563EB]" />
+                <FileCheck className="size-3.5 text-[#1A73E8]" />
                 Active Document Requirements Checklist:
               </p>
               <div className="flex flex-wrap items-center gap-2 text-[11px]">
                 <span
                   className={
                     slotFiles.passport
-                      ? "inline-flex items-center gap-1 rounded-full bg-[#2563EB] px-2.5 py-1 font-medium text-white"
+                      ? "inline-flex items-center gap-1 rounded-full bg-[#1A73E8] px-2.5 py-1 font-medium text-white"
                       : "inline-flex items-center gap-1 rounded-full border border-[#CBD5E1] bg-white px-2.5 py-1 font-medium text-[#334155]"
                   }
                 >
@@ -1015,7 +1015,7 @@ export function VendorNewApplicationPortal() {
                 <span
                   className={
                     slotFiles.aadhaar
-                      ? "inline-flex items-center gap-1 rounded-full bg-[#2563EB] px-2.5 py-1 font-medium text-white"
+                      ? "inline-flex items-center gap-1 rounded-full bg-[#1A73E8] px-2.5 py-1 font-medium text-white"
                       : "inline-flex items-center gap-1 rounded-full border border-[#CBD5E1] bg-white px-2.5 py-1 text-[#475569]"
                   }
                 >
@@ -1025,7 +1025,7 @@ export function VendorNewApplicationPortal() {
                   <span
                     className={
                       slotFiles.english
-                        ? "inline-flex items-center gap-1 rounded-full bg-[#2563EB] px-2.5 py-1 font-medium text-white"
+                        ? "inline-flex items-center gap-1 rounded-full bg-[#1A73E8] px-2.5 py-1 font-medium text-white"
                         : "inline-flex items-center gap-1 rounded-full border border-[#CBD5E1] bg-white px-2.5 py-1 font-medium text-[#334155]"
                     }
                   >
@@ -1035,7 +1035,7 @@ export function VendorNewApplicationPortal() {
                 )}
               </div>
             </div>
-            <span className="rounded-full bg-[#EFF6FF] border border-[#BFDBFE] px-2.5 py-1 text-[10px] font-semibold text-[#1D4ED8]">
+            <span className="rounded-full bg-[#E8F0FE] border border-[#BFDBFE] px-2.5 py-1 text-[10px] font-semibold text-[#1557B0]">
               Universal Standard
             </span>
           </div>
@@ -1047,8 +1047,8 @@ export function VendorNewApplicationPortal() {
             </p>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="space-y-1">
-                <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#1E293B]">
-                  PASSPORT COPY (FIRST &amp; ADDRESS PAGES) *
+                <label className="block text-[13px] font-medium text-[#1E293B]">
+                  Passport Copy *
                 </label>
                 <div className="flex h-9 items-center gap-2 rounded-md border border-[#94A3B8] bg-[#F8FAFC] px-2.5 text-xs">
                   <label className="cursor-pointer rounded border border-[#D1D5DB] bg-[#F3F4F6] px-2 py-0.5 text-[11px] font-medium text-[#111111] hover:bg-[#E5E7EB]">
@@ -1070,8 +1070,8 @@ export function VendorNewApplicationPortal() {
               </div>
 
               <div className="space-y-1">
-                <label className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-[#1E293B]">
-                  AADHAAR CARD (GOVERNMENT ID)
+                <label className="flex items-center gap-1.5 text-[13px] font-medium text-[#1E293B]">
+                  National ID / Aadhaar Card
                   <span className="rounded border border-[#E5E7EB] px-1.5 py-0 text-[9px] text-[#475569]">
                     OPTIONAL
                   </span>
@@ -1116,7 +1116,7 @@ export function VendorNewApplicationPortal() {
 
                 return (
                   <div key={slot.key} className="space-y-1">
-                    <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#1E293B]">
+                    <label className="block text-[13px] font-medium text-[#1E293B]">
                       {labelText}
                     </label>
                     <div className="flex h-9 items-center gap-2 rounded-md border border-[#94A3B8] bg-[#F8FAFC] px-2.5 text-xs">
@@ -1143,9 +1143,9 @@ export function VendorNewApplicationPortal() {
           {/* Other Supporting Documents Multi-File Dropzone */}
           <div className="space-y-2 border-t border-[#E5E7EB] pt-4">
             <div className="flex flex-wrap items-center justify-between gap-2 text-[10px] font-semibold uppercase tracking-wider text-[#1E293B]">
-              <span>OTHER SUPPORTING DOCUMENTS (OPTIONAL)</span>
+              <span>Other Supporting Files (Optional)</span>
               <span className="text-[#475569]">
-                DRAG &amp; DROP MULTIPLE FILES (PDF, IMAGES, DOC, DOCX UP TO 15MB EACH)
+                Add SOP, Letters, or Portfolio (PDF or Image)
               </span>
             </div>
 
@@ -1227,7 +1227,7 @@ export function VendorNewApplicationPortal() {
         <button
           type="button"
           onClick={() => handleSave("Submit")}
-          className="inline-flex h-9 items-center rounded-lg bg-[#2563EB] px-5 text-xs font-semibold text-white hover:bg-[#1D4ED8] shadow-xs cursor-pointer"
+          className="inline-flex h-9 items-center rounded-lg bg-[#1A73E8] px-5 text-xs font-semibold text-white hover:bg-[#1557B0] shadow-xs cursor-pointer"
         >
           <Send className="mr-1.5 size-3.5" />
           Submit Application

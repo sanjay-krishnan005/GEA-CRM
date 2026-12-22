@@ -66,7 +66,7 @@ export function UniversityReportsPortal() {
         <Button
           type="button"
           onClick={handleExportCsv}
-          className="h-9 rounded-lg bg-[#2563EB] px-4 text-xs font-semibold text-white hover:bg-[#1D4ED8] cursor-pointer"
+          className="h-9 rounded-lg bg-[#B45309] px-4 text-xs font-semibold text-white hover:bg-[#92400E] cursor-pointer"
         >
           <Download className="mr-1.5 size-3.5" />
           Export Report CSV
@@ -74,11 +74,11 @@ export function UniversityReportsPortal() {
       </div>
 
       <section className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <div className="rounded-2xl border border-[#93C5FD] bg-white p-5 shadow-[0_2px_6px_rgba(15,23,42,0.05)]">
+        <div className="rounded-2xl border border-[#FCD34D] bg-white p-5 shadow-[0_2px_6px_rgba(15,23,42,0.05)]">
           <p className="text-xs font-semibold text-[#334155]">
             Total Received
           </p>
-          <p className="mt-1 text-2xl font-bold text-[#1E3A8A] tabular-nums">
+          <p className="mt-1 text-2xl font-bold text-[#78350F] tabular-nums">
             {received.length}
           </p>
         </div>
@@ -90,11 +90,11 @@ export function UniversityReportsPortal() {
             {offersCount}
           </p>
         </div>
-        <div className="rounded-2xl border border-[#DDD6FE] bg-white p-5 shadow-[0_2px_6px_rgba(15,23,42,0.05)]">
-          <p className="text-xs font-semibold text-[#4C1D95]">
+        <div className="rounded-2xl border border-[#FDE68A] bg-white p-5 shadow-[0_2px_6px_rgba(15,23,42,0.05)]">
+          <p className="text-xs font-semibold text-[#92400E]">
             Confirmed Enrolments
           </p>
-          <p className="mt-1 text-2xl font-bold text-[#4C1D95] tabular-nums">
+          <p className="mt-1 text-2xl font-bold text-[#78350F] tabular-nums">
             {enrolledCount}
           </p>
         </div>
@@ -103,7 +103,7 @@ export function UniversityReportsPortal() {
       <div className="rounded-2xl border border-[#CBD5E1] bg-white shadow-[0_2px_6px_rgba(15,23,42,0.06)] overflow-hidden">
         <div className="border-b border-[#CBD5E1] bg-[#F1F5F9] px-5 py-3.5">
           <h2 className="inline-flex items-center gap-2 text-sm font-bold text-[#0F172A]">
-            <BarChart3 className="size-4 text-[#2563EB]" />
+            <BarChart3 className="size-4 text-[#B45309]" />
             Applications by Program
           </h2>
         </div>
@@ -114,10 +114,10 @@ export function UniversityReportsPortal() {
               className="flex items-center justify-between py-2.5"
             >
               <span className="inline-flex items-center gap-2 font-semibold text-[#0F172A]">
-                <GraduationCap className="size-4 text-[#2563EB]" />
+                <GraduationCap className="size-4 text-[#B45309]" />
                 {prog}
               </span>
-              <span className="rounded-full bg-[#DBEAFE] px-3 py-0.5 font-mono font-bold text-[#1E3A8A]">
+              <span className="rounded-full bg-[#FEF3C7] px-3 py-0.5 font-mono font-bold text-[#78350F]">
                 {count}
               </span>
             </div>

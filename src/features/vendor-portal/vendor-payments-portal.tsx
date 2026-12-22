@@ -28,14 +28,16 @@ const STATUS_BADGE: Record<string, string> = {
 };
 
 export function VendorPaymentsPortal() {
-  const { activePartner, invoices, addStudentInvoice } = useVendorPortal();
+  const { activePartner, applications, invoices, addStudentInvoice } =
+    useVendorPortal();
 
   const [addOpen, setAddOpen] = useState(false);
   const [previewInvoice, setPreviewInvoice] =
     useState<StudentInvoiceRecord | null>(null);
 
-  // Add Invoice modal fields matching exact client columns: Date, Particular, Amount, Invoice PDF
-  const [invoiceDate, setInvoiceDate] = useState("2026-12-20");
+  // Add Invoice modal fields: Date, Particular, Optional Student, Amount, Invoice PDF
+  const [invoiceDate, setInvoiceDate] = useState("2026-12-22");
+  const [applicationId, setApplicationId] = useState("");
   const [particular, setParticular] = useState("");
   const [amount, setAmount] = useState("");
   const [invoicePdfName, setInvoicePdfName] = useState("");
@@ -78,11 +80,13 @@ export function VendorPaymentsPortal() {
       amountInvoiced: parsedAmount,
       invoicePdfName: invoicePdfName.trim(),
       invoicePdfUrl,
+      applicationId: applicationId || undefined,
     });
 
     setNotice(
-      `Invoice ${created.invoiceNumber} (${created.invoicePdfName}) uploaded and synced to Master Admin.`
+      `Invoice ${created.invoiceNumber} (${created.invoicePdfName}) uploaded and shared with Central Finance.`
     );
+    setApplicationId("");
     setParticular("");
     setAmount("");
     setInvoicePdfName("");
@@ -93,18 +97,18 @@ export function VendorPaymentsPortal() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="rounded-2xl border border-[#CBD5E1] bg-white px-6 py-5 shadow-[0_2px_6px_rgba(15,23,42,0.06)] flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div className="rounded-2xl border border-[#CBD5E1] bg-white px-6 py-5 shadow-[0_2px_6px_rgba(15,23,42,0.05)] flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <div className="flex flex-wrap items-center gap-2">
             <h1 className="text-xl font-bold text-[#0F172A]">
-              Payment and Invoices
+              Payments &amp; Invoices
             </h1>
-            <span className="rounded-full border border-[#93C5FD] bg-[#DBEAFE] px-2.5 py-0.5 font-mono text-xs font-semibold text-[#1E3A8A]">
+            <span className="rounded-full border border-[#BFDBFE] bg-[#E8F0FE] px-2.5 py-0.5 font-mono text-xs font-semibold text-[#1967D2]">
               {activePartner.partnerCode}
             </span>
           </div>
-          <p className="mt-1 text-sm text-[#334155]">
-            Upload student fee invoices (PDF) by Date, Particular, and Amount. Master Admin reviews and reconciles them automatically.
+          <p className="mt-1 text-sm text-[#475569]">
+            Upload fee invoices in PDF and track payment updates.
           </p>
         </div>
 
@@ -114,7 +118,7 @@ export function VendorPaymentsPortal() {
             setFormError(null);
             setAddOpen(true);
           }}
-          className="h-9 rounded-lg bg-[#2563EB] px-4 text-xs font-semibold text-white shadow-xs hover:bg-[#1D4ED8] cursor-pointer shrink-0"
+          className="h-10 rounded-xl bg-[#1A73E8] px-4 text-sm font-semibold text-white shadow-xs hover:bg-[#1557B0] cursor-pointer shrink-0"
         >
           <Plus className="mr-1.5 size-4" />
           Add Invoice
@@ -122,7 +126,7 @@ export function VendorPaymentsPortal() {
       </div>
 
       {notice && (
-        <div className="flex items-center gap-2 rounded-xl border border-[#86EFAC] bg-[#DCFCE7] px-4 py-3 text-xs font-semibold text-[#14532D]">
+        <div className="flex items-center gap-2 rounded-xl border border-[#86EFAC] bg-[#DCFCE7] px-4 py-3 text-sm font-medium text-[#14532D]">
           <CheckCircle2 className="size-4 shrink-0" />
           {notice}
         </div>
@@ -130,24 +134,24 @@ export function VendorPaymentsPortal() {
 
       {/* Summary Strip */}
       <section className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <div className="rounded-2xl border border-[#93C5FD] bg-white p-5 shadow-[0_2px_6px_rgba(15,23,42,0.05)] flex items-center justify-between">
+        <div className="rounded-2xl border border-[#BFDBFE] bg-white p-5 shadow-[0_2px_6px_rgba(15,23,42,0.04)] flex items-center justify-between">
           <div>
-            <p className="text-xs font-semibold text-[#334155]">
-              Total Invoices Uploaded
+            <p className="text-sm font-medium text-[#334155]">
+              Invoices Uploaded
             </p>
-            <p className="mt-1 text-2xl font-bold text-[#1E3A8A] tabular-nums">
+            <p className="mt-1 text-2xl font-bold text-[#1967D2] tabular-nums">
               {invoices.length}
             </p>
           </div>
-          <div className="flex size-10 items-center justify-center rounded-xl bg-[#2563EB] text-white">
+          <div className="flex size-10 items-center justify-center rounded-xl bg-[#1A73E8] text-white">
             <Receipt className="size-5" />
           </div>
         </div>
 
-        <div className="rounded-2xl border border-[#A7F3D0] bg-white p-5 shadow-[0_2px_6px_rgba(15,23,42,0.05)] flex items-center justify-between">
+        <div className="rounded-2xl border border-[#A7F3D0] bg-white p-5 shadow-[0_2px_6px_rgba(15,23,42,0.04)] flex items-center justify-between">
           <div>
-            <p className="text-xs font-semibold text-[#334155]">
-              Total Invoice Amount
+            <p className="text-sm font-medium text-[#334155]">
+              Total Invoiced
             </p>
             <p className="mt-1 text-2xl font-bold text-[#14532D] tabular-nums">
               ₹{totalAmount.toLocaleString("en-IN")}
@@ -158,10 +162,10 @@ export function VendorPaymentsPortal() {
           </div>
         </div>
 
-        <div className="rounded-2xl border border-[#FCD34D] bg-white p-5 shadow-[0_2px_6px_rgba(15,23,42,0.05)] flex items-center justify-between">
+        <div className="rounded-2xl border border-[#FDE68A] bg-white p-5 shadow-[0_2px_6px_rgba(15,23,42,0.04)] flex items-center justify-between">
           <div>
-            <p className="text-xs font-semibold text-[#334155]">
-              Reconciled Invoices
+            <p className="text-sm font-medium text-[#334155]">
+              Paid / Settled
             </p>
             <p className="mt-1 text-2xl font-bold text-[#92400E] tabular-nums">
               {reconciledCount} / {invoices.length}
@@ -173,10 +177,10 @@ export function VendorPaymentsPortal() {
         </div>
       </section>
 
-      {/* Invoices Table: Date | Particular | Amount | Add Invoice (View Uploaded PDF) */}
-      <div className="rounded-2xl border border-[#CBD5E1] bg-white shadow-[0_2px_6px_rgba(15,23,42,0.06)] overflow-hidden">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#CBD5E1] bg-[#F1F5F9] px-5 py-3.5">
-          <h2 className="text-sm font-bold text-[#0F172A]">
+      {/* Invoices Table: Date | Particular | Student | Amount | Status | Invoice PDF */}
+      <div className="rounded-2xl border border-[#CBD5E1] bg-white shadow-[0_2px_6px_rgba(15,23,42,0.05)] overflow-hidden">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E2E8F0] bg-[#F8FAFC] px-5 py-3.5">
+          <h2 className="text-base font-semibold text-[#0F172A]">
             Uploaded Invoices
           </h2>
           <Button
@@ -186,7 +190,7 @@ export function VendorPaymentsPortal() {
               setFormError(null);
               setAddOpen(true);
             }}
-            className="h-8 rounded-lg bg-[#2563EB] px-3 text-xs font-semibold text-white hover:bg-[#1D4ED8] cursor-pointer"
+            className="h-9 rounded-xl bg-[#1A73E8] px-3.5 text-xs font-semibold text-white hover:bg-[#1557B0] cursor-pointer"
           >
             <Plus className="mr-1 size-3.5" />
             Add Invoice
@@ -196,9 +200,10 @@ export function VendorPaymentsPortal() {
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse text-sm">
             <thead>
-              <tr className="border-b border-[#CBD5E1] bg-[#F8FAFC] text-xs font-semibold text-[#1E293B]">
+              <tr className="border-b border-[#E2E8F0] bg-[#F8FAFC] text-xs font-semibold text-[#475569]">
                 <th className="px-5 py-3.5">Date</th>
                 <th className="px-5 py-3.5">Particular</th>
+                <th className="px-5 py-3.5">Student</th>
                 <th className="px-5 py-3.5">Amount</th>
                 <th className="px-5 py-3.5">Status</th>
                 <th className="px-5 py-3.5 text-right">Invoice PDF</th>
@@ -208,7 +213,7 @@ export function VendorPaymentsPortal() {
               {invoices.length === 0 ? (
                 <tr>
                   <td
-                    colSpan={5}
+                    colSpan={6}
                     className="px-5 py-12 text-center text-sm text-[#475569]"
                   >
                     No invoices uploaded yet. Click &quot;+ Add Invoice&quot; to upload a PDF invoice.
@@ -218,27 +223,36 @@ export function VendorPaymentsPortal() {
                 invoices.map((inv) => (
                   <tr
                     key={inv.id}
-                    className="hover:bg-[#EFF6FF]/50 transition-colors"
+                    className="hover:bg-[#E8F0FE]/35 transition-colors"
                   >
-                    <td className="px-5 py-3.5 font-medium text-[#0F172A] whitespace-nowrap text-xs sm:text-[13px]">
+                    <td className="px-5 py-3.5 font-medium text-[#0F172A] whitespace-nowrap text-sm">
                       {inv.invoiceDate}
                     </td>
                     <td className="px-5 py-3.5">
-                      <p className="font-semibold text-[#0F172A] text-xs sm:text-[13px]">
+                      <p className="font-semibold text-[#0F172A] text-sm">
                         {inv.particular}
                       </p>
-                      <p className="text-xs text-[#475569]">
-                        {inv.invoiceNumber}
-                        {inv.appRef ? ` · ${inv.appRef}` : ""}
-                      </p>
+                      <p className="text-xs text-[#475569]">{inv.invoiceNumber}</p>
                     </td>
-                    <td className="px-5 py-3.5 font-mono font-bold text-[#0F172A] whitespace-nowrap text-xs sm:text-[13px]">
+                    <td className="px-5 py-3.5 text-xs text-[#475569] whitespace-nowrap">
+                      {inv.appRef ? (
+                        <div>
+                          <p className="font-mono font-semibold text-[#1967D2]">
+                            {inv.appRef}
+                          </p>
+                          {inv.studentName && <p>{inv.studentName}</p>}
+                        </div>
+                      ) : (
+                        "—"
+                      )}
+                    </td>
+                    <td className="px-5 py-3.5 font-mono font-bold text-[#0F172A] whitespace-nowrap text-sm">
                       ₹{inv.amountInvoiced.toLocaleString("en-IN")}
                     </td>
                     <td className="px-5 py-3.5 whitespace-nowrap">
                       <span
                         className={cn(
-                          "inline-block rounded-full px-2.5 py-0.5 text-xs font-medium",
+                          "inline-block rounded-full px-3 py-0.5 text-xs font-medium",
                           STATUS_BADGE[inv.paymentStatus] ??
                             "bg-[#E2E8F0] text-[#1E293B]"
                         )}
@@ -252,7 +266,7 @@ export function VendorPaymentsPortal() {
                         size="sm"
                         variant="outline"
                         onClick={() => setPreviewInvoice(inv)}
-                        className="h-8 rounded-lg border-[#93C5FD] bg-[#EFF6FF] px-3 text-xs font-semibold text-[#1D4ED8] hover:bg-[#DBEAFE] cursor-pointer"
+                        className="h-8 rounded-lg border-[#BFDBFE] bg-[#E8F0FE] px-3 text-xs font-semibold text-[#1967D2] hover:bg-[#DBEAFE] cursor-pointer"
                       >
                         <FileText className="mr-1.5 size-3.5" />
                         {inv.invoicePdfName}
@@ -266,11 +280,11 @@ export function VendorPaymentsPortal() {
         </div>
       </div>
 
-      {/* Add Invoice Modal: Only Date, Particular, Amount, Upload Invoice PDF */}
+      {/* Add Invoice Modal */}
       <Dialog open={addOpen} onOpenChange={setAddOpen}>
         <DialogContent className="sm:max-w-md rounded-2xl border border-[#CBD5E1] bg-white p-0 overflow-hidden shadow-2xl">
-          <div className="border-b border-[#BFDBFE] bg-[#DBEAFE]/60 px-5 py-4">
-            <DialogTitle className="text-sm font-bold text-[#1E3A8A]">
+          <div className="border-b border-[#BFDBFE] bg-[#E8F0FE] px-5 py-4">
+            <DialogTitle className="text-base font-semibold text-[#1967D2]">
               Add Invoice
             </DialogTitle>
           </div>
@@ -282,7 +296,7 @@ export function VendorPaymentsPortal() {
             )}
 
             <div className="space-y-1.5">
-              <label className="block text-xs font-semibold text-[#1E293B]">
+              <label className="block text-sm font-medium text-[#1E293B]">
                 Date *
               </label>
               <Input
@@ -290,12 +304,31 @@ export function VendorPaymentsPortal() {
                 value={invoiceDate}
                 onChange={(e) => setInvoiceDate(e.target.value)}
                 required
-                className="h-9"
+                className="h-10"
               />
             </div>
 
             <div className="space-y-1.5">
-              <label className="block text-xs font-semibold text-[#1E293B]">
+              <label className="block text-sm font-medium text-[#1E293B]">
+                Student (Optional)
+              </label>
+              <select
+                aria-label="Select student for invoice"
+                value={applicationId}
+                onChange={(e) => setApplicationId(e.target.value)}
+                className="h-10 w-full rounded-lg border border-[#94A3B8] bg-[#F8FAFC] px-3 text-sm text-[#0F172A]"
+              >
+                <option value="">General Partner Invoice (No Student)</option>
+                {applications.map((a) => (
+                  <option key={a.id} value={a.id}>
+                    {a.appRef} — {a.firstName} {a.lastName}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="space-y-1.5">
+              <label className="block text-sm font-medium text-[#1E293B]">
                 Particular *
               </label>
               <Input
@@ -303,12 +336,12 @@ export function VendorPaymentsPortal() {
                 onChange={(e) => setParticular(e.target.value)}
                 placeholder="e.g. Tuition Fee Invoice — Aarav Deshmukh"
                 required
-                className="h-9"
+                className="h-10"
               />
             </div>
 
             <div className="space-y-1.5">
-              <label className="block text-xs font-semibold text-[#1E293B]">
+              <label className="block text-sm font-medium text-[#1E293B]">
                 Amount (₹) *
               </label>
               <Input
@@ -318,21 +351,21 @@ export function VendorPaymentsPortal() {
                 onChange={(e) => setAmount(e.target.value)}
                 placeholder="e.g. 25000"
                 required
-                className="h-9 font-mono"
+                className="h-10 font-mono"
               />
             </div>
 
             <div className="space-y-1.5">
-              <label className="block text-xs font-semibold text-[#1E293B]">
-                Upload Invoice (PDF) *
+              <label className="block text-sm font-medium text-[#1E293B]">
+                Invoice PDF *
               </label>
-              <label className="flex flex-col items-center justify-center rounded-xl border-2 border-dashed border-[#93C5FD] bg-[#EFF6FF]/60 px-4 py-5 text-center cursor-pointer hover:bg-[#DBEAFE]/50 transition-colors">
-                <FileUp className="size-6 text-[#2563EB]" />
-                <p className="mt-1.5 text-xs font-semibold text-[#1E3A8A]">
-                  {invoicePdfName ? invoicePdfName : "Click to choose Invoice PDF"}
+              <label className="flex flex-col items-center justify-center rounded-xl border-2 border-dashed border-[#93C5FD] bg-[#E8F0FE]/50 px-4 py-5 text-center cursor-pointer hover:bg-[#E8F0FE] transition-colors">
+                <FileUp className="size-6 text-[#1A73E8]" />
+                <p className="mt-1.5 text-sm font-medium text-[#1967D2]">
+                  {invoicePdfName ? invoicePdfName : "Click to upload Invoice PDF"}
                 </p>
-                <p className="mt-0.5 text-[11px] text-[#475569]">
-                  PDF or image scan (click filename later to view inside CRM)
+                <p className="mt-0.5 text-xs text-[#475569]">
+                  PDF or image file
                 </p>
                 <input
                   type="file"
@@ -348,15 +381,15 @@ export function VendorPaymentsPortal() {
                 type="button"
                 variant="outline"
                 onClick={() => setAddOpen(false)}
-                className="h-9 rounded-lg border-[#CBD5E1] text-xs font-semibold text-[#334155] cursor-pointer"
+                className="h-10 rounded-xl border-[#CBD5E1] text-sm font-medium text-[#334155] cursor-pointer"
               >
                 Cancel
               </Button>
               <Button
                 type="submit"
-                className="h-9 rounded-lg bg-[#2563EB] px-4 text-xs font-semibold text-white hover:bg-[#1D4ED8] cursor-pointer"
+                className="h-10 rounded-xl bg-[#1A73E8] px-4 text-sm font-semibold text-white hover:bg-[#1557B0] cursor-pointer"
               >
-                Upload &amp; Save Invoice
+                Upload &amp; Save
               </Button>
             </div>
           </form>

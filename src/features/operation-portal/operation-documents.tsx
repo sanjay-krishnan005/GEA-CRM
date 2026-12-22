@@ -8,7 +8,8 @@ import { Button } from "@/components/ui/button";
 import { cn } from "cn";
 
 export function OperationDocumentsPortal() {
-  const { applications, updateDocumentVerification } = useCrmStore();
+  const { applications, updateDocumentVerification, updateApplicationStage } =
+    useCrmStore();
   const [notice, setNotice] = useState<string | null>(null);
 
   const flatDocs = applications.flatMap((app) =>
@@ -22,41 +23,41 @@ export function OperationDocumentsPortal() {
           Document Verification
         </h1>
         <p className="mt-1 text-sm text-[#475569]">
-          Preview single-entry documents inside the CRM or Google Drive, verify authenticity, and unlock University visibility without copying files.
+          Open student documents in CRM or Google Drive, verify them, flag corrections, or share with universities.
         </p>
       </div>
 
       {notice && (
-        <div className="flex items-center gap-2 rounded-xl border border-[#86EFAC] bg-[#DCFCE7] px-4 py-3 text-xs font-semibold text-[#14532D]">
+        <div className="flex items-center gap-2 rounded-xl border border-[#86EFAC] bg-[#DCFCE7] px-4 py-3 text-sm font-medium text-[#14532D]">
           <CheckCircle2 className="size-4 shrink-0" />
           {notice}
         </div>
       )}
 
       <div className="rounded-2xl border border-[#CBD5E1] bg-white shadow-[0_2px_6px_rgba(15,23,42,0.06)] overflow-hidden">
-        <div className="border-b border-[#CBD5E1] bg-[#F1F5F9] px-5 py-3.5">
-          <h2 className="inline-flex items-center gap-2 text-sm font-bold text-[#0F172A]">
-            <ShieldCheck className="size-4 text-[#2563EB]" />
+        <div className="border-b border-[#E2E8F0] bg-[#F8FAFC] px-5 py-3.5">
+          <h2 className="inline-flex items-center gap-2 text-base font-semibold text-[#0F172A]">
+            <ShieldCheck className="size-4 text-[#0F766E]" />
             Uploaded Documents ({flatDocs.length})
           </h2>
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse text-xs sm:text-[13px]">
+          <table className="w-full text-left border-collapse text-sm">
             <thead>
-              <tr className="border-b border-[#CBD5E1] bg-[#F8FAFC] text-xs font-semibold text-[#1E293B]">
-                <th className="px-4 py-3.5">Application &amp; Student</th>
-                <th className="px-4 py-3.5">Document &amp; File</th>
-                <th className="px-4 py-3.5">Preview</th>
-                <th className="px-4 py-3.5">Verification</th>
-                <th className="px-4 py-3.5 text-right">Actions</th>
+              <tr className="border-b border-[#E2E8F0] bg-[#F8FAFC] text-xs font-semibold text-[#475569]">
+                <th className="px-4 py-3.5">Student &amp; ID</th>
+                <th className="px-4 py-3.5">Document</th>
+                <th className="px-4 py-3.5">Open File</th>
+                <th className="px-4 py-3.5">Status</th>
+                <th className="px-4 py-3.5 text-right">Action</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[#E2E8F0]">
               {flatDocs.map(({ app, doc }) => (
-                <tr key={doc.id} className="hover:bg-[#EFF6FF]/40">
+                <tr key={doc.id} className="hover:bg-[#F0FDFA]/40">
                   <td className="px-4 py-3.5">
-                    <p className="font-mono text-xs font-bold text-[#1D4ED8]">
+                    <p className="font-mono text-xs font-bold text-[#115E59]">
                       {app.appRef}
                     </p>
                     <p className="font-semibold text-[#0F172A]">
@@ -95,17 +96,17 @@ export function OperationDocumentsPortal() {
                     <div className="flex flex-col gap-1">
                       <span
                         className={cn(
-                          "inline-block w-fit rounded-full px-2.5 py-0.5 text-[11px] font-semibold",
+                          "inline-block w-fit rounded-full px-2.5 py-0.5 text-xs font-medium",
                           doc.verifiedByOps
                             ? "bg-[#DCFCE7] text-[#166534]"
                             : "bg-[#FEF3C7] text-[#92400E]"
                         )}
                       >
-                        {doc.verifiedByOps ? "Verified by Ops" : "Pending Check"}
+                        {doc.verifiedByOps ? "Verified" : "Pending Check"}
                       </span>
                       {doc.sharedWithUniversity && (
-                        <span className="inline-block w-fit rounded-full bg-[#DBEAFE] px-2.5 py-0.5 text-[11px] font-medium text-[#1E3A8A]">
-                          Shared with University
+                        <span className="inline-block w-fit rounded-full bg-[#CCFBF1] px-2.5 py-0.5 text-xs font-medium text-[#134E4A]">
+                          Shared to University
                         </span>
                       )}
                     </div>
@@ -131,6 +132,27 @@ export function OperationDocumentsPortal() {
                       size="sm"
                       variant="outline"
                       onClick={() => {
+                        updateDocumentVerification(app.id, doc.id, {
+                          verifiedByOps: false,
+                          sharedWithUniversity: false,
+                        });
+                        updateApplicationStage(app.id, {
+                          status: "Resubmit Requested",
+                          workflowStage: "Vendor",
+                        });
+                        setNotice(
+                          `Flagged "${doc.fileName}" for correction and notified ${app.vendorName}.`
+                        );
+                      }}
+                      className="h-8 rounded-lg border-[#FCD34D] bg-[#FFFBEB] px-3 text-xs font-semibold text-[#92400E] hover:bg-[#FEF3C7] cursor-pointer"
+                    >
+                      Request Correction
+                    </Button>
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      onClick={() => {
                         const next = !doc.sharedWithUniversity;
                         updateDocumentVerification(app.id, doc.id, {
                           verifiedByOps: true,
@@ -138,11 +160,11 @@ export function OperationDocumentsPortal() {
                         });
                         setNotice(
                           next
-                            ? `Unlocked "${doc.fileName}" for University Portal viewing.`
+                            ? `Unlocked "${doc.fileName}" for University viewing.`
                             : `Paused University access for "${doc.fileName}".`
                         );
                       }}
-                      className="h-8 rounded-lg border-[#93C5FD] bg-[#EFF6FF] px-3 text-xs font-semibold text-[#1D4ED8] hover:bg-[#DBEAFE] cursor-pointer"
+                      className="h-8 rounded-lg border-[#5EEAD4] bg-[#F0FDFA] px-3 text-xs font-semibold text-[#115E59] hover:bg-[#CCFBF1] cursor-pointer"
                     >
                       {doc.sharedWithUniversity
                         ? "Hide from Uni"

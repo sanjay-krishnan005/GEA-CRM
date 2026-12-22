@@ -67,8 +67,8 @@ export function UniversityOffersPortal() {
                 </tr>
               ) : (
                 offeredApps.map((app) => (
-                  <tr key={app.id} className="hover:bg-[#EFF6FF]/40">
-                    <td className="px-4 py-3.5 font-mono font-bold text-[#1D4ED8] whitespace-nowrap">
+                  <tr key={app.id} className="hover:bg-[#FFFBEB]/40">
+                    <td className="px-4 py-3.5 font-mono font-bold text-[#92400E] whitespace-nowrap">
                       {app.appRef}
                     </td>
                     <td className="px-4 py-3.5">
@@ -102,7 +102,7 @@ export function UniversityOffersPortal() {
                         size="sm"
                         variant="outline"
                         onClick={() => setPreviewApp(app)}
-                        className="h-8 rounded-lg border-[#93C5FD] bg-[#EFF6FF] px-3 text-xs font-semibold text-[#1D4ED8] hover:bg-[#DBEAFE] cursor-pointer"
+                        className="h-8 rounded-lg border-[#FCD34D] bg-[#FFFBEB] px-3 text-xs font-semibold text-[#92400E] hover:bg-[#FEF3C7] cursor-pointer"
                       >
                         <FileText className="mr-1.5 size-3.5" />
                         {app.offerLetterName || `${app.appRef}_Offer.pdf`}

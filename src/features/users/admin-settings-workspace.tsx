@@ -17,7 +17,7 @@ export function AdminSettingsWorkspace() {
           className={cn(
             "rounded-full px-4 py-1.5 text-xs font-medium transition-colors cursor-pointer",
             tab === "ledger"
-              ? "bg-[#E8F0FE] text-[#1967D2] font-semibold"
+              ? "bg-[#EDE9FE] text-[#5B21B6] font-semibold"
               : "text-[#5F6368] hover:text-[#1F1F1F]"
           )}
         >
@@ -29,7 +29,7 @@ export function AdminSettingsWorkspace() {
           className={cn(
             "rounded-full px-4 py-1.5 text-xs font-medium transition-colors cursor-pointer",
             tab === "read-masters"
-              ? "bg-[#E8F0FE] text-[#1967D2] font-semibold"
+              ? "bg-[#EDE9FE] text-[#5B21B6] font-semibold"
               : "text-[#5F6368] hover:text-[#1F1F1F]"
           )}
         >

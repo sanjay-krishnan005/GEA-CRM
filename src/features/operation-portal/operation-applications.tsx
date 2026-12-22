@@ -29,7 +29,7 @@ import { formatDateShort } from "@/lib/utils/format";
 import { cn } from "cn";
 
 const STATUS_BADGE: Record<StudentAppStatus, string> = {
-  "Pending Verification": "bg-[#DBEAFE] text-[#1E3A8A]",
+  "Pending Verification": "bg-[#CCFBF1] text-[#134E4A]",
   "Resubmit Requested": "bg-[#FEF3C7] text-[#92400E]",
   "Verified by GEA-SK": "bg-[#DCFCE7] text-[#166534]",
   "Approved Offers": "bg-[#DCFCE7] text-[#14532D]",
@@ -181,8 +181,8 @@ export function OperationApplicationsPortal() {
             </thead>
             <tbody className="divide-y divide-[#E2E8F0]">
               {filtered.map((app) => (
-                <tr key={app.id} className="hover:bg-[#EFF6FF]/40">
-                  <td className="px-4 py-3.5 font-mono font-bold text-[#1D4ED8] whitespace-nowrap">
+                <tr key={app.id} className="hover:bg-[#F0FDFA]/40">
+                  <td className="px-4 py-3.5 font-mono font-bold text-[#115E59] whitespace-nowrap">
                     {app.appRef}
                   </td>
                   <td className="px-4 py-3.5">
@@ -208,7 +208,7 @@ export function OperationApplicationsPortal() {
                     <p className="text-xs text-[#475569]">{app.programName}</p>
                   </td>
                   <td className="px-4 py-3.5 whitespace-nowrap">
-                    <span className="rounded-full bg-[#EFF6FF] px-2.5 py-0.5 text-xs font-semibold text-[#1D4ED8]">
+                    <span className="rounded-full bg-[#F0FDFA] px-2.5 py-0.5 text-xs font-semibold text-[#115E59]">
                       {app.workflowStage}
                     </span>
                   </td>
@@ -258,7 +258,7 @@ function OperationReviewSheet({
           <Button
             type="button"
             size="sm"
-            className="h-8 rounded-lg bg-[#2563EB] px-3 text-xs font-semibold text-white hover:bg-[#1D4ED8] cursor-pointer"
+            className="h-8 rounded-lg bg-[#0F766E] px-3 text-xs font-semibold text-white hover:bg-[#115E59] cursor-pointer"
           />
         }
       >
@@ -271,7 +271,7 @@ function OperationReviewSheet({
       >
         <SheetHeader className="border-b border-[#CBD5E1] bg-[#F1F5F9] px-6 py-4">
           <div className="flex flex-wrap items-center gap-2 pr-8">
-            <span className="rounded-md bg-[#DBEAFE] px-2.5 py-0.5 font-mono text-xs font-bold text-[#1E3A8A]">
+            <span className="rounded-md bg-[#CCFBF1] px-2.5 py-0.5 font-mono text-xs font-bold text-[#134E4A]">
               {application.appRef}
             </span>
             <span
@@ -330,7 +330,7 @@ function OperationReviewSheet({
                 href={application.referenceLink}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-[#6D28D9] px-3 text-xs font-semibold text-white hover:bg-[#5B21B6]"
+                className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-[#0F766E] px-3 text-xs font-semibold text-white hover:bg-[#115E59]"
               >
                 Open Google Drive
                 <ExternalLink className="size-3.5" />
@@ -372,8 +372,8 @@ function OperationReviewSheet({
           </div>
 
           {/* Operations Decision Panel */}
-          <div className="rounded-xl border border-[#93C5FD] bg-[#EFF6FF] p-4 space-y-3">
-            <p className="font-bold text-[#1E3A8A]">
+          <div className="rounded-xl border border-[#5EEAD4] bg-[#F0FDFA] p-4 space-y-3">
+            <p className="font-bold text-[#134E4A]">
               Operations Verification Decision
             </p>
             <div className="flex flex-wrap gap-2">
@@ -389,7 +389,7 @@ function OperationReviewSheet({
                 Verify &amp; Forward to University
               </Button>
             </div>
-            <div className="border-t border-[#BFDBFE] pt-3 space-y-2">
+            <div className="border-t border-[#99F6E4] pt-3 space-y-2">
               <Input
                 value={reason}
                 onChange={(e) => setReason(e.target.value)}

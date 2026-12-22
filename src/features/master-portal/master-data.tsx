@@ -8,7 +8,9 @@ import {
   ExternalLink,
   Eye,
   FolderOpen,
+  Globe2,
   Mail,
+  Plus,
   Search,
   Send,
 } from "lucide-react";
@@ -43,7 +45,7 @@ const WORKFLOW_STAGES: WorkflowStage[] = [
 ];
 
 const STATUS_BADGE: Record<StudentAppStatus, string> = {
-  "Pending Verification": "bg-[#DBEAFE] text-[#1E3A8A]",
+  "Pending Verification": "bg-[#EDE9FE] text-[#4C1D95]",
   "Resubmit Requested": "bg-[#FEF3C7] text-[#92400E]",
   "Verified by GEA-SK": "bg-[#DCFCE7] text-[#166534]",
   "Approved Offers": "bg-[#DCFCE7] text-[#14532D]",
@@ -51,20 +53,48 @@ const STATUS_BADGE: Record<StudentAppStatus, string> = {
   Draft: "bg-[#E2E8F0] text-[#334155]",
 };
 
-export function MasterDataPortal() {
+type MasterDataTab =
+  | "applications"
+  | "rules"
+  | "mail"
+  | "drive"
+  | "universities";
+
+export function MasterDataPortal({
+  defaultTab = "applications",
+}: {
+  defaultTab?: MasterDataTab;
+}) {
   const {
     applications,
     partners,
     mailLogs,
+    countries,
+    addCountry,
+    masterCourses,
+    addMasterCourse,
     updateApplicationStage,
     sendMailWithCopy,
   } = useCrmStore();
 
-  const [activeTab, setActiveTab] = useState<
-    "applications" | "mail" | "drive" | "universities"
-  >("applications");
+  const [activeTab, setActiveTab] = useState<MasterDataTab>(defaultTab);
   const [searchQuery, setSearchQuery] = useState("");
   const [notice, setNotice] = useState<string | null>(null);
+
+  // Add Country quick form
+  const [newCountryName, setNewCountryName] = useState("");
+  const [newCountryIso, setNewCountryIso] = useState("");
+  const [newCountryCurrency, setNewCountryCurrency] = useState("EUR");
+
+  // Add Course Commission Rule quick form
+  const [ruleUniId, setRuleUniId] = useState(
+    PARTNER_UNIVERSITIES[0]?.id ?? "uni-kth"
+  );
+  const [ruleCourseName, setRuleCourseName] = useState("");
+  const [ruleLevel, setRuleLevel] = useState("Master's Degree");
+  const [ruleTuition, setRuleTuition] = useState("1450000");
+  const [ruleGrossPct, setRuleGrossPct] = useState("20");
+  const [rulePartnerPct, setRulePartnerPct] = useState("75");
 
   const filteredApps = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -79,20 +109,62 @@ export function MasterDataPortal() {
     );
   }, [applications, searchQuery]);
 
+  function handleAddCountry(e: React.FormEvent) {
+    e.preventDefault();
+    if (!newCountryName.trim() || !newCountryIso.trim()) return;
+    const created = addCountry({
+      name: newCountryName.trim(),
+      isoCode: newCountryIso.trim().toUpperCase(),
+      currency: newCountryCurrency.trim().toUpperCase() || "EUR",
+      active: true,
+    });
+    setNotice(`Added country ${created.name} (${created.isoCode}).`);
+    setNewCountryName("");
+    setNewCountryIso("");
+  }
+
+  function handleAddCourseRule(e: React.FormEvent) {
+    e.preventDefault();
+    if (!ruleCourseName.trim()) return;
+    const uni =
+      PARTNER_UNIVERSITIES.find((u) => u.id === ruleUniId) ??
+      PARTNER_UNIVERSITIES[0];
+    const created = addMasterCourse({
+      universityId: uni.id,
+      universityName: uni.name,
+      country: uni.country,
+      studyLevel: ruleLevel,
+      courseName: ruleCourseName.trim(),
+      annualTuition: Number(ruleTuition) || 1450000,
+      currency: "INR",
+      grossCommissionPercent: Number(ruleGrossPct) || 20,
+      partnerSharePercent: Number(rulePartnerPct) || 75,
+      active: true,
+    });
+    setNotice(
+      `Added commission rule for ${created.courseName} (${created.grossCommissionPercent}% gross / ${created.partnerSharePercent}% partner).`
+    );
+    setRuleCourseName("");
+  }
+
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="rounded-2xl border border-[#CBD5E1] bg-white px-6 py-5 shadow-[0_2px_6px_rgba(15,23,42,0.06)]">
+      <div className="rounded-2xl border border-[#CBD5E1] bg-white px-6 py-5 shadow-[0_2px_6px_rgba(15,23,42,0.05)]">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <div className="flex items-center gap-2">
-              <Database className="size-5 text-[#2563EB]" />
+              <Database className="size-5 text-[#6D28D9]" />
               <h1 className="text-xl font-bold text-[#0F172A]">
-                Master Data Console
+                {defaultTab === "rules"
+                  ? "Master Data Console"
+                  : "Applications & Documents"}
               </h1>
             </div>
             <p className="mt-1 text-sm text-[#475569]">
-              All platform data in a single console — Applications, Document Previews &amp; Google Drive Links, Auto-CC Mail Track, and Partner Universities.
+              {defaultTab === "rules"
+                ? "Central control for destination countries, universities, courses, tuition fees, and commission agreements."
+                : "Manage student applications, single-entry documents, tracked emails, and Google Drive folders."}
             </p>
           </div>
         </div>
@@ -102,12 +174,16 @@ export function MasterDataPortal() {
             [
               {
                 key: "applications",
-                label: `All Applications (${applications.length})`,
+                label: `Applications (${applications.length})`,
               },
-              { key: "mail", label: `Mail Track & Auto-CC (${mailLogs.length})` },
+              {
+                key: "rules",
+                label: `Countries & Commission Rules (${countries.length + masterCourses.length})`,
+              },
+              { key: "mail", label: `Mail Track (${mailLogs.length})` },
               {
                 key: "drive",
-                label: `Google Drive Links (${applications.length + partners.length})`,
+                label: `Drive Folders (${applications.length + partners.length})`,
               },
               {
                 key: "universities",
@@ -122,7 +198,7 @@ export function MasterDataPortal() {
               className={cn(
                 "rounded-full px-4 py-1.5 text-xs font-semibold transition-colors cursor-pointer",
                 activeTab === t.key
-                  ? "bg-[#2563EB] text-white shadow-2xs"
+                  ? "bg-[#6D28D9] text-white shadow-2xs"
                   : "bg-[#F1F5F9] text-[#334155] hover:bg-[#E2E8F0]"
               )}
             >
@@ -133,7 +209,7 @@ export function MasterDataPortal() {
       </div>
 
       {notice && (
-        <div className="flex items-center gap-2 rounded-xl border border-[#86EFAC] bg-[#DCFCE7] px-4 py-3 text-xs font-semibold text-[#14532D]">
+        <div className="flex items-center gap-2 rounded-xl border border-[#86EFAC] bg-[#DCFCE7] px-4 py-3 text-sm font-medium text-[#14532D]">
           <CheckCircle2 className="size-4 shrink-0" />
           {notice}
         </div>
@@ -152,7 +228,7 @@ export function MasterDataPortal() {
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search ID, student, partner..."
-                className="h-8 pl-8 text-xs"
+                className="h-9 pl-8 text-xs"
               />
             </div>
           </div>
@@ -171,8 +247,8 @@ export function MasterDataPortal() {
               </thead>
               <tbody className="divide-y divide-[#E2E8F0]">
                 {filteredApps.map((app) => (
-                  <tr key={app.id} className="hover:bg-[#EFF6FF]/40">
-                    <td className="px-4 py-3.5 font-mono font-bold text-[#1D4ED8] whitespace-nowrap">
+                  <tr key={app.id} className="hover:bg-[#F5F3FF]/40">
+                    <td className="px-4 py-3.5 font-mono font-bold text-[#5B21B6] whitespace-nowrap">
                       {app.appRef}
                     </td>
                     <td className="px-4 py-3.5">
@@ -192,7 +268,7 @@ export function MasterDataPortal() {
                       </p>
                     </td>
                     <td className="px-4 py-3.5 whitespace-nowrap">
-                      <span className="rounded-full bg-[#EFF6FF] border border-[#BFDBFE] px-2.5 py-0.5 text-xs font-semibold text-[#1D4ED8]">
+                      <span className="rounded-full bg-[#F5F3FF] border border-[#DDD6FE] px-2.5 py-0.5 text-xs font-semibold text-[#5B21B6]">
                         {app.workflowStage}
                       </span>
                     </td>
@@ -223,7 +299,179 @@ export function MasterDataPortal() {
         </div>
       )}
 
-      {/* 2. Mail Track & Auto-CC Tab (Image 3) */}
+      {/* 2. Countries, Courses & Commission Agreements */}
+      {activeTab === "rules" && (
+        <div className="space-y-6">
+          <section className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+            {/* Active Countries */}
+            <div className="rounded-2xl border border-[#CBD5E1] bg-white shadow-[0_2px_6px_rgba(15,23,42,0.05)] lg:col-span-5 overflow-hidden">
+              <div className="border-b border-[#E2E8F0] bg-[#F8FAFC] px-5 py-3.5">
+                <h2 className="inline-flex items-center gap-2 text-sm font-semibold text-[#0F172A]">
+                  <Globe2 className="size-4 text-[#6D28D9]" />
+                  Destination Countries ({countries.length})
+                </h2>
+              </div>
+              <div className="divide-y divide-[#E2E8F0]">
+                {countries.map((c) => (
+                  <div
+                    key={c.id}
+                    className="flex items-center justify-between px-5 py-3 text-sm"
+                  >
+                    <div>
+                      <span className="font-semibold text-[#0F172A]">
+                        {c.name}
+                      </span>
+                      <span className="ml-2 font-mono text-xs text-[#5B21B6]">
+                        {c.isoCode} · {c.currency}
+                      </span>
+                    </div>
+                    <span className="rounded-full bg-[#DCFCE7] px-2.5 py-0.5 text-xs font-medium text-[#166534]">
+                      Active
+                    </span>
+                  </div>
+                ))}
+              </div>
+              <form
+                onSubmit={handleAddCountry}
+                className="border-t border-[#E2E8F0] bg-[#F8FAFC] p-4 grid grid-cols-12 gap-2"
+              >
+                <Input
+                  value={newCountryName}
+                  onChange={(e) => setNewCountryName(e.target.value)}
+                  placeholder="Country name"
+                  className="col-span-5 h-9 text-xs bg-white"
+                  required
+                />
+                <Input
+                  value={newCountryIso}
+                  onChange={(e) => setNewCountryIso(e.target.value)}
+                  placeholder="ISO (e.g. CA)"
+                  maxLength={3}
+                  className="col-span-3 h-9 text-xs font-mono bg-white"
+                  required
+                />
+                <Input
+                  value={newCountryCurrency}
+                  onChange={(e) => setNewCountryCurrency(e.target.value)}
+                  placeholder="CAD"
+                  maxLength={4}
+                  className="col-span-2 h-9 text-xs font-mono bg-white"
+                />
+                <Button
+                  type="submit"
+                  size="sm"
+                  className="col-span-2 h-9 rounded-lg bg-[#6D28D9] text-xs font-semibold text-white hover:bg-[#5B21B6] cursor-pointer"
+                >
+                  <Plus className="size-4" />
+                </Button>
+              </form>
+            </div>
+
+            {/* Courses & Commission Rules */}
+            <div className="rounded-2xl border border-[#CBD5E1] bg-white shadow-[0_2px_6px_rgba(15,23,42,0.05)] lg:col-span-7 overflow-hidden">
+              <div className="border-b border-[#E2E8F0] bg-[#F8FAFC] px-5 py-3.5">
+                <h2 className="text-sm font-semibold text-[#0F172A]">
+                  Course Tuition &amp; Commission Agreements ({masterCourses.length})
+                </h2>
+              </div>
+              <div className="overflow-x-auto">
+                <table className="w-full text-left border-collapse text-sm">
+                  <thead>
+                    <tr className="border-b border-[#E2E8F0] bg-[#F8FAFC] text-xs font-semibold text-[#475569]">
+                      <th className="px-4 py-3">University &amp; Course</th>
+                      <th className="px-4 py-3">Tuition</th>
+                      <th className="px-4 py-3">Gross %</th>
+                      <th className="px-4 py-3">Partner Split</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[#E2E8F0]">
+                    {masterCourses.map((mc) => (
+                      <tr key={mc.id} className="hover:bg-[#F5F3FF]/35">
+                        <td className="px-4 py-3">
+                          <p className="font-semibold text-[#0F172A]">
+                            {mc.courseName}
+                          </p>
+                          <p className="text-xs text-[#475569]">
+                            {mc.universityName} · {mc.studyLevel}
+                          </p>
+                        </td>
+                        <td className="px-4 py-3 font-mono text-xs text-[#0F172A]">
+                          ₹{mc.annualTuition.toLocaleString("en-IN")}
+                        </td>
+                        <td className="px-4 py-3 font-mono text-xs font-semibold text-[#5B21B6]">
+                          {mc.grossCommissionPercent}%
+                        </td>
+                        <td className="px-4 py-3 font-mono text-xs font-semibold text-[#166534]">
+                          {mc.partnerSharePercent}% to Partner
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+
+              <form
+                onSubmit={handleAddCourseRule}
+                className="border-t border-[#E2E8F0] bg-[#F8FAFC] p-4 grid grid-cols-1 gap-2 sm:grid-cols-12 items-center"
+              >
+                <select
+                  aria-label="Select university"
+                  value={ruleUniId}
+                  onChange={(e) => setRuleUniId(e.target.value)}
+                  className="sm:col-span-4 h-9 rounded-lg border border-[#94A3B8] bg-white px-2.5 text-xs"
+                >
+                  {PARTNER_UNIVERSITIES.map((u) => (
+                    <option key={u.id} value={u.id}>
+                      {u.name}
+                    </option>
+                  ))}
+                </select>
+                <Input
+                  value={ruleCourseName}
+                  onChange={(e) => setRuleCourseName(e.target.value)}
+                  placeholder="Course name"
+                  className="sm:col-span-3 h-9 text-xs bg-white"
+                  required
+                />
+                <Input
+                  value={ruleLevel}
+                  onChange={(e) => setRuleLevel(e.target.value)}
+                  placeholder="Level"
+                  className="sm:col-span-2 h-9 text-xs bg-white"
+                />
+                <Input
+                  type="number"
+                  value={ruleTuition}
+                  onChange={(e) => setRuleTuition(e.target.value)}
+                  placeholder="Tuition"
+                  className="sm:col-span-1 h-9 text-xs font-mono bg-white"
+                />
+                <Input
+                  type="number"
+                  value={ruleGrossPct}
+                  onChange={(e) => setRuleGrossPct(e.target.value)}
+                  title="Gross %"
+                  className="sm:col-span-1 h-9 text-xs font-mono bg-white"
+                />
+                <Button
+                  type="submit"
+                  size="sm"
+                  className="sm:col-span-1 h-9 rounded-lg bg-[#6D28D9] text-xs font-semibold text-white hover:bg-[#5B21B6] cursor-pointer"
+                >
+                  <Plus className="size-4" />
+                </Button>
+                <input
+                  type="hidden"
+                  value={rulePartnerPct}
+                  onChange={(e) => setRulePartnerPct(e.target.value)}
+                />
+              </form>
+            </div>
+          </section>
+        </div>
+      )}
+
+      {/* 3. Mail Track & Auto-CC Tab */}
       {activeTab === "mail" && (
         <MasterMailTrackPanel
           mailLogs={mailLogs}
@@ -237,7 +485,7 @@ export function MasterDataPortal() {
         />
       )}
 
-      {/* 3. Google Drive Links Tab (Image 3: seen in both Vendor & Master Console) */}
+      {/* 4. Google Drive Links Tab */}
       {activeTab === "drive" && (
         <div className="rounded-2xl border border-[#CBD5E1] bg-white shadow-[0_2px_6px_rgba(15,23,42,0.06)] overflow-hidden">
           <div className="border-b border-[#CBD5E1] bg-[#F1F5F9] px-5 py-3.5">
@@ -250,7 +498,7 @@ export function MasterDataPortal() {
             {applications.map((app) => (
               <div
                 key={app.id}
-                className="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5 hover:bg-[#EFF6FF]/40"
+                className="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5 hover:bg-[#F5F3FF]/40"
               >
                 <div className="min-w-0">
                   <p className="text-xs sm:text-[13px] font-bold text-[#0F172A]">
@@ -274,13 +522,13 @@ export function MasterDataPortal() {
             {partners.map((p) => (
               <div
                 key={p.id}
-                className="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5 hover:bg-[#EFF6FF]/40"
+                className="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5 hover:bg-[#F5F3FF]/40"
               >
                 <div className="min-w-0">
                   <p className="text-xs sm:text-[13px] font-bold text-[#0F172A]">
                     Partner Agreement: {p.name} ({p.partnerCode})
                   </p>
-                  <p className="truncate font-mono text-xs text-[#1D4ED8]">
+                  <p className="truncate font-mono text-xs text-[#5B21B6]">
                     {p.agreement.referenceLink}
                   </p>
                 </div>
@@ -288,7 +536,7 @@ export function MasterDataPortal() {
                   href={p.agreement.referenceLink}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-[#93C5FD] bg-[#EFF6FF] px-3 text-xs font-semibold text-[#1D4ED8] hover:bg-[#DBEAFE]"
+                  className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-[#C4B5FD] bg-[#F5F3FF] px-3 text-xs font-semibold text-[#5B21B6] hover:bg-[#EDE9FE]"
                 >
                   Open Drive Folder
                   <ExternalLink className="size-3.5" />
@@ -299,7 +547,7 @@ export function MasterDataPortal() {
         </div>
       )}
 
-      {/* 4. Universities Tab */}
+      {/* 5. Universities Tab */}
       {activeTab === "universities" && (
         <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
           {PARTNER_UNIVERSITIES.map((uni) => (
@@ -308,7 +556,7 @@ export function MasterDataPortal() {
               className="rounded-2xl border border-[#CBD5E1] bg-white p-5 shadow-[0_2px_6px_rgba(15,23,42,0.06)] space-y-2.5"
             >
               <div className="flex items-center justify-between">
-                <span className="inline-flex size-9 items-center justify-center rounded-xl bg-[#DBEAFE] text-[#1D4ED8]">
+                <span className="inline-flex size-9 items-center justify-center rounded-xl bg-[#EDE9FE] text-[#5B21B6]">
                   <Building2 className="size-4" />
                 </span>
                 <span className="rounded-full bg-[#F1F5F9] px-2.5 py-0.5 text-xs font-semibold text-[#334155]">
@@ -359,7 +607,7 @@ function MasterApplicationDrawer({
           <Button
             type="button"
             size="sm"
-            className="h-8 rounded-lg bg-[#2563EB] px-3 text-xs font-semibold text-white hover:bg-[#1D4ED8] cursor-pointer"
+            className="h-8 rounded-lg bg-[#6D28D9] px-3 text-xs font-semibold text-white hover:bg-[#5B21B6] cursor-pointer"
           />
         }
       >
@@ -372,7 +620,7 @@ function MasterApplicationDrawer({
       >
         <SheetHeader className="border-b border-[#CBD5E1] bg-[#F1F5F9] px-6 py-4">
           <div className="flex flex-wrap items-center gap-2 pr-8">
-            <span className="rounded-md bg-[#DBEAFE] px-2.5 py-0.5 font-mono text-xs font-bold text-[#1E3A8A]">
+            <span className="rounded-md bg-[#EDE9FE] px-2.5 py-0.5 font-mono text-xs font-bold text-[#4C1D95]">
               {application.appRef}
             </span>
             <span className="rounded-full bg-white px-2.5 py-0.5 font-mono text-xs font-medium text-[#334155] border border-[#CBD5E1]">
@@ -389,8 +637,8 @@ function MasterApplicationDrawer({
 
         <div className="flex-1 overflow-y-auto px-6 py-5 space-y-5 text-[13px]">
           {/* Stage & Status Control */}
-          <div className="rounded-xl border border-[#93C5FD] bg-[#EFF6FF] p-4 space-y-3">
-            <p className="text-xs font-bold text-[#1E3A8A]">
+          <div className="rounded-xl border border-[#C4B5FD] bg-[#F5F3FF] p-4 space-y-3">
+            <p className="text-xs font-bold text-[#4C1D95]">
               Update Workflow Stage &amp; Application Status
             </p>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 items-end">
@@ -438,7 +686,7 @@ function MasterApplicationDrawer({
                     `Updated ${application.appRef} to "${nextStage}" (${nextStatus}).`
                   )
                 }
-                className="h-9 rounded-lg bg-[#2563EB] text-xs font-semibold text-white hover:bg-[#1D4ED8] cursor-pointer"
+                className="h-9 rounded-lg bg-[#6D28D9] text-xs font-semibold text-white hover:bg-[#5B21B6] cursor-pointer"
               >
                 Apply Update
               </Button>
@@ -557,7 +805,7 @@ function MasterMailTrackPanel({
       <div className="rounded-2xl border border-[#CBD5E1] bg-white shadow-[0_2px_6px_rgba(15,23,42,0.06)] lg:col-span-7 overflow-hidden">
         <div className="border-b border-[#CBD5E1] bg-[#F1F5F9] px-5 py-3.5">
           <h2 className="inline-flex items-center gap-2 text-sm font-bold text-[#0F172A]">
-            <Mail className="size-4 text-[#2563EB]" />
+            <Mail className="size-4 text-[#6D28D9]" />
             Mail Communication &amp; Auto-CC Audit Log
           </h2>
         </div>
@@ -638,7 +886,7 @@ function MasterMailTrackPanel({
         </div>
         <Button
           type="submit"
-          className="h-9 w-full rounded-lg bg-[#2563EB] text-xs font-semibold text-white hover:bg-[#1D4ED8] cursor-pointer"
+          className="h-9 w-full rounded-lg bg-[#6D28D9] text-xs font-semibold text-white hover:bg-[#5B21B6] cursor-pointer"
         >
           <Send className="mr-1.5 size-3.5" />
           Send Tracked Email

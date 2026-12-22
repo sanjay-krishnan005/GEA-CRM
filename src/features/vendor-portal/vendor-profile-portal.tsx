@@ -92,32 +92,32 @@ export function VendorProfilePortal() {
   return (
     <div className="grid grid-cols-1 gap-5 lg:grid-cols-12 items-start">
       {/* Left Identity Summary Card */}
-      <aside className="rounded-xl border border-[#CBD5E1] bg-white p-5 shadow-[0_2px_6px_rgba(15,23,42,0.06)] lg:col-span-3 space-y-5">
+      <aside className="rounded-2xl border border-[#CBD5E1] bg-white p-5 shadow-[0_2px_6px_rgba(15,23,42,0.05)] lg:col-span-3 space-y-5">
         <div className="flex flex-col items-center text-center">
-          <div className="relative flex size-20 items-center justify-center rounded-full bg-[#2563EB] text-xl font-bold text-white">
+          <div className="relative flex size-20 items-center justify-center rounded-full bg-[#1A73E8] text-xl font-bold text-white">
             {profile.avatarInitials}
-            <span className="absolute right-0 bottom-0 flex size-6 items-center justify-center rounded-full border-2 border-white bg-[#1D4ED8]">
+            <span className="absolute right-0 bottom-0 flex size-6 items-center justify-center rounded-full border-2 border-white bg-[#1557B0]">
               <Camera className="size-3 text-white" />
             </span>
           </div>
 
-          <label className="mt-3 inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-lg border border-[#CBD5E1] bg-white px-2.5 text-[11px] font-medium text-[#0F172A] hover:bg-[#F8FAFC]">
+          <label className="mt-3 inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg border border-[#CBD5E1] bg-white px-3 text-xs font-medium text-[#0F172A] hover:bg-[#F8FAFC]">
             Upload Photo
             <input type="file" accept="image/*" className="sr-only" />
           </label>
 
-          <h2 className="mt-3 text-sm font-bold text-[#0F172A]">
+          <h2 className="mt-3 text-base font-semibold text-[#0F172A]">
             {profile.fullName}
           </h2>
           <p className="text-xs text-[#475569]">{profile.email}</p>
-          <span className="mt-2 rounded-full bg-[#DCFCE7] px-2.5 py-0.5 text-[11px] font-medium text-[#166534]">
+          <span className="mt-2 rounded-full bg-[#DCFCE7] px-3 py-0.5 text-xs font-medium text-[#166534]">
             {profile.roleLabel}
           </span>
         </div>
 
         <div className="border-t border-[#E2E8F0] pt-4 space-y-2 text-xs text-[#475569]">
           <p className="flex items-center gap-2">
-            <Clock className="size-3.5 text-[#94A3B8]" />
+            <Clock className="size-3.5 text-[#64748B]" />
             Timezone: <span className="font-medium text-[#0F172A]">{profile.timezone}</span>
           </p>
           <p className="flex items-center gap-2">
@@ -129,49 +129,49 @@ export function VendorProfilePortal() {
 
       {/* Right Stacked Profile Forms */}
       <div className="lg:col-span-9 space-y-5">
-        {/* 1. PERSONAL INFORMATION */}
+        {/* 1. Personal Information */}
         <form
           onSubmit={handleSavePersonal}
-          className="rounded-xl border border-[#CBD5E1] bg-white p-5 space-y-4 shadow-[0_2px_6px_rgba(15,23,42,0.06)]"
+          className="rounded-2xl border border-[#CBD5E1] bg-white p-6 space-y-4 shadow-[0_2px_6px_rgba(15,23,42,0.05)]"
         >
-          <h3 className="text-xs font-bold uppercase tracking-wider text-[#0F172A]">
-            PERSONAL INFORMATION
+          <h3 className="text-base font-semibold text-[#0F172A]">
+            Personal Information
           </h3>
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <div className="space-y-1">
-              <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#1E293B]">
-                FULL NAME
+            <div className="space-y-1.5">
+              <label className="block text-sm font-medium text-[#1E293B]">
+                Full Name
               </label>
               <Input
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
-                className="h-9 rounded-md border-[#94A3B8] bg-[#F8FAFC] text-xs"
+                className="h-10 rounded-lg border-[#94A3B8] bg-[#F8FAFC] text-sm"
                 required
               />
             </div>
 
-            <div className="space-y-1">
-              <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#1E293B]">
-                EMAIL ADDRESS
+            <div className="space-y-1.5">
+              <label className="block text-sm font-medium text-[#1E293B]">
+                Email Address
               </label>
               <Input
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="h-9 rounded-md border-[#94A3B8] bg-[#F8FAFC] text-xs"
+                className="h-10 rounded-lg border-[#94A3B8] bg-[#F8FAFC] text-sm"
                 required
               />
             </div>
 
-            <div className="space-y-1">
-              <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#1E293B]">
-                ROLE
+            <div className="space-y-1.5">
+              <label className="block text-sm font-medium text-[#1E293B]">
+                Role
               </label>
               <Input
                 value={profile.roleLabel}
                 readOnly
-                className="h-9 rounded-md border-[#E5E7EB] bg-[#E5E7EB]/70 text-xs text-[#374151]"
+                className="h-10 rounded-lg border-[#E5E7EB] bg-[#E5E7EB]/70 text-sm text-[#374151]"
               />
             </div>
           </div>
@@ -179,65 +179,65 @@ export function VendorProfilePortal() {
           <div className="flex flex-wrap items-center gap-3">
             <Button
               type="submit"
-              className="h-9 rounded-lg bg-[#2563EB] px-5 text-xs font-semibold text-white hover:bg-[#1D4ED8] cursor-pointer"
+              className="h-10 rounded-xl bg-[#1A73E8] px-5 text-sm font-semibold text-white hover:bg-[#1557B0] cursor-pointer"
             >
               Save Changes
             </Button>
             {personalNotice && (
-              <span className="inline-flex items-center gap-1 text-xs font-medium text-[#16A34A]">
-                <CheckCircle2 className="size-3.5" />
+              <span className="inline-flex items-center gap-1 text-sm font-medium text-[#16A34A]">
+                <CheckCircle2 className="size-4" />
                 {personalNotice}
               </span>
             )}
           </div>
         </form>
 
-        {/* 2. CHANGE PASSWORD */}
+        {/* 2. Change Password */}
         <form
           onSubmit={handleUpdatePassword}
-          className="rounded-xl border border-[#CBD5E1] bg-white p-5 space-y-4 shadow-[0_2px_6px_rgba(15,23,42,0.06)]"
+          className="rounded-2xl border border-[#CBD5E1] bg-white p-6 space-y-4 shadow-[0_2px_6px_rgba(15,23,42,0.05)]"
         >
-          <h3 className="text-xs font-bold uppercase tracking-wider text-[#0F172A]">
-            CHANGE PASSWORD
+          <h3 className="text-base font-semibold text-[#0F172A]">
+            Change Password
           </h3>
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-            <div className="space-y-1">
-              <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#1E293B]">
-                CURRENT PASSWORD
+            <div className="space-y-1.5">
+              <label className="block text-sm font-medium text-[#1E293B]">
+                Current Password
               </label>
               <Input
                 type="password"
                 value={currentPassword}
                 onChange={(e) => setCurrentPassword(e.target.value)}
                 placeholder="••••••••"
-                className="h-9 rounded-md border-[#94A3B8] bg-[#F8FAFC] text-xs"
+                className="h-10 rounded-lg border-[#94A3B8] bg-[#F8FAFC] text-sm"
               />
             </div>
 
-            <div className="space-y-1">
-              <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#1E293B]">
-                NEW PASSWORD
+            <div className="space-y-1.5">
+              <label className="block text-sm font-medium text-[#1E293B]">
+                New Password
               </label>
               <Input
                 type="password"
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
                 placeholder="Min. 8 characters"
-                className="h-9 rounded-md border-[#94A3B8] bg-[#F8FAFC] text-xs"
+                className="h-10 rounded-lg border-[#94A3B8] bg-[#F8FAFC] text-sm"
               />
             </div>
 
-            <div className="space-y-1">
-              <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#1E293B]">
-                CONFIRM NEW PASSWORD
+            <div className="space-y-1.5">
+              <label className="block text-sm font-medium text-[#1E293B]">
+                Confirm Password
               </label>
               <Input
                 type="password"
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 placeholder="Repeat new password"
-                className="h-9 rounded-md border-[#94A3B8] bg-[#F8FAFC] text-xs"
+                className="h-10 rounded-lg border-[#94A3B8] bg-[#F8FAFC] text-sm"
               />
             </div>
           </div>
@@ -249,35 +249,35 @@ export function VendorProfilePortal() {
           <div className="flex flex-wrap items-center gap-3">
             <Button
               type="submit"
-              className="h-9 rounded-lg bg-[#2563EB] px-5 text-xs font-semibold text-white hover:bg-[#1D4ED8] cursor-pointer"
+              className="h-10 rounded-xl bg-[#1A73E8] px-5 text-sm font-semibold text-white hover:bg-[#1557B0] cursor-pointer"
             >
               Update Password
             </Button>
             {passwordNotice && (
-              <span className="inline-flex items-center gap-1 text-xs font-medium text-[#16A34A]">
-                <CheckCircle2 className="size-3.5" />
+              <span className="inline-flex items-center gap-1 text-sm font-medium text-[#16A34A]">
+                <CheckCircle2 className="size-4" />
                 {passwordNotice}
               </span>
             )}
           </div>
         </form>
 
-        {/* 3. VENDOR PROFILE */}
+        {/* 3. Partner Profile */}
         <form
           onSubmit={handleSaveVendorProfile}
-          className="rounded-xl border border-[#CBD5E1] bg-white p-5 space-y-4 shadow-[0_2px_6px_rgba(15,23,42,0.06)]"
+          className="rounded-2xl border border-[#CBD5E1] bg-white p-6 space-y-4 shadow-[0_2px_6px_rgba(15,23,42,0.05)]"
         >
-          <h3 className="text-xs font-bold uppercase tracking-wider text-[#0F172A]">
-            VENDOR PROFILE
+          <h3 className="text-base font-semibold text-[#0F172A]">
+            Partner Organization Details
           </h3>
 
-          <div className="space-y-1">
-            <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#1E293B]">
-              ORGANISATION LOGO
+          <div className="space-y-1.5">
+            <label className="block text-sm font-medium text-[#1E293B]">
+              Organization Logo
             </label>
-            <label className="flex flex-col items-center justify-center rounded-md border border-dashed border-[#D1D5DB] bg-[#F9FAFB] px-4 py-6 text-center cursor-pointer hover:bg-[#F3F4F6]">
-              <UploadCloud className="size-6 text-[#9CA3AF]" />
-              <p className="mt-1.5 text-xs text-[#475569]">
+            <label className="flex flex-col items-center justify-center rounded-xl border border-dashed border-[#CBD5E1] bg-[#F9FAFB] px-4 py-6 text-center cursor-pointer hover:bg-[#F3F4F6]">
+              <UploadCloud className="size-6 text-[#64748B]" />
+              <p className="mt-1.5 text-sm text-[#475569]">
                 {logoFileName
                   ? `Selected: ${logoFileName}`
                   : "Click to upload logo (JPG, PNG, max 2MB)"}
@@ -295,122 +295,122 @@ export function VendorProfilePortal() {
           </div>
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <div className="space-y-1">
-              <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#1E293B]">
-                VENDOR NAME *
+            <div className="space-y-1.5">
+              <label className="block text-sm font-medium text-[#1E293B]">
+                Organization Name *
               </label>
               <Input
                 value={vendorName}
                 onChange={(e) => setVendorName(e.target.value)}
-                className="h-9 rounded-md border-[#94A3B8] bg-[#F8FAFC] text-xs"
+                className="h-10 rounded-lg border-[#94A3B8] bg-[#F8FAFC] text-sm"
                 required
               />
             </div>
 
-            <div className="space-y-1">
-              <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#1E293B]">
-                CONTACT PERSON *
+            <div className="space-y-1.5">
+              <label className="block text-sm font-medium text-[#1E293B]">
+                Contact Person *
               </label>
               <Input
                 value={contactPerson}
                 onChange={(e) => setContactPerson(e.target.value)}
-                className="h-9 rounded-md border-[#94A3B8] bg-[#F8FAFC] text-xs"
+                className="h-10 rounded-lg border-[#94A3B8] bg-[#F8FAFC] text-sm"
                 required
               />
             </div>
 
-            <div className="space-y-1">
-              <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#1E293B]">
-                CONTACT NUMBER 1 *
+            <div className="space-y-1.5">
+              <label className="block text-sm font-medium text-[#1E293B]">
+                Phone Number 1 *
               </label>
               <Input
                 value={contactNumber1}
                 onChange={(e) => setContactNumber1(e.target.value)}
-                className="h-9 rounded-md border-[#94A3B8] bg-[#F8FAFC] text-xs"
+                className="h-10 rounded-lg border-[#94A3B8] bg-[#F8FAFC] text-sm"
                 required
               />
             </div>
 
-            <div className="space-y-1">
-              <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#1E293B]">
-                CONTACT NUMBER 2
+            <div className="space-y-1.5">
+              <label className="block text-sm font-medium text-[#1E293B]">
+                Phone Number 2
               </label>
               <Input
                 value={contactNumber2}
                 onChange={(e) => setContactNumber2(e.target.value)}
-                className="h-9 rounded-md border-[#94A3B8] bg-[#F8FAFC] text-xs"
+                className="h-10 rounded-lg border-[#94A3B8] bg-[#F8FAFC] text-sm"
               />
             </div>
 
-            <div className="space-y-1">
-              <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#1E293B]">
-                EMAIL ADDRESS *
+            <div className="space-y-1.5">
+              <label className="block text-sm font-medium text-[#1E293B]">
+                Email Address *
               </label>
               <Input
                 type="email"
                 value={vendorEmail}
                 onChange={(e) => setVendorEmail(e.target.value)}
-                className="h-9 rounded-md border-[#94A3B8] bg-[#F8FAFC] text-xs"
+                className="h-10 rounded-lg border-[#94A3B8] bg-[#F8FAFC] text-sm"
                 required
               />
             </div>
 
-            <div className="space-y-1">
-              <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#1E293B]">
-                WEBSITE
+            <div className="space-y-1.5">
+              <label className="block text-sm font-medium text-[#1E293B]">
+                Website
               </label>
               <Input
                 value={website}
                 onChange={(e) => setWebsite(e.target.value)}
-                className="h-9 rounded-md border-[#94A3B8] bg-[#F8FAFC] text-xs"
+                className="h-10 rounded-lg border-[#94A3B8] bg-[#F8FAFC] text-sm"
               />
             </div>
           </div>
 
-          <div className="space-y-1">
-            <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#1E293B]">
-              ADDRESS
+          <div className="space-y-1.5">
+            <label className="block text-sm font-medium text-[#1E293B]">
+              Address
             </label>
             <Textarea
               value={address}
               onChange={(e) => setAddress(e.target.value)}
               placeholder="Street, Building..."
-              className="min-h-16 rounded-md border-[#94A3B8] bg-[#F8FAFC] text-xs"
+              className="min-h-16 rounded-lg border-[#94A3B8] bg-[#F8FAFC] text-sm"
             />
           </div>
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-            <div className="space-y-1">
-              <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#1E293B]">
-                CITY *
+            <div className="space-y-1.5">
+              <label className="block text-sm font-medium text-[#1E293B]">
+                City *
               </label>
               <Input
                 value={city}
                 onChange={(e) => setCity(e.target.value)}
-                className="h-9 rounded-md border-[#94A3B8] bg-[#F8FAFC] text-xs"
+                className="h-10 rounded-lg border-[#94A3B8] bg-[#F8FAFC] text-sm"
                 required
               />
             </div>
 
-            <div className="space-y-1">
-              <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#1E293B]">
-                STATE / PROVINCE
+            <div className="space-y-1.5">
+              <label className="block text-sm font-medium text-[#1E293B]">
+                State / Province
               </label>
               <Input
                 value={stateProvince}
                 onChange={(e) => setStateProvince(e.target.value)}
-                className="h-9 rounded-md border-[#94A3B8] bg-[#F8FAFC] text-xs"
+                className="h-10 rounded-lg border-[#94A3B8] bg-[#F8FAFC] text-sm"
               />
             </div>
 
-            <div className="space-y-1">
-              <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#1E293B]">
-                COUNTRY *
+            <div className="space-y-1.5">
+              <label className="block text-sm font-medium text-[#1E293B]">
+                Country *
               </label>
               <Input
                 value={country}
                 onChange={(e) => setCountry(e.target.value)}
-                className="h-9 rounded-md border-[#94A3B8] bg-[#F8FAFC] text-xs"
+                className="h-10 rounded-lg border-[#94A3B8] bg-[#F8FAFC] text-sm"
                 required
               />
             </div>
@@ -419,13 +419,13 @@ export function VendorProfilePortal() {
           <div className="flex flex-wrap items-center gap-3 pt-1">
             <Button
               type="submit"
-              className="h-9 rounded-lg bg-[#2563EB] px-5 text-xs font-semibold text-white hover:bg-[#1D4ED8] cursor-pointer"
+              className="h-10 rounded-xl bg-[#1A73E8] px-5 text-sm font-semibold text-white hover:bg-[#1557B0] cursor-pointer"
             >
               Save Profile
             </Button>
             {vendorNotice && (
-              <span className="inline-flex items-center gap-1 text-xs font-medium text-[#16A34A]">
-                <CheckCircle2 className="size-3.5" />
+              <span className="inline-flex items-center gap-1 text-sm font-medium text-[#16A34A]">
+                <CheckCircle2 className="size-4" />
                 {vendorNotice}
               </span>
             )}

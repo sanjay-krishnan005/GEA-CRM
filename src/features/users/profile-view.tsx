@@ -43,7 +43,13 @@ export function ProfileView({
       <div className="crm-card flex flex-wrap items-center justify-between gap-4 rounded-xl px-5 py-4">
         <div className="flex items-center gap-3.5">
           <Avatar className="size-10">
-            <AvatarFallback className="bg-[#1A73E8] text-xs font-semibold text-white">
+            <AvatarFallback
+              className={
+                role === "master_admin"
+                  ? "bg-[#6D28D9] text-xs font-semibold text-white"
+                  : "bg-[#1A73E8] text-xs font-semibold text-white"
+              }
+            >
               {user.avatarInitials}
             </AvatarFallback>
           </Avatar>
@@ -52,7 +58,13 @@ export function ProfileView({
               <h2 className="text-sm font-semibold text-[#1F1F1F]">
                 {user.fullName}
               </h2>
-              <NeutralToneBadge label={meta.label} tone="info" />
+              {role === "master_admin" ? (
+                <span className="rounded-full border border-[#DDD6FE] bg-[#EDE9FE] px-2.5 py-0.5 text-[11px] font-semibold text-[#5B21B6]">
+                  {meta.label}
+                </span>
+              ) : (
+                <NeutralToneBadge label={meta.label} tone="info" />
+              )}
               <NeutralToneBadge label={user.status} tone="success" />
             </div>
             <p className="mt-0.5 flex flex-wrap items-center gap-3 text-xs text-[#5F6368]">
@@ -81,7 +93,7 @@ export function ProfileView({
         <div className="space-y-4">
           <div className="crm-card flex flex-wrap items-center justify-between gap-3 rounded-xl px-5 py-3">
             <div className="flex items-center gap-2 text-xs font-semibold text-[#1F1F1F]">
-              <Building2 className="size-4 text-[#1A73E8]" />
+              <Building2 className="size-4 text-[#6D28D9]" />
               Select Vendor Profile:
             </div>
             <select

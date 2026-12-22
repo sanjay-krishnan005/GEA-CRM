@@ -195,7 +195,10 @@ export interface CommissionStatementRecord {
   partnerCode: string;
   vendorName: string;
   tuitionFee: number;
-  commissionAmount: number;
+  grossCommission: number;
+  partnerSharePercent: number;
+  commissionAmount: number; // Partner share payable to Vendor
+  geaNetMargin: number; // Super Admin retained margin
   currency: string;
   stage:
     | "Offer Received"
@@ -204,6 +207,56 @@ export interface CommissionStatementRecord {
     | "Settled";
   settlementRef?: string;
   updatedAt: string;
+}
+
+export interface CrmNotification {
+  id: string;
+  title: string;
+  message: string;
+  appRef?: string;
+  targetRoles: Array<"master_admin" | "vendor" | "operation" | "university">;
+  readByRoles: Array<"master_admin" | "vendor" | "operation" | "university">;
+  createdAt: string;
+  href: string;
+}
+
+export interface AuditTrailEntry {
+  id: string;
+  actorName: string;
+  actorRole: "Super Admin" | "Vendor" | "Operation" | "University";
+  action: string;
+  targetType:
+    | "Application"
+    | "Document"
+    | "Invoice"
+    | "Commission"
+    | "Partner"
+    | "MasterData";
+  targetRef: string;
+  summary: string;
+  timestamp: string;
+}
+
+export interface MasterCountry {
+  id: string;
+  name: string;
+  isoCode: string;
+  currency: string;
+  active: boolean;
+}
+
+export interface MasterCourse {
+  id: string;
+  universityId: string;
+  universityName: string;
+  country: string;
+  studyLevel: string;
+  courseName: string;
+  annualTuition: number;
+  currency: string;
+  grossCommissionPercent: number;
+  partnerSharePercent: number;
+  active: boolean;
 }
 
 export interface MasterExpenseRecord {

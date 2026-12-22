@@ -173,7 +173,7 @@ export function MasterPartnersPortal({
         <Button
           type="button"
           onClick={() => setAddOpen(true)}
-          className="h-9 rounded-lg bg-[#2563EB] px-4 text-xs font-semibold text-white hover:bg-[#1D4ED8] cursor-pointer shrink-0"
+          className="h-9 rounded-lg bg-[#6D28D9] px-4 text-xs font-semibold text-white hover:bg-[#5B21B6] cursor-pointer shrink-0"
         >
           <Plus className="mr-1.5 size-4" />
           Add Partner
@@ -229,9 +229,9 @@ export function MasterPartnersPortal({
                 return (
                   <tr
                     key={partner.id}
-                    className="hover:bg-[#EFF6FF]/50 transition-colors"
+                    className="hover:bg-[#F5F3FF]/50 transition-colors"
                   >
-                    <td className="px-4 py-3.5 font-mono font-bold text-[#1D4ED8] whitespace-nowrap">
+                    <td className="px-4 py-3.5 font-mono font-bold text-[#5B21B6] whitespace-nowrap">
                       {partner.partnerCode}
                     </td>
                     <td className="px-4 py-3.5">
@@ -284,12 +284,12 @@ export function MasterPartnersPortal({
       {/* Add Partner Dialog (Image 4) */}
       <Dialog open={addOpen} onOpenChange={setAddOpen}>
         <DialogContent className="sm:max-w-xl rounded-2xl border border-[#CBD5E1] bg-white p-0 overflow-hidden shadow-2xl">
-          <div className="border-b border-[#BFDBFE] bg-[#DBEAFE]/60 px-6 py-4">
+          <div className="border-b border-[#DDD6FE] bg-[#EDE9FE]/60 px-6 py-4">
             <div className="flex flex-wrap items-center justify-between gap-2 pr-8">
-              <DialogTitle className="text-sm font-bold text-[#1E3A8A]">
+              <DialogTitle className="text-sm font-bold text-[#4C1D95]">
                 Add Partner (Auto-Generates Partner Code)
               </DialogTitle>
-              <span className="rounded-full bg-white px-2.5 py-0.5 font-mono text-xs font-bold text-[#1D4ED8] border border-[#93C5FD]">
+              <span className="rounded-full bg-white px-2.5 py-0.5 font-mono text-xs font-bold text-[#5B21B6] border border-[#C4B5FD]">
                 {previewCode}
               </span>
             </div>
@@ -459,7 +459,7 @@ export function MasterPartnersPortal({
               </Button>
               <Button
                 type="submit"
-                className="h-9 rounded-lg bg-[#2563EB] px-4 text-xs font-semibold text-white hover:bg-[#1D4ED8] cursor-pointer"
+                className="h-9 rounded-lg bg-[#6D28D9] px-4 text-xs font-semibold text-white hover:bg-[#5B21B6] cursor-pointer"
               >
                 Create Partner
               </Button>
@@ -572,7 +572,7 @@ function PartnerConfigSheet({
             type="button"
             size="sm"
             variant="outline"
-            className="h-8 rounded-lg border-[#93C5FD] bg-[#EFF6FF] px-3 text-xs font-semibold text-[#1D4ED8] hover:bg-[#DBEAFE] cursor-pointer"
+            className="h-8 rounded-lg border-[#C4B5FD] bg-[#F5F3FF] px-3 text-xs font-semibold text-[#5B21B6] hover:bg-[#EDE9FE] cursor-pointer"
           />
         }
       >
@@ -585,7 +585,7 @@ function PartnerConfigSheet({
       >
         <SheetHeader className="border-b border-[#CBD5E1] bg-[#F1F5F9] px-6 py-4">
           <div className="flex flex-wrap items-center gap-2 pr-8">
-            <span className="rounded-md bg-[#DBEAFE] px-2.5 py-0.5 font-mono text-xs font-bold text-[#1E3A8A]">
+            <span className="rounded-md bg-[#EDE9FE] px-2.5 py-0.5 font-mono text-xs font-bold text-[#4C1D95]">
               {partner.partnerCode}
             </span>
             <span className="rounded-full bg-[#DCFCE7] px-2.5 py-0.5 text-xs font-semibold text-[#166534]">
@@ -623,7 +623,7 @@ function PartnerConfigSheet({
                 className={cn(
                   "inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors cursor-pointer",
                   tab === item.key
-                    ? "bg-[#2563EB] text-white"
+                    ? "bg-[#6D28D9] text-white"
                     : "bg-[#F1F5F9] text-[#334155] hover:bg-[#E2E8F0]"
                 )}
               >
@@ -688,7 +688,7 @@ function PartnerConfigSheet({
               </div>
               <Button
                 type="submit"
-                className="h-9 rounded-lg bg-[#2563EB] px-4 text-xs font-semibold text-white hover:bg-[#1D4ED8] cursor-pointer"
+                className="h-9 rounded-lg bg-[#6D28D9] px-4 text-xs font-semibold text-white hover:bg-[#5B21B6] cursor-pointer"
               >
                 Save Bank Details (Sync to Vendor)
               </Button>
@@ -758,7 +758,7 @@ function PartnerConfigSheet({
                     href={referenceLink}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex h-9 shrink-0 items-center gap-1 rounded-lg border border-[#CBD5E1] bg-[#F8FAFC] px-3 font-semibold text-[#1D4ED8] hover:bg-[#EFF6FF]"
+                    className="inline-flex h-9 shrink-0 items-center gap-1 rounded-lg border border-[#CBD5E1] bg-[#F8FAFC] px-3 font-semibold text-[#5B21B6] hover:bg-[#F5F3FF]"
                   >
                     Drive
                     <ExternalLink className="size-3.5" />
@@ -767,7 +767,7 @@ function PartnerConfigSheet({
               </div>
               <Button
                 type="submit"
-                className="h-9 rounded-lg bg-[#2563EB] px-4 text-xs font-semibold text-white hover:bg-[#1D4ED8] cursor-pointer"
+                className="h-9 rounded-lg bg-[#6D28D9] px-4 text-xs font-semibold text-white hover:bg-[#5B21B6] cursor-pointer"
               >
                 Save Agreement (Sync to Vendor)
               </Button>
@@ -827,7 +827,7 @@ function PartnerConfigSheet({
                   <Button
                     type="button"
                     onClick={handleAddRule}
-                    className="h-9 rounded-lg bg-[#2563EB] text-xs font-semibold text-white hover:bg-[#1D4ED8] cursor-pointer"
+                    className="h-9 rounded-lg bg-[#6D28D9] text-xs font-semibold text-white hover:bg-[#5B21B6] cursor-pointer"
                   >
                     Add Rule
                   </Button>

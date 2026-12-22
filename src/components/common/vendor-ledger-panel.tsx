@@ -463,7 +463,11 @@ export function VendorLedgerPanel({
                 type="button"
                 size="sm"
                 onClick={() => fileInputRef.current?.click()}
-                className="h-8 rounded-full bg-[#1A73E8] px-3.5 text-xs font-medium text-white hover:bg-[#1765CC] cursor-pointer"
+                className={
+                  viewMode === "admin"
+                    ? "h-8 rounded-full bg-[#6D28D9] px-3.5 text-xs font-medium text-white hover:bg-[#5B21B6] cursor-pointer"
+                    : "h-8 rounded-full bg-[#1A73E8] px-3.5 text-xs font-medium text-white hover:bg-[#1765CC] cursor-pointer"
+                }
               >
                 <Upload className="mr-1.5 size-3" />
                 Import Excel / CSV

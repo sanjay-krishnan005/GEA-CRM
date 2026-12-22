@@ -3,10 +3,14 @@ import {
   INITIAL_LOGIN_HISTORY,
 } from "@/features/vendor-portal/mock-vendor-data";
 import type {
+  AuditTrailEntry,
   CommissionStatementRecord,
   CrmChatThread,
+  CrmNotification,
   CrmStudentApplication,
   MailTrackEntry,
+  MasterCountry,
+  MasterCourse,
   MasterExpenseRecord,
   MasterIncomeRecord,
   OperationFollowUpNote,
@@ -248,7 +252,10 @@ export const INITIAL_COMMISSION_STATEMENTS: CommissionStatementRecord[] = [
     partnerCode: "GEA-IN-26-P001",
     vendorName: "Gea-sk",
     tuitionFee: 1450000,
+    grossCommission: 290000,
+    partnerSharePercent: 75,
     commissionAmount: 217500,
+    geaNetMargin: 72500,
     currency: "INR",
     stage: "Offer Received",
     updatedAt: "2026-12-18T09:00:00Z",
@@ -353,5 +360,103 @@ export const INITIAL_OPERATION_NOTES: OperationFollowUpNote[] = [
     status: "Open",
     createdBy: "Kavya Menon (Operation)",
     createdAt: "2026-12-18T11:20:00Z",
+  },
+];
+
+export const INITIAL_NOTIFICATIONS: CrmNotification[] = [
+  {
+    id: "notif-01",
+    title: "New Student Application",
+    message:
+      "Gea-sk submitted Aarav Deshmukh (GEA-26-P001-SE-0001) for KTH Royal Institute.",
+    appRef: "GEA-26-P001-SE-0001",
+    targetRoles: ["master_admin", "operation"],
+    readByRoles: [],
+    createdAt: "2026-12-17T10:18:00Z",
+    href: "/operation/applications",
+  },
+  {
+    id: "notif-02",
+    title: "Student Invoice Uploaded",
+    message:
+      "Invoice INV-26-0001 (₹25,000) uploaded for reconciliation.",
+    appRef: "GEA-26-P001-SE-0001",
+    targetRoles: ["master_admin"],
+    readByRoles: [],
+    createdAt: "2026-12-17T12:00:00Z",
+    href: "/admin/payments",
+  },
+];
+
+export const INITIAL_AUDIT_TRAIL: AuditTrailEntry[] = [
+  {
+    id: "aud-01",
+    actorName: "Bhavesh Rihan",
+    actorRole: "Vendor",
+    action: "Submitted Application",
+    targetType: "Application",
+    targetRef: "GEA-26-P001-SE-0001",
+    summary:
+      "Created student dossier for Aarav Deshmukh with Passport & IELTS TRF.",
+    timestamp: "2026-12-17T10:15:00Z",
+  },
+  {
+    id: "aud-02",
+    actorName: "Bhavesh Rihan",
+    actorRole: "Vendor",
+    action: "Uploaded Invoice",
+    targetType: "Invoice",
+    targetRef: "INV-26-0001",
+    summary: "Uploaded invoice PDF (₹25,000) for verification fee.",
+    timestamp: "2026-12-17T12:00:00Z",
+  },
+];
+
+export const INITIAL_MASTER_COUNTRIES: MasterCountry[] = [
+  { id: "cty-de", name: "Germany", isoCode: "DE", currency: "EUR", active: true },
+  { id: "cty-se", name: "Sweden", isoCode: "SE", currency: "SEK", active: true },
+  { id: "cty-uk", name: "United Kingdom", isoCode: "UK", currency: "GBP", active: true },
+  { id: "cty-in", name: "India", isoCode: "IN", currency: "INR", active: true },
+];
+
+export const INITIAL_MASTER_COURSES: MasterCourse[] = [
+  {
+    id: "crs-kth-msds",
+    universityId: "uni-kth",
+    universityName: "KTH Royal Institute of Technology",
+    country: "Sweden",
+    studyLevel: "Master's Degree",
+    courseName: "MSc Data Systems",
+    annualTuition: 1450000,
+    currency: "INR",
+    grossCommissionPercent: 20,
+    partnerSharePercent: 75,
+    active: true,
+  },
+  {
+    id: "crs-tum-mscs",
+    universityId: "uni-tue",
+    universityName: "Technical University of Munich (TUM)",
+    country: "Germany",
+    studyLevel: "Master's Degree",
+    courseName: "MSc Data Engineering & Analytics",
+    annualTuition: 600000,
+    currency: "INR",
+    grossCommissionPercent: 18,
+    partnerSharePercent: 70,
+    active: true,
+  },
+  {
+    id: "crs-imp-mscba",
+    universityId: "uni-imperial",
+    universityName: "Imperial College London",
+    country: "United Kingdom",
+    studyLevel: "Master's Degree",
+    courseName: "MSc Business Analytics",
+    annualTuition: 3650000,
+    currency: "INR",
+    grossCommissionPercent: 16,
+    partnerSharePercent: 75,
+    active: true,
   },
 ];

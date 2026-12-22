@@ -88,7 +88,7 @@ export function OperationFollowUpsPortal() {
         <div className="rounded-2xl border border-[#CBD5E1] bg-white shadow-[0_2px_6px_rgba(15,23,42,0.06)] lg:col-span-7 overflow-hidden">
           <div className="border-b border-[#CBD5E1] bg-[#F1F5F9] px-5 py-3.5">
             <h2 className="inline-flex items-center gap-2 text-sm font-bold text-[#0F172A]">
-              <ClipboardList className="size-4 text-[#2563EB]" />
+              <ClipboardList className="size-4 text-[#0F766E]" />
               Follow-up Tracker ({operationNotes.length})
             </h2>
           </div>
@@ -101,13 +101,13 @@ export function OperationFollowUpsPortal() {
               >
                 <div className="space-y-1 min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-mono text-xs font-bold text-[#1D4ED8]">
+                    <span className="font-mono text-xs font-bold text-[#115E59]">
                       {n.appRef}
                     </span>
                     <span className="text-xs font-semibold text-[#0F172A]">
                       {n.studentName}
                     </span>
-                    <span className="rounded-full bg-[#EDE9FE] px-2 py-0.5 text-[11px] font-semibold text-[#4C1D95]">
+                    <span className="rounded-full bg-[#CCFBF1] px-2.5 py-0.5 text-xs font-semibold text-[#115E59]">
                       {n.targetRole}
                     </span>
                   </div>
@@ -141,7 +141,7 @@ export function OperationFollowUpsPortal() {
           className="rounded-2xl border border-[#CBD5E1] bg-white p-5 shadow-[0_2px_6px_rgba(15,23,42,0.06)] lg:col-span-5 space-y-4 text-xs self-start"
         >
           <h3 className="inline-flex items-center gap-1.5 text-sm font-bold text-[#0F172A]">
-            <Plus className="size-4 text-[#2563EB]" />
+            <Plus className="size-4 text-[#0F766E]" />
             Add Note / Follow-up
           </h3>
 
@@ -218,7 +218,7 @@ export function OperationFollowUpsPortal() {
 
           <Button
             type="submit"
-            className="h-9 w-full rounded-lg bg-[#2563EB] text-xs font-semibold text-white hover:bg-[#1D4ED8] cursor-pointer"
+            className="h-9 w-full rounded-lg bg-[#0F766E] text-xs font-semibold text-white hover:bg-[#115E59] cursor-pointer"
           >
             <Send className="mr-1.5 size-3.5" />
             Save Note

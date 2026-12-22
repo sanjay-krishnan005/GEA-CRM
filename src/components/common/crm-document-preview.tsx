@@ -2,13 +2,19 @@
 
 import React, { useState } from "react";
 import { ExternalLink, Eye, FileText, FolderOpen } from "lucide-react";
+import { useRoleContext } from "@/features/authentication/role-context";
 import type { SingleEntryDocument } from "@/features/crm-store/crm-types";
+import {
+  CONSOLE_THEMES,
+  type ConsoleRoleKey,
+} from "@/components/layout/workspace-shell";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { cn } from "cn";
 
 export function CrmDocumentPreviewButton({
   doc,
@@ -22,6 +28,16 @@ export function CrmDocumentPreviewButton({
   driveFolderUrl: string;
 }) {
   const [open, setOpen] = useState(false);
+  const { activeRole } = useRoleContext();
+  const roleKey: ConsoleRoleKey =
+    activeRole === "master_admin" || activeRole === "read_master"
+      ? "master_admin"
+      : activeRole === "operation" || activeRole === "c_verification"
+        ? "operation"
+        : activeRole === "university"
+          ? "university"
+          : "vendor";
+  const theme = CONSOLE_THEMES[roleKey];
   const isImage = /\.(png|jpe?g|webp|gif)$/i.test(doc.fileName);
   const isPdf = /\.pdf$/i.test(doc.fileName);
 
@@ -32,7 +48,10 @@ export function CrmDocumentPreviewButton({
         size="sm"
         variant="outline"
         onClick={() => setOpen(true)}
-        className="h-8 rounded-lg border-[#CBD5E1] bg-white px-3 text-xs font-medium text-[#1E293B] hover:border-[#2563EB] hover:bg-[#EFF6FF] hover:text-[#1D4ED8] cursor-pointer"
+        className={cn(
+          "h-8 rounded-lg border-[#CBD5E1] bg-white px-3 text-xs font-medium text-[#1E293B] cursor-pointer hover:bg-[#F8FAFC]",
+          theme.accentText
+        )}
       >
         <Eye className="mr-1.5 size-3.5" />
         View in CRM
@@ -53,7 +72,12 @@ export function CrmDocumentPreviewButton({
               href={driveFolderUrl}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg border border-[#BFDBFE] bg-[#EFF6FF] px-3 text-xs font-semibold text-[#1D4ED8] hover:bg-[#DBEAFE]"
+              className={cn(
+                "inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg border px-3 text-xs font-semibold hover:opacity-90",
+                theme.softBg,
+                theme.softBorder,
+                theme.softText
+              )}
             >
               <FolderOpen className="size-3.5" />
               Open in Google Drive
@@ -79,7 +103,13 @@ export function CrmDocumentPreviewButton({
               />
             ) : (
               <div className="flex flex-col items-center justify-center gap-3 rounded-xl border border-[#E2E8F0] bg-white px-6 py-14 text-center">
-                <div className="flex size-14 items-center justify-center rounded-2xl bg-[#EFF6FF] text-[#2563EB]">
+                <div
+                  className={cn(
+                    "flex size-14 items-center justify-center rounded-2xl",
+                    theme.softBg,
+                    theme.accentText
+                  )}
+                >
                   <FileText className="size-7" />
                 </div>
                 <div className="space-y-1 max-w-md">
@@ -98,7 +128,11 @@ export function CrmDocumentPreviewButton({
                     href={driveFolderUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-[#2563EB] px-3.5 text-xs font-semibold text-white hover:bg-[#1D4ED8]"
+                    className={cn(
+                      "inline-flex h-8 items-center gap-1.5 rounded-lg px-3.5 text-xs font-semibold text-white",
+                      theme.accentBg,
+                      theme.accentHover
+                    )}
                   >
                     View in Google Drive
                     <ExternalLink className="size-3.5" />

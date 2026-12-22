@@ -80,14 +80,14 @@ export function MasterChatPortal() {
       <div className="border-b md:border-b-0 md:border-r border-[#CBD5E1] md:col-span-4 flex flex-col">
         <div className="flex items-center justify-between border-b border-[#CBD5E1] bg-[#F1F5F9] px-4 py-3.5">
           <div className="flex items-center gap-2 text-sm font-bold text-[#0F172A]">
-            <MessageSquare className="size-4 text-[#2563EB]" />
+            <MessageSquare className="size-4 text-[#6D28D9]" />
             Central Chat (GChat)
           </div>
           <Button
             type="button"
             size="sm"
             onClick={() => setNewOpen(true)}
-            className="h-7 rounded-full bg-[#2563EB] px-3 text-[11px] font-semibold text-white hover:bg-[#1D4ED8] cursor-pointer"
+            className="h-7 rounded-full bg-[#6D28D9] px-3 text-[11px] font-semibold text-white hover:bg-[#5B21B6] cursor-pointer"
           >
             <Plus className="mr-1 size-3" />
             New Chat
@@ -118,7 +118,7 @@ export function MasterChatPortal() {
               className={cn(
                 "w-full px-4 py-3 text-left transition-colors cursor-pointer",
                 activeThread?.id === t.id
-                  ? "bg-[#EFF6FF]"
+                  ? "bg-[#F5F3FF]"
                   : "hover:bg-[#F8FAFC]"
               )}
             >
@@ -148,7 +148,7 @@ export function MasterChatPortal() {
                   With {activeThread.recipient}
                 </p>
               </div>
-              <span className="rounded-full border border-[#93C5FD] bg-[#EFF6FF] px-2.5 py-0.5 text-[11px] font-semibold text-[#1D4ED8]">
+              <span className="rounded-full border border-[#C4B5FD] bg-[#F5F3FF] px-2.5 py-0.5 text-[11px] font-semibold text-[#5B21B6]">
                 {activeThread.channel}
               </span>
             </div>
@@ -162,7 +162,7 @@ export function MasterChatPortal() {
                     className={cn(
                       "max-w-lg rounded-xl border px-4 py-3 text-xs shadow-2xs",
                       isMasterSide
-                        ? "ml-auto border-[#2563EB] bg-[#2563EB] text-white"
+                        ? "ml-auto border-[#6D28D9] bg-[#6D28D9] text-white"
                         : "border-[#CBD5E1] bg-white text-[#0F172A]"
                     )}
                   >
@@ -190,7 +190,7 @@ export function MasterChatPortal() {
               />
               <Button
                 type="submit"
-                className="h-9 rounded-lg bg-[#2563EB] px-4 text-xs font-semibold text-white hover:bg-[#1D4ED8] cursor-pointer"
+                className="h-9 rounded-lg bg-[#6D28D9] px-4 text-xs font-semibold text-white hover:bg-[#5B21B6] cursor-pointer"
               >
                 <Send className="mr-1.5 size-3.5" />
                 Send
@@ -202,8 +202,8 @@ export function MasterChatPortal() {
 
       <Dialog open={newOpen} onOpenChange={setNewOpen}>
         <DialogContent className="sm:max-w-md rounded-2xl border border-[#CBD5E1] bg-white p-0 overflow-hidden shadow-2xl">
-          <div className="border-b border-[#BFDBFE] bg-[#DBEAFE]/60 px-5 py-3.5">
-            <DialogTitle className="text-sm font-bold text-[#1E3A8A]">
+          <div className="border-b border-[#DDD6FE] bg-[#EDE9FE]/60 px-5 py-3.5">
+            <DialogTitle className="text-sm font-bold text-[#4C1D95]">
               Start Partner / Central Conversation
             </DialogTitle>
           </div>
@@ -260,7 +260,7 @@ export function MasterChatPortal() {
               </Button>
               <Button
                 type="submit"
-                className="h-9 rounded-lg bg-[#2563EB] px-4 text-xs font-semibold text-white hover:bg-[#1D4ED8] cursor-pointer"
+                className="h-9 rounded-lg bg-[#6D28D9] px-4 text-xs font-semibold text-white hover:bg-[#5B21B6] cursor-pointer"
               >
                 Start Chat
               </Button>

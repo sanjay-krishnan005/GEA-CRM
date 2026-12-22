@@ -60,13 +60,13 @@ export function AddReadMasterDialog({
           />
         }
       >
-        <Plus className="mr-1.5 size-3.5 text-[#1A73E8]" />
+        <Plus className="mr-1.5 size-3.5 text-[#6D28D9]" />
         {triggerLabel}
       </DialogTrigger>
       <DialogContent className="sm:max-w-md rounded-2xl bg-white p-6">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-base font-semibold text-[#1F1F1F]">
-            <Eye className="size-4 text-[#1A73E8]" />
+            <Eye className="size-4 text-[#6D28D9]" />
             Create Read Master Account
           </DialogTitle>
           <DialogDescription className="text-xs text-[#5F6368]">
@@ -136,7 +136,7 @@ export function AddReadMasterDialog({
             </Button>
             <Button
               type="submit"
-              className="h-9 rounded-full bg-[#1A73E8] px-5 text-xs font-medium text-white hover:bg-[#1765CC] cursor-pointer"
+              className="h-9 rounded-full bg-[#6D28D9] px-5 text-xs font-medium text-white hover:bg-[#5B21B6] cursor-pointer"
             >
               Create Read Master
             </Button>
@@ -168,7 +168,7 @@ export function ReadMasterListPanel() {
       <div className="crm-card overflow-hidden rounded-2xl">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E8EAED] px-5 py-4">
           <div className="flex items-center gap-2.5">
-            <UserCheck className="size-4 text-[#1A73E8]" />
+            <UserCheck className="size-4 text-[#6D28D9]" />
             <div>
               <h3 className="text-sm font-semibold text-[#1F1F1F]">
                 Read Master Accounts ({accounts.length})

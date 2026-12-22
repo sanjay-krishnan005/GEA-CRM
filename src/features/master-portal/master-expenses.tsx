@@ -108,7 +108,7 @@ export function MasterExpensesPortal() {
             onClick={handleExportCsv}
             className="h-9 rounded-lg border-[#CBD5E1] bg-white px-3.5 text-xs font-semibold text-[#1E293B] hover:bg-[#F8FAFC] cursor-pointer"
           >
-            <Download className="mr-1.5 size-3.5 text-[#2563EB]" />
+            <Download className="mr-1.5 size-3.5 text-[#6D28D9]" />
             Report (CSV)
           </Button>
           <Link
@@ -121,7 +121,7 @@ export function MasterExpensesPortal() {
           <Button
             type="button"
             onClick={() => setAddOpen(true)}
-            className="h-9 rounded-lg bg-[#2563EB] px-4 text-xs font-semibold text-white hover:bg-[#1D4ED8] cursor-pointer"
+            className="h-9 rounded-lg bg-[#6D28D9] px-4 text-xs font-semibold text-white hover:bg-[#5B21B6] cursor-pointer"
           >
             <Plus className="mr-1.5 size-4" />
             Add Expense
@@ -144,11 +144,11 @@ export function MasterExpensesPortal() {
             ₹{totalPending.toLocaleString("en-IN")}
           </p>
         </div>
-        <div className="rounded-2xl border border-[#93C5FD] bg-white p-5 shadow-[0_2px_6px_rgba(15,23,42,0.05)]">
-          <p className="text-xs font-semibold text-[#1E3A8A]">
+        <div className="rounded-2xl border border-[#C4B5FD] bg-white p-5 shadow-[0_2px_6px_rgba(15,23,42,0.05)]">
+          <p className="text-xs font-semibold text-[#4C1D95]">
             Partner Payout · Institution
           </p>
-          <p className="mt-1.5 text-2xl font-bold text-[#1E3A8A] tabular-nums">
+          <p className="mt-1.5 text-2xl font-bold text-[#4C1D95] tabular-nums">
             ₹{institutionTotal.toLocaleString("en-IN")}
           </p>
         </div>
@@ -166,7 +166,7 @@ export function MasterExpensesPortal() {
       <div className="rounded-2xl border border-[#CBD5E1] bg-white shadow-[0_2px_6px_rgba(15,23,42,0.06)] overflow-hidden">
         <div className="flex items-center justify-between border-b border-[#CBD5E1] bg-[#F1F5F9] px-5 py-3.5">
           <h2 className="inline-flex items-center gap-2 text-sm font-bold text-[#0F172A]">
-            <Receipt className="size-4 text-[#2563EB]" />
+            <Receipt className="size-4 text-[#6D28D9]" />
             Expense Ledger ({expenses.length})
           </h2>
         </div>
@@ -185,7 +185,7 @@ export function MasterExpensesPortal() {
             </thead>
             <tbody className="divide-y divide-[#E2E8F0]">
               {expenses.map((exp) => (
-                <tr key={exp.id} className="hover:bg-[#EFF6FF]/40">
+                <tr key={exp.id} className="hover:bg-[#F5F3FF]/40">
                   <td className="px-5 py-3.5 font-medium text-[#0F172A] whitespace-nowrap">
                     {exp.date}
                   </td>
@@ -193,7 +193,7 @@ export function MasterExpensesPortal() {
                     {exp.particular}
                   </td>
                   <td className="px-5 py-3.5">
-                    <span className="rounded-full bg-[#EFF6FF] px-2.5 py-0.5 text-xs font-medium text-[#1D4ED8]">
+                    <span className="rounded-full bg-[#F5F3FF] px-2.5 py-0.5 text-xs font-medium text-[#5B21B6]">
                       {exp.category}
                     </span>
                   </td>
@@ -225,8 +225,8 @@ export function MasterExpensesPortal() {
       {/* Add Expense Dialog */}
       <Dialog open={addOpen} onOpenChange={setAddOpen}>
         <DialogContent className="sm:max-w-md rounded-2xl border border-[#CBD5E1] bg-white p-0 overflow-hidden shadow-2xl">
-          <div className="border-b border-[#BFDBFE] bg-[#DBEAFE]/60 px-5 py-4">
-            <DialogTitle className="text-sm font-bold text-[#1E3A8A]">
+          <div className="border-b border-[#DDD6FE] bg-[#EDE9FE]/60 px-5 py-4">
+            <DialogTitle className="text-sm font-bold text-[#4C1D95]">
               Add Expense Entry
             </DialogTitle>
           </div>
@@ -331,7 +331,7 @@ export function MasterExpensesPortal() {
               </Button>
               <Button
                 type="submit"
-                className="h-9 rounded-lg bg-[#2563EB] px-4 text-xs font-semibold text-white hover:bg-[#1D4ED8] cursor-pointer"
+                className="h-9 rounded-lg bg-[#6D28D9] px-4 text-xs font-semibold text-white hover:bg-[#5B21B6] cursor-pointer"
               >
                 Save Expense
               </Button>

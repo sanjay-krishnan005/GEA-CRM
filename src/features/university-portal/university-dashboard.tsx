@@ -1,186 +1,308 @@
 "use client";
 
-import React from "react";
+import React, { useMemo } from "react";
 import Link from "next/link";
 import {
   ArrowRight,
   Award,
   CheckCircle2,
+  ClipboardList,
   Clock,
-  FileCheck2,
   GraduationCap,
-  XCircle,
+  Percent,
+  ShieldCheck,
 } from "lucide-react";
+import { useRoleContext } from "@/features/authentication/role-context";
 import { useCrmStore } from "@/features/crm-store/crm-store";
-import { formatDateShort } from "@/lib/utils/format";
+import { NeutralToneBadge } from "@/components/common/status-badge";
+
+function getAdmissionStageBadge(app: {
+  enrolledAt?: string;
+  offerStatus?: string;
+  workflowStage: string;
+}) {
+  if (app.enrolledAt) {
+    return { label: "Enrolled", tone: "success" as const };
+  }
+  if (
+    app.offerStatus === "Conditional Offer" ||
+    app.offerStatus === "Unconditional Offer"
+  ) {
+    return { label: app.offerStatus, tone: "success" as const };
+  }
+  if (app.offerStatus === "More Docs Requested") {
+    return { label: "More Docs Requested", tone: "warning" as const };
+  }
+  if (app.offerStatus === "Rejected") {
+    return { label: "Rejected", tone: "danger" as const };
+  }
+  if (app.workflowStage === "Offer Received") {
+    return { label: "Offer Released", tone: "success" as const };
+  }
+  return { label: "Under Review", tone: "warning" as const };
+}
 
 export function UniversityDashboardPortal() {
+  const { activeUser } = useRoleContext();
   const { applications } = useCrmStore();
 
-  const receivedApps = applications.filter((a) => a.status !== "Draft");
-  const awaitingReview = receivedApps.filter(
-    (a) => a.workflowStage === "University" && a.status !== "Rejected"
-  ).length;
-  const offersIssued = receivedApps.filter(
-    (a) =>
-      a.offerStatus === "Conditional Offer" ||
-      a.offerStatus === "Unconditional Offer" ||
-      a.status === "Approved Offers"
-  ).length;
-  const enrolledCount = receivedApps.filter((a) => Boolean(a.enrolledAt)).length;
-  const rejectedCount = receivedApps.filter(
-    (a) => a.status === "Rejected"
-  ).length;
+  const receivedApps = useMemo(
+    () =>
+      applications.filter(
+        (a) =>
+          a.status !== "Draft" &&
+          a.status !== "Pending Verification" &&
+          a.status !== "Resubmit Requested" &&
+          (a.workflowStage === "University" ||
+            a.workflowStage === "Offer Received" ||
+            a.workflowStage === "Commission Statement" ||
+            a.workflowStage === "Review & Settlement" ||
+            a.status === "Verified by GEA-SK" ||
+            a.status === "Approved Offers" ||
+            (Boolean(a.offerStatus) && a.offerStatus !== "Pending"))
+      ),
+    [applications]
+  );
 
-  const kpiCards = [
+  const awaitingReview = useMemo(
+    () =>
+      receivedApps.filter(
+        (a) =>
+          !a.enrolledAt &&
+          a.offerStatus !== "Conditional Offer" &&
+          a.offerStatus !== "Unconditional Offer" &&
+          a.offerStatus !== "Rejected"
+      ).length,
+    [receivedApps]
+  );
+
+  const offersIssued = useMemo(
+    () =>
+      receivedApps.filter(
+        (a) =>
+          a.offerStatus === "Conditional Offer" ||
+          a.offerStatus === "Unconditional Offer"
+      ).length,
+    [receivedApps]
+  );
+
+  const enrolledCount = useMemo(
+    () => receivedApps.filter((a) => Boolean(a.enrolledAt)).length,
+    [receivedApps]
+  );
+
+  const conversionRate = useMemo(
+    () =>
+      receivedApps.length > 0
+        ? Math.round((offersIssued / receivedApps.length) * 100)
+        : 0,
+    [offersIssued, receivedApps.length]
+  );
+
+  const kpis = [
     {
-      label: "Awaiting Admissions Review",
+      label: "Applications received",
+      value: receivedApps.length,
+      hint: "Verified files sent for review",
+      icon: ClipboardList,
+      borderClass: "border-[#CBD5E1]",
+      textClass: "text-[#0F172A]",
+      isGreen: false,
+    },
+    {
+      label: "Applications under review",
       value: awaitingReview,
+      hint: "Waiting for admission decision",
       icon: Clock,
-      border: "border-[#93C5FD]",
-      iconBg: "bg-[#2563EB] text-white",
-      text: "text-[#1E3A8A]",
+      borderClass: "border-[#FCD34D]",
+      textClass: "text-[#92400E]",
+      isGreen: false,
     },
     {
-      label: "Offers Issued",
+      label: "Offers released",
       value: offersIssued,
+      hint: "Conditional or unconditional offers",
       icon: Award,
-      border: "border-[#86EFAC]",
-      iconBg: "bg-[#16A34A] text-white",
-      text: "text-[#14532D]",
+      borderClass: "border-[#86EFAC]",
+      textClass: "text-[#166534]",
+      isGreen: true,
     },
     {
-      label: "Confirmed Enrolments",
+      label: "Students enrolled",
       value: enrolledCount,
+      hint: "Confirmed university intake",
       icon: CheckCircle2,
-      border: "border-[#DDD6FE]",
-      iconBg: "bg-[#6D28D9] text-white",
-      text: "text-[#4C1D95]",
+      borderClass: "border-[#FDE68A]",
+      textClass: "text-[#78350F]",
+      isGreen: false,
     },
     {
-      label: "Rejected",
-      value: rejectedCount,
-      icon: XCircle,
-      border: "border-[#FCA5A5]",
-      iconBg: "bg-[#DC2626] text-white",
-      text: "text-[#991B1B]",
+      label: "Conversion rate",
+      value: `${conversionRate}%`,
+      hint: "Received files with offers",
+      icon: Percent,
+      borderClass: "border-[#CBD5E1]",
+      textClass: "text-[#0F172A]",
+      isGreen: false,
     },
   ];
 
   return (
     <div className="space-y-6">
-      <div className="rounded-2xl border border-[#CBD5E1] bg-gradient-to-r from-white via-white to-[#EFF6FF]/80 px-6 py-5 shadow-[0_2px_6px_rgba(15,23,42,0.06)] flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <section className="rounded-2xl border border-[#CBD5E1] bg-white px-6 py-5 shadow-[0_2px_6px_rgba(15,23,42,0.05)] flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <span className="rounded-full border border-[#93C5FD] bg-[#DBEAFE] px-2.5 py-0.5 text-xs font-semibold text-[#1E3A8A]">
-            Admissions &amp; Enrolment Portal
-          </span>
-          <h1 className="mt-1.5 text-2xl font-bold tracking-tight text-[#0F172A]">
-            University Dashboard
+          <div className="inline-flex items-center gap-1.5 rounded-full bg-[#FEF3C7] px-2.5 py-0.5 text-xs font-semibold text-[#92400E]">
+            <GraduationCap className="size-3.5" />
+            Admissions Overview
+          </div>
+          <h1 className="mt-1.5 text-xl font-bold text-[#0F172A]">
+            {activeUser.organizationName ?? "Partner University"} Admissions Desk
           </h1>
           <p className="mt-0.5 text-sm text-[#475569]">
-            Review verified student applications, inspect approved documents, issue Conditional/Unconditional offers, and confirm enrolments.
+            Review verified student applications, release offer letters, and confirm enrolments.
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
           <Link
             href="/university/offers"
-            className="inline-flex h-9 items-center gap-2 rounded-lg border border-[#CBD5E1] bg-white px-4 text-xs font-semibold text-[#1E293B] hover:bg-[#F8FAFC]"
+            className="inline-flex h-10 items-center justify-center rounded-full border border-[#CBD5E1] bg-white px-4 text-sm font-medium text-[#0F172A] transition-colors hover:bg-[#FAF7F0]"
           >
-            <Award className="size-3.5 text-[#16A34A]" />
-            Offers &amp; Admission ({offersIssued})
+            Offers &amp; Admission
           </Link>
           <Link
             href="/university/applications"
-            className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#2563EB] px-4 text-xs font-semibold text-white hover:bg-[#1D4ED8]"
+            className="inline-flex h-10 items-center justify-center rounded-full bg-[#B45309] px-5 text-sm font-semibold text-white transition-colors hover:bg-[#92400E]"
           >
-            <FileCheck2 className="size-3.5" />
             Review Applications
+            <ArrowRight className="ml-1.5 size-4" />
           </Link>
         </div>
+      </section>
+
+      <div className="flex items-center gap-2 rounded-xl border border-[#FDE68A] bg-[#FFFBEB] px-4 py-2.5 text-xs font-medium text-[#78350F]">
+        <ShieldCheck className="size-4 shrink-0 text-[#B45309]" />
+        Partner agency names, fee margins, and internal commissions remain hidden in the University Portal.
       </div>
 
-      {/* KPI Cards */}
-      <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        {kpiCards.map((c) => {
-          const Icon = c.icon;
+      {/* Exact 5 Admission KPIs */}
+      <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
+        {kpis.map((item) => {
+          const Icon = item.icon;
           return (
             <div
-              key={c.label}
-              className={`rounded-2xl border bg-white p-5 shadow-[0_2px_6px_rgba(15,23,42,0.05)] flex items-center justify-between ${c.border}`}
+              key={item.label}
+              className={`rounded-2xl border ${item.borderClass} bg-white p-5 shadow-[0_2px_6px_rgba(15,23,42,0.05)]`}
             >
-              <div>
-                <p className="text-xs font-semibold text-[#334155]">
-                  {c.label}
-                </p>
-                <p className={`mt-1.5 text-3xl font-bold tabular-nums ${c.text}`}>
-                  {c.value}
-                </p>
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-semibold text-[#475569]">
+                  {item.label}
+                </span>
+                <span
+                  className={`flex size-8 items-center justify-center rounded-lg ${
+                    item.isGreen
+                      ? "bg-[#DCFCE7] text-[#166534]"
+                      : "bg-[#FEF3C7] text-[#B45309]"
+                  }`}
+                >
+                  <Icon className="size-4" />
+                </span>
               </div>
-              <div
-                className={`inline-flex size-10 items-center justify-center rounded-xl ${c.iconBg}`}
-              >
-                <Icon className="size-5" />
-              </div>
+              <p className={`mt-2 text-2xl font-bold tabular-nums ${item.textClass}`}>
+                {item.value}
+              </p>
+              <p className="mt-1 text-xs text-[#64748B]">{item.hint}</p>
             </div>
           );
         })}
       </section>
 
-      {/* Received Applications Queue */}
-      <div className="rounded-2xl border border-[#CBD5E1] bg-white shadow-[0_2px_6px_rgba(15,23,42,0.06)] overflow-hidden">
-        <div className="flex items-center justify-between border-b border-[#CBD5E1] bg-[#F1F5F9] px-5 py-3.5">
-          <h2 className="inline-flex items-center gap-2 text-sm font-bold text-[#0F172A]">
-            <GraduationCap className="size-4 text-[#2563EB]" />
-            Received Student Applications ({receivedApps.length})
-          </h2>
+      {/* Received Student Applications */}
+      <section className="rounded-2xl border border-[#CBD5E1] bg-white shadow-[0_2px_6px_rgba(15,23,42,0.05)] overflow-hidden">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E2E8F0] bg-[#FAF7F0] px-6 py-4">
+          <div>
+            <h2 className="text-base font-semibold text-[#0F172A]">
+              Received Student Applications ({receivedApps.length})
+            </h2>
+            <p className="text-xs text-[#475569]">
+              Pre-checked by GEA Operations and ready for your admissions decision.
+            </p>
+          </div>
           <Link
             href="/university/applications"
-            className="text-xs font-semibold text-[#2563EB] hover:underline"
+            className="text-sm font-semibold text-[#B45309] hover:underline"
           >
-            Open Review Queue
+            Open Review Queue →
           </Link>
         </div>
-        <div className="divide-y divide-[#E2E8F0]">
-          {receivedApps.slice(0, 6).map((app) => (
-            <div
-              key={app.id}
-              className="flex flex-wrap items-center justify-between gap-2 px-5 py-3.5 hover:bg-[#EFF6FF]/40"
-            >
-              <div className="min-w-0">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="font-mono text-xs font-bold text-[#1D4ED8]">
-                    {app.appRef}
-                  </span>
-                  <span className="text-xs font-semibold text-[#0F172A]">
-                    {app.firstName} {app.lastName}
-                  </span>
-                </div>
-                <p className="text-xs text-[#475569]">
-                  {app.programName} · {app.targetIntake} · {app.nationality}
-                </p>
-              </div>
-              <div className="flex items-center gap-3 shrink-0">
-                <span className="rounded-full bg-[#DBEAFE] px-2.5 py-0.5 text-xs font-semibold text-[#1E3A8A]">
-                  {app.offerStatus && app.offerStatus !== "Pending"
-                    ? app.offerStatus
-                    : app.workflowStage}
-                </span>
-                <span className="text-xs text-[#475569]">
-                  {formatDateShort(app.updatedAt)}
-                </span>
-                <Link
-                  href="/university/applications"
-                  className="inline-flex items-center gap-1 text-xs font-semibold text-[#2563EB] hover:underline"
-                >
-                  Review
-                  <ArrowRight className="size-3" />
-                </Link>
-              </div>
-            </div>
-          ))}
+
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[680px] text-left text-sm">
+            <thead className="border-b border-[#E2E8F0] bg-[#F8FAFC] text-xs font-semibold text-[#475569]">
+              <tr>
+                <th className="px-6 py-3">Application ID</th>
+                <th className="px-4 py-3">Student</th>
+                <th className="px-4 py-3">Program &amp; Intake</th>
+                <th className="px-4 py-3">Current Status</th>
+                <th className="px-6 py-3 text-right">Next Step</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[#E2E8F0]">
+              {receivedApps.length === 0 ? (
+                <tr>
+                  <td
+                    colSpan={5}
+                    className="px-6 py-10 text-center text-sm text-[#475569]"
+                  >
+                    No student applications have been forwarded for review yet.
+                  </td>
+                </tr>
+              ) : (
+                receivedApps.map((app) => {
+                  const badge = getAdmissionStageBadge(app);
+                  return (
+                    <tr key={app.id} className="hover:bg-[#FAF7F0]/60">
+                      <td className="px-6 py-3.5 font-mono text-xs font-semibold text-[#92400E]">
+                        {app.appRef}
+                      </td>
+                      <td className="px-4 py-3.5">
+                        <p className="font-semibold text-[#0F172A]">
+                          {app.firstName} {app.lastName}
+                        </p>
+                        <p className="text-xs text-[#64748B]">
+                          {app.nationality}
+                        </p>
+                      </td>
+                      <td className="px-4 py-3.5 text-sm text-[#334155]">
+                        <p className="font-medium text-[#0F172A]">
+                          {app.programName}
+                        </p>
+                        <p className="text-xs text-[#64748B]">
+                          {app.targetIntake}
+                        </p>
+                      </td>
+                      <td className="px-4 py-3.5">
+                        <NeutralToneBadge
+                          label={badge.label}
+                          tone={badge.tone}
+                        />
+                      </td>
+                      <td className="px-6 py-3.5 text-right">
+                        <Link
+                          href="/university/applications"
+                          className="inline-flex h-8 items-center justify-center rounded-full bg-[#B45309] px-3.5 text-xs font-semibold text-white transition-colors hover:bg-[#92400E]"
+                        >
+                          Open &amp; Decide
+                        </Link>
+                      </td>
+                    </tr>
+                  );
+                })
+              )}
+            </tbody>
+          </table>
         </div>
-      </div>
+      </section>
     </div>
   );
 }

@@ -2,23 +2,31 @@
 
 import React, { createContext, useContext, useEffect, useState } from "react";
 import {
+  INITIAL_AUDIT_TRAIL,
   INITIAL_CHAT_THREADS,
   INITIAL_COMMISSION_STATEMENTS,
   INITIAL_CRM_APPLICATIONS,
   INITIAL_CRM_VENDOR_PROFILE,
   INITIAL_LOGIN_HISTORY,
   INITIAL_MAIL_TRACK,
+  INITIAL_MASTER_COUNTRIES,
+  INITIAL_MASTER_COURSES,
   INITIAL_MASTER_EXPENSES,
   INITIAL_MASTER_INCOME,
+  INITIAL_NOTIFICATIONS,
   INITIAL_OPERATION_NOTES,
   INITIAL_PARTNERS,
   INITIAL_STUDENT_INVOICES,
 } from "@/features/crm-store/crm-seed";
 import type {
+  AuditTrailEntry,
   CommissionStatementRecord,
   CrmChatThread,
+  CrmNotification,
   CrmStudentApplication,
   MailTrackEntry,
+  MasterCountry,
+  MasterCourse,
   MasterExpenseRecord,
   MasterIncomeRecord,
   OperationFollowUpNote,
@@ -48,6 +56,10 @@ interface PersistedCrmState {
   mailLogs?: MailTrackEntry[];
   chatThreads?: CrmChatThread[];
   operationNotes?: OperationFollowUpNote[];
+  notifications?: CrmNotification[];
+  auditLogs?: AuditTrailEntry[];
+  countries?: MasterCountry[];
+  masterCourses?: MasterCourse[];
 }
 
 export interface CreateApplicationInput {
@@ -196,6 +208,19 @@ interface CrmStoreContextValue {
   }) => void;
   confirmStudentEnrolment: (applicationId: string) => void;
   loginHistory: VendorLoginEntry[];
+  notifications: CrmNotification[];
+  markNotificationRead: (
+    notificationId: string,
+    role: CrmNotification["targetRoles"][number]
+  ) => void;
+  markAllNotificationsRead: (
+    role: CrmNotification["targetRoles"][number]
+  ) => void;
+  auditLogs: AuditTrailEntry[];
+  countries: MasterCountry[];
+  addCountry: (input: Omit<MasterCountry, "id">) => MasterCountry;
+  masterCourses: MasterCourse[];
+  addMasterCourse: (input: Omit<MasterCourse, "id">) => MasterCourse;
 }
 
 const CrmStoreContext = createContext<CrmStoreContextValue | null>(null);
@@ -224,6 +249,18 @@ export function CrmStoreProvider({ children }: { children: React.ReactNode }) {
   );
   const [operationNotes, setOperationNotes] = useState<OperationFollowUpNote[]>(
     INITIAL_OPERATION_NOTES
+  );
+  const [notifications, setNotifications] = useState<CrmNotification[]>(
+    INITIAL_NOTIFICATIONS
+  );
+  const [auditLogs, setAuditLogs] = useState<AuditTrailEntry[]>(
+    INITIAL_AUDIT_TRAIL
+  );
+  const [countries, setCountries] = useState<MasterCountry[]>(
+    INITIAL_MASTER_COUNTRIES
+  );
+  const [masterCourses, setMasterCourses] = useState<MasterCourse[]>(
+    INITIAL_MASTER_COURSES
   );
   const [loginHistory] = useState<VendorLoginEntry[]>(INITIAL_LOGIN_HISTORY);
 
@@ -257,7 +294,26 @@ export function CrmStoreProvider({ children }: { children: React.ReactNode }) {
           );
         }
         if (Array.isArray(parsed.commissions) && parsed.commissions.length > 0) {
-          setCommissions(parsed.commissions);
+          setCommissions(
+            parsed.commissions.map((c) => {
+              const partnerSharePercent = c.partnerSharePercent ?? 75;
+              const grossCommission =
+                c.grossCommission ??
+                Math.round(
+                  (c.commissionAmount || 0) /
+                    Math.max(0.01, partnerSharePercent / 100)
+                );
+              const geaNetMargin =
+                c.geaNetMargin ??
+                Math.max(0, grossCommission - (c.commissionAmount || 0));
+              return {
+                ...c,
+                grossCommission,
+                partnerSharePercent,
+                geaNetMargin,
+              };
+            })
+          );
         }
         if (Array.isArray(parsed.expenses) && parsed.expenses.length > 0) {
           setExpenses(parsed.expenses);
@@ -270,6 +326,18 @@ export function CrmStoreProvider({ children }: { children: React.ReactNode }) {
         }
         if (Array.isArray(parsed.operationNotes) && parsed.operationNotes.length > 0) {
           setOperationNotes(parsed.operationNotes);
+        }
+        if (Array.isArray(parsed.notifications) && parsed.notifications.length > 0) {
+          setNotifications(parsed.notifications);
+        }
+        if (Array.isArray(parsed.auditLogs) && parsed.auditLogs.length > 0) {
+          setAuditLogs(parsed.auditLogs);
+        }
+        if (Array.isArray(parsed.countries) && parsed.countries.length > 0) {
+          setCountries(parsed.countries);
+        }
+        if (Array.isArray(parsed.masterCourses) && parsed.masterCourses.length > 0) {
+          setMasterCourses(parsed.masterCourses);
         }
       } catch {
         // Ignore storage errors cleanly
@@ -291,6 +359,100 @@ export function CrmStoreProvider({ children }: { children: React.ReactNode }) {
     }
   }
 
+  function emitNotification(
+    input: Omit<CrmNotification, "id" | "readByRoles" | "createdAt">
+  ) {
+    const entry: CrmNotification = {
+      ...input,
+      id: `notif-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+      readByRoles: [],
+      createdAt: new Date().toISOString(),
+    };
+    setNotifications((prev) => {
+      const next = [entry, ...prev].slice(0, 50);
+      persist({ notifications: next });
+      return next;
+    });
+  }
+
+  function logAudit(input: Omit<AuditTrailEntry, "id" | "timestamp">) {
+    const entry: AuditTrailEntry = {
+      ...input,
+      id: `aud-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+      timestamp: new Date().toISOString(),
+    };
+    setAuditLogs((prev) => {
+      const next = [entry, ...prev].slice(0, 100);
+      persist({ auditLogs: next });
+      return next;
+    });
+  }
+
+  function markNotificationRead(
+    notificationId: string,
+    role: CrmNotification["targetRoles"][number]
+  ) {
+    setNotifications((prev) => {
+      const next = prev.map((n) =>
+        n.id === notificationId && !n.readByRoles.includes(role)
+          ? { ...n, readByRoles: [...n.readByRoles, role] }
+          : n
+      );
+      persist({ notifications: next });
+      return next;
+    });
+  }
+
+  function markAllNotificationsRead(
+    role: CrmNotification["targetRoles"][number]
+  ) {
+    setNotifications((prev) => {
+      const next = prev.map((n) =>
+        n.targetRoles.includes(role) && !n.readByRoles.includes(role)
+          ? { ...n, readByRoles: [...n.readByRoles, role] }
+          : n
+      );
+      persist({ notifications: next });
+      return next;
+    });
+  }
+
+  function addCountry(input: Omit<MasterCountry, "id">): MasterCountry {
+    const created: MasterCountry = { ...input, id: `ctry-${Date.now()}` };
+    setCountries((prev) => {
+      const next = [...prev, created];
+      persist({ countries: next });
+      return next;
+    });
+    logAudit({
+      actorName: "Bhavesh Patel",
+      actorRole: "Super Admin",
+      action: "Added destination country",
+      targetType: "MasterData",
+      targetRef: created.isoCode,
+      summary: `Enabled ${created.name} (${created.currency}) in Master Data`,
+    });
+    return created;
+  }
+
+  function addMasterCourse(input: Omit<MasterCourse, "id">): MasterCourse {
+    const created: MasterCourse = { ...input, id: `mcrs-${Date.now()}` };
+    setMasterCourses((prev) => {
+      const next = [created, ...prev];
+      persist({ masterCourses: next });
+      return next;
+    });
+    logAudit({
+      actorName: "Bhavesh Patel",
+      actorRole: "Super Admin",
+      action: "Added course & commission rule",
+      targetType: "MasterData",
+      targetRef: created.courseName,
+      summary: `${created.universityName}: ${created.grossCommissionPercent}% gross / ${created.partnerSharePercent}% partner share`,
+    });
+    return created;
+  }
+
   const activePartner =
     partners.find((p) => p.partnerCode === vendorProfile.partnerCode) ??
     partners[0];
@@ -309,15 +471,40 @@ export function CrmStoreProvider({ children }: { children: React.ReactNode }) {
       persist({ partners: next });
       return next;
     });
+    logAudit({
+      actorName: "Bhavesh Patel",
+      actorRole: "Super Admin",
+      action: "Created education partner",
+      targetType: "Partner",
+      targetRef: partnerCode,
+      summary: `Onboarded ${created.name} (${created.city}, ${created.country})`,
+    });
+    emitNotification({
+      title: `New Partner Registered — ${partnerCode}`,
+      message: `${created.name} (${created.country}) added to partner directory.`,
+      targetRoles: ["master_admin"],
+      href: "/admin/vendors",
+    });
     return created;
   }
 
   function updatePartner(partnerId: string, patch: Partial<PartnerRecord>) {
+    const existing = partners.find((p) => p.id === partnerId);
     setPartners((prev) => {
       const next = prev.map((p) => (p.id === partnerId ? { ...p, ...patch } : p));
       persist({ partners: next });
       return next;
     });
+    if (existing) {
+      logAudit({
+        actorName: "Bhavesh Patel",
+        actorRole: "Super Admin",
+        action: "Updated partner profile",
+        targetType: "Partner",
+        targetRef: existing.partnerCode,
+        summary: `Updated details for ${patch.name ?? existing.name}`,
+      });
+    }
   }
 
   function updateVendorProfile(patch: Partial<VendorPortalProfile>) {
@@ -404,6 +591,18 @@ export function CrmStoreProvider({ children }: { children: React.ReactNode }) {
       return next;
     });
 
+    logAudit({
+      actorName: vendorProfile.fullName,
+      actorRole: "Vendor",
+      action:
+        input.status === "Draft"
+          ? "Saved application draft"
+          : "Submitted student application",
+      targetType: "Application",
+      targetRef: created.appRef,
+      summary: `${created.firstName} ${created.lastName} · ${created.universityName} (${created.programName})`,
+    });
+
     if (input.status !== "Draft") {
       const autoMail: MailTrackEntry = {
         id: `mail-${Date.now()}`,
@@ -425,6 +624,13 @@ export function CrmStoreProvider({ children }: { children: React.ReactNode }) {
         persist({ mailLogs: next });
         return next;
       });
+      emitNotification({
+        title: `New Application ${created.appRef}`,
+        message: `${created.firstName} ${created.lastName} submitted for ${created.universityName}. Ready for verification.`,
+        appRef: created.appRef,
+        targetRoles: ["master_admin", "operation", "university"],
+        href: "/operation/applications",
+      });
     }
 
     return created;
@@ -439,6 +645,7 @@ export function CrmStoreProvider({ children }: { children: React.ReactNode }) {
       >
     >
   ) {
+    const targetApp = applications.find((a) => a.id === applicationId);
     setApplications((prev) => {
       const next = prev.map((app) =>
         app.id === applicationId
@@ -448,6 +655,25 @@ export function CrmStoreProvider({ children }: { children: React.ReactNode }) {
       persist({ applications: next });
       return next;
     });
+    if (targetApp) {
+      const nextStageLabel = patch.workflowStage ?? targetApp.workflowStage;
+      const nextStatusLabel = patch.status ?? targetApp.status;
+      logAudit({
+        actorName: "Kavya Menon",
+        actorRole: "Operation",
+        action: "Updated application stage",
+        targetType: "Application",
+        targetRef: targetApp.appRef,
+        summary: `Stage -> ${nextStageLabel} (${nextStatusLabel})`,
+      });
+      emitNotification({
+        title: `${targetApp.appRef} Moved to ${nextStageLabel}`,
+        message: `${targetApp.firstName} ${targetApp.lastName} status updated to ${nextStatusLabel}.`,
+        appRef: targetApp.appRef,
+        targetRoles: ["master_admin", "vendor", "operation", "university"],
+        href: "/vendor/applications",
+      });
+    }
   }
 
   function addStudentInvoice(input: {
@@ -500,6 +726,24 @@ export function CrmStoreProvider({ children }: { children: React.ReactNode }) {
       persist({ invoices: next });
       return next;
     });
+    logAudit({
+      actorName:
+        created.createdByRole === "master"
+          ? "Bhavesh Patel"
+          : vendorProfile.fullName,
+      actorRole: created.createdByRole === "master" ? "Super Admin" : "Vendor",
+      action: "Uploaded PDF invoice",
+      targetType: "Invoice",
+      targetRef: created.invoiceNumber,
+      summary: `${created.particular} (${created.currency} ${created.amountInvoiced.toLocaleString("en-IN")})`,
+    });
+    emitNotification({
+      title: `Invoice Added — ${created.invoiceNumber}`,
+      message: `${created.particular} · ₹${created.amountInvoiced.toLocaleString("en-IN")} (${created.paymentStatus}).`,
+      appRef: created.appRef,
+      targetRoles: ["master_admin", "vendor"],
+      href: "/admin/payments",
+    });
     return created;
   }
 
@@ -511,6 +755,7 @@ export function CrmStoreProvider({ children }: { children: React.ReactNode }) {
       reconciliationNote?: string;
     }
   ) {
+    const existing = invoices.find((i) => i.id === invoiceId);
     setInvoices((prev) => {
       const next = prev.map((inv) =>
         inv.id === invoiceId
@@ -520,6 +765,23 @@ export function CrmStoreProvider({ children }: { children: React.ReactNode }) {
       persist({ invoices: next });
       return next;
     });
+    if (existing) {
+      logAudit({
+        actorName: "Bhavesh Patel",
+        actorRole: "Super Admin",
+        action: "Reconciled invoice payment",
+        targetType: "Invoice",
+        targetRef: existing.invoiceNumber,
+        summary: `Marked ${patch.paymentStatus}${patch.reconciliationNote ? ` (${patch.reconciliationNote})` : ""}`,
+      });
+      emitNotification({
+        title: `Invoice ${existing.invoiceNumber} ${patch.paymentStatus}`,
+        message: `${existing.particular} has been marked ${patch.paymentStatus} by Central Finance.`,
+        appRef: existing.appRef,
+        targetRoles: ["vendor", "master_admin"],
+        href: "/vendor/payments",
+      });
+    }
   }
 
   function updateCommissionStage(
@@ -527,6 +789,7 @@ export function CrmStoreProvider({ children }: { children: React.ReactNode }) {
     stage: CommissionStatementRecord["stage"],
     settlementRef?: string
   ) {
+    const existing = commissions.find((c) => c.id === commissionId);
     setCommissions((prev) => {
       const next = prev.map((c) =>
         c.id === commissionId
@@ -541,6 +804,23 @@ export function CrmStoreProvider({ children }: { children: React.ReactNode }) {
       persist({ commissions: next });
       return next;
     });
+    if (existing) {
+      logAudit({
+        actorName: "Bhavesh Patel",
+        actorRole: "Super Admin",
+        action: "Updated commission stage",
+        targetType: "Commission",
+        targetRef: existing.statementNumber,
+        summary: `Stage -> ${stage}${settlementRef ? ` (Ref: ${settlementRef})` : ""}`,
+      });
+      emitNotification({
+        title: `Commission ${existing.statementNumber}: ${stage}`,
+        message: `${existing.studentName} (${existing.universityName}) partner payout stage updated to ${stage}.`,
+        appRef: existing.appRef,
+        targetRoles: ["vendor", "master_admin"],
+        href: "/vendor/commission",
+      });
+    }
   }
 
   function addExpense(
@@ -551,6 +831,14 @@ export function CrmStoreProvider({ children }: { children: React.ReactNode }) {
       const next = [created, ...prev];
       persist({ expenses: next });
       return next;
+    });
+    logAudit({
+      actorName: "Bhavesh Patel",
+      actorRole: "Super Admin",
+      action: "Recorded expense",
+      targetType: "MasterData",
+      targetRef: created.category,
+      summary: `${created.particular} (${created.currency} ${created.amount.toLocaleString("en-IN")})`,
     });
     return created;
   }
@@ -699,6 +987,14 @@ export function CrmStoreProvider({ children }: { children: React.ReactNode }) {
       persist({ operationNotes: next });
       return next;
     });
+    logAudit({
+      actorName: "Kavya Menon",
+      actorRole: "Operation",
+      action: "Added follow-up note",
+      targetType: "Application",
+      targetRef: app.appRef,
+      summary: `For ${input.targetRole}: ${input.note.trim()}`,
+    });
     return created;
   }
 
@@ -722,6 +1018,8 @@ export function CrmStoreProvider({ children }: { children: React.ReactNode }) {
     documentId: string,
     patch: { verifiedByOps?: boolean; sharedWithUniversity?: boolean }
   ) {
+    const targetApp = applications.find((a) => a.id === applicationId);
+    const targetDoc = targetApp?.documents.find((d) => d.id === documentId);
     setApplications((prev) => {
       const next = prev.map((app) =>
         app.id === applicationId
@@ -737,6 +1035,16 @@ export function CrmStoreProvider({ children }: { children: React.ReactNode }) {
       persist({ applications: next });
       return next;
     });
+    if (targetApp && targetDoc) {
+      logAudit({
+        actorName: "Kavya Menon",
+        actorRole: "Operation",
+        action: "Updated document check",
+        targetType: "Document",
+        targetRef: targetApp.appRef,
+        summary: `${targetDoc.label}: verified=${String(patch.verifiedByOps ?? targetDoc.verifiedByOps)}, shared=${String(patch.sharedWithUniversity ?? targetDoc.sharedWithUniversity)}`,
+      });
+    }
   }
 
   function issueUniversityDecision(input: {
@@ -794,14 +1102,37 @@ export function CrmStoreProvider({ children }: { children: React.ReactNode }) {
     });
 
     if (isOffer) {
-      setCommissions((prev) => {
-        const exists = prev.some(
-          (c) => c.applicationId === targetApp.id
+      const matchedCourse =
+        masterCourses.find(
+          (mc) =>
+            mc.universityName.toLowerCase() ===
+              targetApp.universityName.toLowerCase() &&
+            mc.courseName.toLowerCase() === targetApp.programName.toLowerCase()
+        ) ??
+        masterCourses.find(
+          (mc) =>
+            mc.universityName.toLowerCase() ===
+            targetApp.universityName.toLowerCase()
         );
+      const tuitionFee = matchedCourse?.annualTuition ?? 1450000;
+      const grossPct = matchedCourse?.grossCommissionPercent ?? 20;
+      const partnerSharePercent = matchedCourse?.partnerSharePercent ?? 75;
+      const grossCommission = Math.round((tuitionFee * grossPct) / 100);
+      const commissionAmount = Math.round(
+        (grossCommission * partnerSharePercent) / 100
+      );
+      const geaNetMargin = Math.max(0, grossCommission - commissionAmount);
+
+      setCommissions((prev) => {
+        const exists = prev.some((c) => c.applicationId === targetApp.id);
         const next = exists
           ? prev.map((c) =>
               c.applicationId === targetApp.id
-                ? { ...c, stage: "Offer Received" as const, updatedAt: new Date().toISOString() }
+                ? {
+                    ...c,
+                    stage: "Offer Received" as const,
+                    updatedAt: new Date().toISOString(),
+                  }
                 : c
             )
           : [
@@ -815,9 +1146,12 @@ export function CrmStoreProvider({ children }: { children: React.ReactNode }) {
                 partnerId: targetApp.partnerId,
                 partnerCode: targetApp.partnerCode,
                 vendorName: targetApp.vendorName,
-                tuitionFee: 1450000,
-                commissionAmount: 217500,
-                currency: "INR",
+                tuitionFee,
+                grossCommission,
+                partnerSharePercent,
+                commissionAmount,
+                geaNetMargin,
+                currency: matchedCourse?.currency ?? "INR",
                 stage: "Offer Received" as const,
                 updatedAt: new Date().toISOString(),
               },
@@ -827,6 +1161,23 @@ export function CrmStoreProvider({ children }: { children: React.ReactNode }) {
         return next;
       });
     }
+
+    logAudit({
+      actorName: "Dr. Henrik Lindholm",
+      actorRole: "University",
+      action: `Issued ${input.decision}`,
+      targetType: "Application",
+      targetRef: targetApp.appRef,
+      summary: `${targetApp.firstName} ${targetApp.lastName} · ${targetApp.universityName}`,
+    });
+
+    emitNotification({
+      title: `${input.decision} — ${targetApp.appRef}`,
+      message: `${targetApp.universityName} issued "${input.decision}" for ${targetApp.firstName} ${targetApp.lastName}.`,
+      appRef: targetApp.appRef,
+      targetRoles: ["vendor", "master_admin", "operation"],
+      href: isOffer ? "/vendor/commission" : "/vendor/applications",
+    });
 
     sendMailWithCopy({
       applicationId: targetApp.id,
@@ -877,6 +1228,23 @@ export function CrmStoreProvider({ children }: { children: React.ReactNode }) {
       persist({ commissions: next });
       return next;
     });
+
+    logAudit({
+      actorName: "Dr. Henrik Lindholm",
+      actorRole: "University",
+      action: "Confirmed student enrolment",
+      targetType: "Application",
+      targetRef: targetApp.appRef,
+      summary: `${targetApp.firstName} ${targetApp.lastName} enrolled -> Commission Statement generated`,
+    });
+
+    emitNotification({
+      title: `Enrolment Confirmed — ${targetApp.appRef}`,
+      message: `${targetApp.firstName} ${targetApp.lastName} enrolled at ${targetApp.universityName}. Commission statement is ready.`,
+      appRef: targetApp.appRef,
+      targetRoles: ["vendor", "master_admin", "operation"],
+      href: "/admin/commissions",
+    });
   }
 
   return (
@@ -912,6 +1280,14 @@ export function CrmStoreProvider({ children }: { children: React.ReactNode }) {
         issueUniversityDecision,
         confirmStudentEnrolment,
         loginHistory,
+        notifications,
+        markNotificationRead,
+        markAllNotificationsRead,
+        auditLogs,
+        countries,
+        addCountry,
+        masterCourses,
+        addMasterCourse,
       }}
     >
       {children}
