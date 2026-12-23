@@ -10,17 +10,17 @@ export function VendorLoginHistoryView() {
   return (
     <div className="space-y-5">
       <div>
-        <h1 className="text-xl font-bold text-[#0F172A]">Login History</h1>
+        <h1 className="text-xl font-semibold tracking-tight text-[#111827]">Login History</h1>
         <p className="text-xs text-[#64748B]">
           Recent sign-ins and IP audit activity for your Vendor account.
         </p>
       </div>
 
-      <div className="rounded-2xl border border-[#CBD5E1] bg-white shadow-[0_2px_6px_rgba(15,23,42,0.06)] overflow-hidden">
+      <div className="rounded-xl border border-[#E5E7EB] bg-white overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse text-xs">
             <thead>
-              <tr className="border-b border-[#CBD5E1] bg-[#F1F5F9] text-xs font-semibold text-[#1E293B]">
+              <tr className="border-b border-[#E5E7EB] bg-[#F9FAFB] text-xs font-semibold text-[#1E293B]">
                 <th className="px-5 py-3.5">Date</th>
                 <th className="px-5 py-3.5">Time &amp; IP Address</th>
                 <th className="px-5 py-3.5">Device / Browser</th>

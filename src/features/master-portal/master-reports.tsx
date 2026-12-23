@@ -70,13 +70,13 @@ export function MasterReportsPortal() {
 
   return (
     <div className="space-y-6">
-      <div className="rounded-2xl border border-[#CBD5E1] bg-white px-6 py-5 shadow-[0_2px_6px_rgba(15,23,42,0.06)] flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-xl font-bold text-[#0F172A]">
-            Report and Analytics
+          <h1 className="text-xl font-semibold tracking-tight text-[#111827]">
+            Reports &amp; Analytics
           </h1>
-          <p className="mt-1 text-sm text-[#475569]">
-            Platform-wide application funnel, Partner conversion, Central vs Local income, and Payout summaries.
+          <p className="mt-0.5 text-sm text-[#6B7280]">
+            Application funnel, partner conversion, central vs local income, and payouts.
           </p>
         </div>
 
@@ -105,42 +105,44 @@ export function MasterReportsPortal() {
         </div>
       </div>
 
-      <section className="grid grid-cols-1 gap-4 sm:grid-cols-4">
-        <div className="rounded-2xl border border-[#C4B5FD] bg-white p-5 shadow-[0_2px_6px_rgba(15,23,42,0.05)]">
-          <p className="text-xs font-semibold text-[#334155]">Applications</p>
-          <p className="mt-1 text-2xl font-bold text-[#4C1D95] tabular-nums">
-            {filteredApps.length}
-          </p>
-        </div>
-        <div className="rounded-2xl border border-[#86EFAC] bg-white p-5 shadow-[0_2px_6px_rgba(15,23,42,0.05)]">
-          <p className="text-xs font-semibold text-[#334155]">Central Income</p>
-          <p className="mt-1 text-2xl font-bold text-[#166534] tabular-nums">
-            ₹{centralTotal.toLocaleString("en-IN")}
-          </p>
-        </div>
-        <div className="rounded-2xl border border-[#A7F3D0] bg-white p-5 shadow-[0_2px_6px_rgba(15,23,42,0.05)]">
-          <p className="text-xs font-semibold text-[#334155]">Local Income</p>
-          <p className="mt-1 text-2xl font-bold text-[#15803D] tabular-nums">
-            ₹{localTotal.toLocaleString("en-IN")}
-          </p>
-        </div>
-        <div className="rounded-2xl border border-[#FCA5A5] bg-white p-5 shadow-[0_2px_6px_rgba(15,23,42,0.05)]">
-          <p className="text-xs font-semibold text-[#334155]">Total Expenses</p>
-          <p className="mt-1 text-2xl font-bold text-[#991B1B] tabular-nums">
-            ₹{expenseTotal.toLocaleString("en-IN")}
-          </p>
+      <section className="rounded-xl border border-[#E5E7EB] bg-white overflow-hidden">
+        <div className="grid grid-cols-1 divide-y divide-[#E5E7EB] sm:grid-cols-2 lg:grid-cols-4 lg:divide-y-0 lg:divide-x">
+          <div className="px-5 py-4">
+            <p className="text-xs font-medium text-[#6B7280]">Applications</p>
+            <p className="mt-1.5 text-2xl font-semibold tracking-tight text-[#111827] tabular-nums">
+              {filteredApps.length}
+            </p>
+          </div>
+          <div className="px-5 py-4">
+            <p className="text-xs font-medium text-[#6B7280]">Central Income</p>
+            <p className="mt-1.5 text-2xl font-semibold tracking-tight text-[#111827] tabular-nums">
+              ₹{centralTotal.toLocaleString("en-IN")}
+            </p>
+          </div>
+          <div className="px-5 py-4">
+            <p className="text-xs font-medium text-[#6B7280]">Local Income</p>
+            <p className="mt-1.5 text-2xl font-semibold tracking-tight text-[#111827] tabular-nums">
+              ₹{localTotal.toLocaleString("en-IN")}
+            </p>
+          </div>
+          <div className="px-5 py-4">
+            <p className="text-xs font-medium text-[#6B7280]">Total Expenses</p>
+            <p className="mt-1.5 text-2xl font-semibold tracking-tight text-[#111827] tabular-nums">
+              ₹{expenseTotal.toLocaleString("en-IN")}
+            </p>
+          </div>
         </div>
       </section>
 
       <section className="grid grid-cols-1 gap-5 md:grid-cols-2">
-        <div className="rounded-2xl border border-[#CBD5E1] bg-white shadow-[0_2px_6px_rgba(15,23,42,0.06)] overflow-hidden">
-          <div className="border-b border-[#CBD5E1] bg-[#F1F5F9] px-5 py-3.5">
+        <div className="rounded-xl border border-[#E5E7EB] bg-white overflow-hidden">
+          <div className="border-b border-[#E5E7EB] bg-[#F9FAFB] px-5 py-3.5">
             <h2 className="inline-flex items-center gap-2 text-sm font-bold text-[#0F172A]">
               <Building2 className="size-4 text-[#6D28D9]" />
               Applications by University
             </h2>
           </div>
-          <div className="divide-y divide-[#E2E8F0] p-4 text-xs sm:text-[13px]">
+          <div className="divide-y divide-[#F3F4F6] p-4 text-xs sm:text-[13px]">
             {byUniversity.map(([name, count]) => (
               <div
                 key={name}
@@ -155,14 +157,14 @@ export function MasterReportsPortal() {
           </div>
         </div>
 
-        <div className="rounded-2xl border border-[#CBD5E1] bg-white shadow-[0_2px_6px_rgba(15,23,42,0.06)] overflow-hidden">
-          <div className="border-b border-[#CBD5E1] bg-[#F1F5F9] px-5 py-3.5">
+        <div className="rounded-xl border border-[#E5E7EB] bg-white overflow-hidden">
+          <div className="border-b border-[#E5E7EB] bg-[#F9FAFB] px-5 py-3.5">
             <h2 className="inline-flex items-center gap-2 text-sm font-bold text-[#0F172A]">
               <BarChart3 className="size-4 text-[#6D28D9]" />
               Applications by Workflow Stage
             </h2>
           </div>
-          <div className="divide-y divide-[#E2E8F0] p-4 text-xs sm:text-[13px]">
+          <div className="divide-y divide-[#F3F4F6] p-4 text-xs sm:text-[13px]">
             {byStage.map(([stage, count]) => (
               <div
                 key={stage}

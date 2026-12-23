@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { Building2, CheckCircle2, Mail, Settings, ShieldCheck } from "lucide-react";
+import { Building2, CheckCircle2, Mail, ShieldCheck } from "lucide-react";
 import { useRoleContext } from "@/features/authentication/role-context";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -14,13 +14,12 @@ export function UniversitySettingsPortal() {
 
   return (
     <div className="space-y-6">
-      <div className="rounded-2xl border border-[#CBD5E1] bg-white px-6 py-5 shadow-[0_2px_6px_rgba(15,23,42,0.05)]">
-        <h1 className="inline-flex items-center gap-2 text-xl font-bold text-[#0F172A]">
-          <Settings className="size-5 text-[#B45309]" />
-          University Settings
+      <div>
+        <h1 className="text-xl font-semibold tracking-tight text-[#111827]">
+          Settings
         </h1>
-        <p className="mt-1 text-sm text-[#475569]">
-          Your admissions office account, notification preferences, and review workflow settings.
+        <p className="mt-0.5 text-sm text-[#6B7280]">
+          Admissions office account, notification alerts, and offer workflow preferences.
         </p>
       </div>
 
@@ -31,7 +30,7 @@ export function UniversitySettingsPortal() {
         </div>
       )}
 
-      <div className="rounded-2xl border border-[#CBD5E1] bg-white p-6 shadow-[0_2px_6px_rgba(15,23,42,0.05)] flex flex-wrap items-center justify-between gap-4">
+      <div className="rounded-xl border border-[#E5E7EB] bg-white p-6 flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-4">
           <Avatar className="size-12">
             <AvatarFallback className="bg-[#B45309] text-sm font-bold text-white">
@@ -65,12 +64,12 @@ export function UniversitySettingsPortal() {
         </span>
       </div>
 
-      <div className="rounded-2xl border border-[#CBD5E1] bg-white p-6 shadow-[0_2px_6px_rgba(15,23,42,0.05)] space-y-4">
+      <div className="rounded-xl border border-[#E5E7EB] bg-white p-6 space-y-4">
         <h3 className="text-base font-semibold text-[#0F172A]">
           Admissions &amp; Notification Preferences
         </h3>
 
-        <label className="flex items-center justify-between gap-4 rounded-xl border border-[#E2E8F0] bg-[#FAF7F0] p-4 cursor-pointer">
+        <label className="flex items-center justify-between gap-4 rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] p-4 cursor-pointer">
           <div>
             <p className="text-sm font-semibold text-[#0F172A]">
               Email alerts when Operations sends a verified application
@@ -87,7 +86,7 @@ export function UniversitySettingsPortal() {
           />
         </label>
 
-        <label className="flex items-center justify-between gap-4 rounded-xl border border-[#E2E8F0] bg-[#FAF7F0] p-4 cursor-pointer">
+        <label className="flex items-center justify-between gap-4 rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] p-4 cursor-pointer">
           <div>
             <p className="text-sm font-semibold text-[#0F172A]">
               Require clear conditions note on Conditional Offers

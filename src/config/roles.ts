@@ -72,26 +72,6 @@ export const ROLE_METADATA: Record<UserRole, RoleMeta> = {
       lastActiveAt: "2026-12-20T10:00:00Z",
     },
   },
-  read_master: {
-    role: "read_master",
-    label: "Read Master",
-    shortLabel: "Read Master",
-    badgeText: "Read-Only Access",
-    dashboardPath: "/read-master/dashboard",
-    welcomeHeading: "Read Master Workspace",
-    welcomeSubtext:
-      "Full read-only visibility across vendors, applications, verification status, and daily reports.",
-    defaultUser: {
-      id: "usr-read-01",
-      fullName: "Nadia Kapoor",
-      email: "n.kapoor@gea-sk.com",
-      role: "read_master",
-      organizationName: "GEA-SK Audit & Oversight",
-      avatarInitials: "NK",
-      status: "Active",
-      lastActiveAt: "2026-12-14T09:10:00Z",
-    },
-  },
   vendor: {
     role: "vendor",
     label: "Vendor",
@@ -112,26 +92,6 @@ export const ROLE_METADATA: Record<UserRole, RoleMeta> = {
       lastActiveAt: "2026-12-14T08:50:00Z",
     },
   },
-  c_verification: {
-    role: "c_verification",
-    label: "C Verification",
-    shortLabel: "Verification",
-    badgeText: "Independent Reviewer",
-    dashboardPath: "/verification/dashboard",
-    welcomeHeading: "Verification Workspace",
-    welcomeSubtext:
-      "Review assigned applications using confidential anonymized records.",
-    defaultUser: {
-      id: "usr-ver-01",
-      fullName: "Reviewer C-04",
-      email: "c04.verify@gea-sk.com",
-      role: "c_verification",
-      organizationName: "Independent Verification",
-      avatarInitials: "C4",
-      status: "Active",
-      lastActiveAt: "2026-12-14T09:05:00Z",
-    },
-  },
 };
 
 export const ROLE_ORDER: UserRole[] = [
@@ -139,8 +99,6 @@ export const ROLE_ORDER: UserRole[] = [
   "operation",
   "vendor",
   "university",
-  "read_master",
-  "c_verification",
 ];
 
 export interface StatusStyle {

@@ -62,6 +62,9 @@ export function VendorNewApplicationPortal() {
   const router = useRouter();
   const { addApplication } = useVendorPortal();
 
+  // Applying Agent
+  const [applyingAgentName, setApplyingAgentName] = useState("");
+
   // 1. Student Details
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
@@ -321,6 +324,7 @@ export function VendorNewApplicationPortal() {
 
     addApplication({
       status: mode === "Draft" ? "Draft" : "Pending Verification",
+      applyingAgentName: applyingAgentName.trim() || undefined,
       firstName: firstName.trim() || "Draft Student",
       lastName: lastName.trim() || "Entry",
       passportNumber: passportNumber.trim() || "PENDING",
@@ -370,11 +374,11 @@ export function VendorNewApplicationPortal() {
   return (
     <div className="space-y-5 pb-10">
       {/* Sticky Top Action Bar */}
-      <div className="sticky top-14 z-20 rounded-xl border border-[#CBD5E1] bg-white/95 backdrop-blur-sm px-5 py-3 shadow-[0_1px_3px_rgba(15,23,42,0.04)] flex flex-wrap items-center justify-between gap-3">
+      <div className="sticky top-14 z-20 rounded-xl border border-[#E5E7EB] bg-white/95 backdrop-blur-sm px-5 py-3 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           <Link
             href="/vendor/applications"
-            className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-[#CBD5E1] bg-white px-3 text-xs font-medium text-[#334155] hover:bg-[#F8FAFC]"
+            className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-[#E5E7EB] bg-white px-3 text-xs font-medium text-[#334155] hover:bg-[#F8FAFC]"
           >
             <ArrowLeft className="size-3.5" />
             Back
@@ -393,7 +397,7 @@ export function VendorNewApplicationPortal() {
           <button
             type="button"
             onClick={() => handleSave("Draft")}
-            className="inline-flex h-8 items-center rounded-lg border border-[#CBD5E1] bg-white px-3 text-xs font-medium text-[#334155] hover:bg-[#F8FAFC] cursor-pointer"
+            className="inline-flex h-8 items-center rounded-lg border border-[#E5E7EB] bg-white px-3 text-xs font-medium text-[#334155] hover:bg-[#F8FAFC] cursor-pointer"
           >
             <Save className="mr-1.5 size-3.5" />
             Save Draft
@@ -415,8 +419,34 @@ export function VendorNewApplicationPortal() {
         </div>
       )}
 
+      {/* Applying Agent Field */}
+      <section className="rounded-xl border border-[#E5E7EB] bg-white px-5 py-4">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-12 sm:items-center">
+          <div className="sm:col-span-5">
+            <label
+              htmlFor="applying-agent-input"
+              className="block text-sm font-semibold text-[#0F172A]"
+            >
+              Applying Agent / Counselor Name
+            </label>
+            <p className="text-xs text-[#64748B]">
+              Optional name of the staff member or sub-agent handling this student file.
+            </p>
+          </div>
+          <div className="sm:col-span-7">
+            <Input
+              id="applying-agent-input"
+              value={applyingAgentName}
+              onChange={(e) => setApplyingAgentName(e.target.value)}
+              placeholder="e.g. Priya Sharma (Branch Counselor)"
+              className="h-10 rounded-lg border-[#E5E7EB] bg-[#F8FAFC] text-sm focus-visible:bg-white"
+            />
+          </div>
+        </div>
+      </section>
+
       {/* AI Auto-Fill from Passport Card */}
-      <section className="rounded-xl border border-[#BFDBFE] bg-white overflow-hidden shadow-[0_2px_6px_rgba(15,23,42,0.06)]">
+      <section className="rounded-xl border border-[#BFDBFE] bg-white overflow-hidden">
         <div className="flex items-center justify-between border-b border-[#BFDBFE] bg-[#E8F0FE] px-5 py-2.5 text-[#1967D2]">
           <span className="inline-flex items-center gap-2 text-xs font-semibold">
             <Sparkles className="size-3.5 text-[#1A73E8]" />
@@ -428,7 +458,7 @@ export function VendorNewApplicationPortal() {
         </div>
 
         <div className="p-4">
-          <label className="flex flex-col items-center justify-center rounded-xl border border-dashed border-[#CBD5E1] bg-[#F8FAFC] px-4 py-6 text-center cursor-pointer hover:bg-[#E8F0FE]/40 hover:border-[#93C5FD] transition-colors">
+          <label className="flex flex-col items-center justify-center rounded-xl border border-dashed border-[#E5E7EB] bg-[#F8FAFC] px-4 py-6 text-center cursor-pointer hover:bg-[#E8F0FE]/40 hover:border-[#93C5FD] transition-colors">
             <div className="flex size-10 items-center justify-center rounded-full bg-[#E8F0FE] text-[#1A73E8]">
               <Upload className="size-4" />
             </div>
@@ -459,8 +489,8 @@ export function VendorNewApplicationPortal() {
       </section>
 
       {/* 1. Student Details */}
-      <section className="rounded-xl border border-[#CBD5E1] bg-white overflow-hidden shadow-[0_2px_6px_rgba(15,23,42,0.06)]">
-        <div className="flex items-center justify-between border-b border-[#CBD5E1] bg-[#F1F5F9] px-5 py-3.5">
+      <section className="rounded-xl border border-[#E5E7EB] bg-white overflow-hidden">
+        <div className="flex items-center justify-between border-b border-[#E5E7EB] bg-[#F9FAFB] px-5 py-3.5">
           <span className="inline-flex items-center gap-2 text-xs font-bold text-[#0F172A]">
             <User className="size-3.5 text-[#1A73E8]" />
             1. Student Details
@@ -479,7 +509,7 @@ export function VendorNewApplicationPortal() {
               value={firstName}
               onChange={(e) => setFirstName(e.target.value)}
               placeholder="e.g. Alexander"
-              className="h-10 rounded-lg border-[#94A3B8] bg-[#F8FAFC] text-sm"
+              className="h-10 rounded-lg border-[#E5E7EB] bg-[#F8FAFC] text-sm"
             />
           </div>
           <div className="space-y-1">
@@ -490,7 +520,7 @@ export function VendorNewApplicationPortal() {
               value={lastName}
               onChange={(e) => setLastName(e.target.value)}
               placeholder="e.g. Hoxha"
-              className="h-10 rounded-lg border-[#94A3B8] bg-[#F8FAFC] text-sm"
+              className="h-10 rounded-lg border-[#E5E7EB] bg-[#F8FAFC] text-sm"
             />
           </div>
           <div className="space-y-1">
@@ -501,7 +531,7 @@ export function VendorNewApplicationPortal() {
               value={passportNumber}
               onChange={(e) => setPassportNumber(e.target.value)}
               placeholder="e.g. P12345678"
-              className="h-10 rounded-lg border-[#94A3B8] bg-[#F8FAFC] font-mono text-sm"
+              className="h-10 rounded-lg border-[#E5E7EB] bg-[#F8FAFC] font-mono text-sm"
             />
           </div>
 
@@ -513,7 +543,7 @@ export function VendorNewApplicationPortal() {
               type="date"
               value={dateOfBirth}
               onChange={(e) => setDateOfBirth(e.target.value)}
-              className="h-10 rounded-lg border-[#94A3B8] bg-[#F8FAFC] text-sm"
+              className="h-10 rounded-lg border-[#E5E7EB] bg-[#F8FAFC] text-sm"
             />
           </div>
           <div className="space-y-1">
@@ -524,7 +554,7 @@ export function VendorNewApplicationPortal() {
               aria-label="Gender"
               value={gender}
               onChange={(e) => setGender(e.target.value)}
-              className="h-10 w-full rounded-lg border border-[#94A3B8] bg-[#F8FAFC] px-3 text-sm text-[#0F172A]"
+              className="h-10 w-full rounded-lg border border-[#E5E7EB] bg-[#F8FAFC] px-3 text-sm text-[#0F172A]"
             >
               <option value="Male">Male</option>
               <option value="Female">Female</option>
@@ -539,7 +569,7 @@ export function VendorNewApplicationPortal() {
               aria-label="Nationality"
               value={nationality}
               onChange={(e) => setNationality(e.target.value)}
-              className="h-10 w-full rounded-lg border border-[#94A3B8] bg-[#F8FAFC] px-3 text-sm text-[#0F172A]"
+              className="h-10 w-full rounded-lg border border-[#E5E7EB] bg-[#F8FAFC] px-3 text-sm text-[#0F172A]"
             >
               <option value="">— Select Country —</option>
               <option value="India">India</option>
@@ -560,7 +590,7 @@ export function VendorNewApplicationPortal() {
               value={studentEmail}
               onChange={(e) => setStudentEmail(e.target.value)}
               placeholder="student@example.com"
-              className="h-10 rounded-lg border-[#94A3B8] bg-[#F8FAFC] text-sm"
+              className="h-10 rounded-lg border-[#E5E7EB] bg-[#F8FAFC] text-sm"
             />
           </div>
           <div className="space-y-1">
@@ -571,7 +601,7 @@ export function VendorNewApplicationPortal() {
               value={primaryContactNo}
               onChange={(e) => setPrimaryContactNo(e.target.value)}
               placeholder="+91 98000 00000"
-              className="h-10 rounded-lg border-[#94A3B8] bg-[#F8FAFC] text-sm"
+              className="h-10 rounded-lg border-[#E5E7EB] bg-[#F8FAFC] text-sm"
             />
           </div>
           <div className="space-y-1">
@@ -582,7 +612,7 @@ export function VendorNewApplicationPortal() {
               value={secondaryContactNo}
               onChange={(e) => setSecondaryContactNo(e.target.value)}
               placeholder="Guardian / alternate phone"
-              className="h-10 rounded-lg border-[#94A3B8] bg-[#F8FAFC] text-sm"
+              className="h-10 rounded-lg border-[#E5E7EB] bg-[#F8FAFC] text-sm"
             />
           </div>
 
@@ -594,15 +624,15 @@ export function VendorNewApplicationPortal() {
               value={permanentAddress}
               onChange={(e) => setPermanentAddress(e.target.value)}
               placeholder="Street address, city, state/province, postal code, country"
-              className="h-10 rounded-lg border-[#94A3B8] bg-[#F8FAFC] text-sm"
+              className="h-10 rounded-lg border-[#E5E7EB] bg-[#F8FAFC] text-sm"
             />
           </div>
         </div>
       </section>
 
       {/* 2. Academic Background & Qualifications */}
-      <section className="rounded-xl border border-[#CBD5E1] bg-white overflow-hidden shadow-[0_2px_6px_rgba(15,23,42,0.06)]">
-        <div className="flex items-center justify-between border-b border-[#CBD5E1] bg-[#F1F5F9] px-5 py-3.5">
+      <section className="rounded-xl border border-[#E5E7EB] bg-white overflow-hidden">
+        <div className="flex items-center justify-between border-b border-[#E5E7EB] bg-[#F9FAFB] px-5 py-3.5">
           <span className="inline-flex items-center gap-2 text-xs font-bold text-[#0F172A]">
             <GraduationCap className="size-3.5 text-[#1A73E8]" />
             2. Education &amp; English Tests
@@ -621,7 +651,7 @@ export function VendorNewApplicationPortal() {
               value={highestQualification}
               onChange={(e) => setHighestQualification(e.target.value)}
               placeholder="e.g. High School Diploma, Bachelor of Science"
-              className="h-10 rounded-lg border-[#94A3B8] bg-[#F8FAFC] text-sm"
+              className="h-10 rounded-lg border-[#E5E7EB] bg-[#F8FAFC] text-sm"
             />
           </div>
           <div className="space-y-1">
@@ -632,7 +662,7 @@ export function VendorNewApplicationPortal() {
               value={institutionName}
               onChange={(e) => setInstitutionName(e.target.value)}
               placeholder="e.g. National Institute of Technology"
-              className="h-10 rounded-lg border-[#94A3B8] bg-[#F8FAFC] text-sm"
+              className="h-10 rounded-lg border-[#E5E7EB] bg-[#F8FAFC] text-sm"
             />
           </div>
           <div className="space-y-1">
@@ -643,7 +673,7 @@ export function VendorNewApplicationPortal() {
               value={fieldMajor}
               onChange={(e) => setFieldMajor(e.target.value)}
               placeholder="e.g. Science & Mathematics, Commerce"
-              className="h-10 rounded-lg border-[#94A3B8] bg-[#F8FAFC] text-sm"
+              className="h-10 rounded-lg border-[#E5E7EB] bg-[#F8FAFC] text-sm"
             />
           </div>
 
@@ -655,7 +685,7 @@ export function VendorNewApplicationPortal() {
               value={yearOfPassing}
               onChange={(e) => setYearOfPassing(e.target.value)}
               placeholder="e.g. 2025"
-              className="h-10 rounded-lg border-[#94A3B8] bg-[#F8FAFC] text-sm"
+              className="h-10 rounded-lg border-[#E5E7EB] bg-[#F8FAFC] text-sm"
             />
           </div>
           <div className="space-y-1">
@@ -666,7 +696,7 @@ export function VendorNewApplicationPortal() {
               value={marksScore}
               onChange={(e) => setMarksScore(e.target.value)}
               placeholder="e.g. 82.5% or 3.6/4.0 CGPA"
-              className="h-10 rounded-lg border-[#94A3B8] bg-[#F8FAFC] text-sm"
+              className="h-10 rounded-lg border-[#E5E7EB] bg-[#F8FAFC] text-sm"
             />
           </div>
           <div className="space-y-1">
@@ -681,7 +711,7 @@ export function VendorNewApplicationPortal() {
                   e.target.value as typeof englishTestType
                 )
               }
-              className="h-10 w-full rounded-lg border border-[#94A3B8] bg-[#F8FAFC] px-3 text-sm text-[#0F172A]"
+              className="h-10 w-full rounded-lg border border-[#E5E7EB] bg-[#F8FAFC] px-3 text-sm text-[#0F172A]"
             >
               <option value="">— Select Test —</option>
               <option value="IELTS">IELTS (Academic / UKVI / General)</option>
@@ -710,7 +740,7 @@ export function VendorNewApplicationPortal() {
                       ? "e.g. IELTS booked for Jan 2027"
                       : "e.g. Overall score / breakdown"
                   }
-                  className="h-10 rounded-lg border-[#94A3B8] bg-[#F8FAFC] text-sm"
+                  className="h-10 rounded-lg border-[#E5E7EB] bg-[#F8FAFC] text-sm"
                 />
               </div>
             )}
@@ -737,7 +767,7 @@ export function VendorNewApplicationPortal() {
                     onChange={(e) =>
                       setIeltsVariant(e.target.value as typeof ieltsVariant)
                     }
-                    className="h-9 w-full rounded-md border border-[#94A3B8] bg-[#F8FAFC] px-2.5 text-xs text-[#111111]"
+                    className="h-9 w-full rounded-md border border-[#E5E7EB] bg-[#F8FAFC] px-2.5 text-xs text-[#111111]"
                   >
                     <option value="Academic">IELTS Academic</option>
                     <option value="UKVI">IELTS for UKVI</option>
@@ -753,7 +783,7 @@ export function VendorNewApplicationPortal() {
                     value={ieltsOverall}
                     onChange={(e) => setIeltsOverall(e.target.value)}
                     placeholder="e.g. 7.0"
-                    className="h-10 rounded-lg border-[#94A3B8] bg-[#F8FAFC] font-mono text-sm"
+                    className="h-10 rounded-lg border-[#E5E7EB] bg-[#F8FAFC] font-mono text-sm"
                   />
                 </div>
 
@@ -765,7 +795,7 @@ export function VendorNewApplicationPortal() {
                     value={ieltsTrfNumber}
                     onChange={(e) => setIeltsTrfNumber(e.target.value)}
                     placeholder="e.g. 25IN123456AB"
-                    className="h-10 rounded-lg border-[#94A3B8] bg-[#F8FAFC] font-mono text-sm"
+                    className="h-10 rounded-lg border-[#E5E7EB] bg-[#F8FAFC] font-mono text-sm"
                   />
                 </div>
 
@@ -777,7 +807,7 @@ export function VendorNewApplicationPortal() {
                     type="date"
                     value={ieltsTestDate}
                     onChange={(e) => setIeltsTestDate(e.target.value)}
-                    className="h-10 rounded-lg border-[#94A3B8] bg-[#F8FAFC] text-sm"
+                    className="h-10 rounded-lg border-[#E5E7EB] bg-[#F8FAFC] text-sm"
                   />
                 </div>
               </div>
@@ -791,7 +821,7 @@ export function VendorNewApplicationPortal() {
                     value={ieltsListening}
                     onChange={(e) => setIeltsListening(e.target.value)}
                     placeholder="e.g. 7.5"
-                    className="h-10 rounded-lg border-[#94A3B8] bg-[#F8FAFC] font-mono text-sm"
+                    className="h-10 rounded-lg border-[#E5E7EB] bg-[#F8FAFC] font-mono text-sm"
                   />
                 </div>
                 <div className="space-y-1">
@@ -802,7 +832,7 @@ export function VendorNewApplicationPortal() {
                     value={ieltsReading}
                     onChange={(e) => setIeltsReading(e.target.value)}
                     placeholder="e.g. 7.0"
-                    className="h-10 rounded-lg border-[#94A3B8] bg-[#F8FAFC] font-mono text-sm"
+                    className="h-10 rounded-lg border-[#E5E7EB] bg-[#F8FAFC] font-mono text-sm"
                   />
                 </div>
                 <div className="space-y-1">
@@ -813,7 +843,7 @@ export function VendorNewApplicationPortal() {
                     value={ieltsWriting}
                     onChange={(e) => setIeltsWriting(e.target.value)}
                     placeholder="e.g. 6.5"
-                    className="h-10 rounded-lg border-[#94A3B8] bg-[#F8FAFC] font-mono text-sm"
+                    className="h-10 rounded-lg border-[#E5E7EB] bg-[#F8FAFC] font-mono text-sm"
                   />
                 </div>
                 <div className="space-y-1">
@@ -824,7 +854,7 @@ export function VendorNewApplicationPortal() {
                     value={ieltsSpeaking}
                     onChange={(e) => setIeltsSpeaking(e.target.value)}
                     placeholder="e.g. 7.0"
-                    className="h-10 rounded-lg border-[#94A3B8] bg-[#F8FAFC] font-mono text-sm"
+                    className="h-10 rounded-lg border-[#E5E7EB] bg-[#F8FAFC] font-mono text-sm"
                   />
                 </div>
               </div>
@@ -839,15 +869,15 @@ export function VendorNewApplicationPortal() {
               value={academicNotes}
               onChange={(e) => setAcademicNotes(e.target.value)}
               placeholder="Mention any academic achievements, extracurriculars, or explanation of study gaps..."
-              className="min-h-16 rounded-md border-[#94A3B8] bg-[#F8FAFC] text-xs"
+              className="min-h-16 rounded-md border-[#E5E7EB] bg-[#F8FAFC] text-xs"
             />
           </div>
         </div>
       </section>
 
       {/* 3. University &amp; Course */}
-      <section className="rounded-xl border border-[#CBD5E1] bg-white overflow-hidden shadow-[0_2px_6px_rgba(15,23,42,0.06)]">
-        <div className="flex items-center justify-between border-b border-[#CBD5E1] bg-[#F1F5F9] px-5 py-3.5">
+      <section className="rounded-xl border border-[#E5E7EB] bg-white overflow-hidden">
+        <div className="flex items-center justify-between border-b border-[#E5E7EB] bg-[#F9FAFB] px-5 py-3.5">
           <span className="inline-flex items-center gap-2 text-xs font-bold text-[#0F172A]">
             <Building2 className="size-3.5 text-[#1A73E8]" />
             3. University &amp; Course
@@ -866,7 +896,7 @@ export function VendorNewApplicationPortal() {
               aria-label="Preferred partner university"
               value={universityId}
               onChange={(e) => handleUniversityChange(e.target.value)}
-              className="h-10 w-full rounded-lg border border-[#94A3B8] bg-[#F8FAFC] px-3 text-sm text-[#0F172A]"
+              className="h-10 w-full rounded-lg border border-[#E5E7EB] bg-[#F8FAFC] px-3 text-sm text-[#0F172A]"
             >
               <option value="">— Select University —</option>
               {PARTNER_UNIVERSITIES.map((uni) => (
@@ -892,7 +922,7 @@ export function VendorNewApplicationPortal() {
                 setStudyLevel(e.target.value);
                 setCatalogCourse("");
               }}
-              className="h-9 w-full rounded-md border border-[#94A3B8] bg-[#F8FAFC] px-3 text-xs text-[#111111] disabled:bg-[#F9FAFB] disabled:text-[#9CA3AF]"
+              className="h-9 w-full rounded-md border border-[#E5E7EB] bg-[#F8FAFC] px-3 text-xs text-[#111111] disabled:bg-[#F9FAFB] disabled:text-[#9CA3AF]"
             >
               <option value="">
                 {selectedUniversity
@@ -923,7 +953,7 @@ export function VendorNewApplicationPortal() {
                   setCatalogCourse(e.target.value);
                   setCustomCourseTitle(e.target.value);
                 }}
-                className="h-9 rounded-md border border-[#94A3B8] bg-[#F8FAFC] px-2.5 text-xs text-[#111111] disabled:bg-[#F9FAFB] disabled:text-[#9CA3AF]"
+                className="h-9 rounded-md border border-[#E5E7EB] bg-[#F8FAFC] px-2.5 text-xs text-[#111111] disabled:bg-[#F9FAFB] disabled:text-[#9CA3AF]"
               >
                 <option value="">— Select Catalog Course —</option>
                 {availableCourses.map((c) => (
@@ -936,7 +966,7 @@ export function VendorNewApplicationPortal() {
                 value={customCourseTitle}
                 onChange={(e) => setCustomCourseTitle(e.target.value)}
                 placeholder="Course title (e.g. BSc Computer Science)"
-                className="h-10 rounded-lg border-[#94A3B8] bg-[#F8FAFC] text-sm"
+                className="h-10 rounded-lg border-[#E5E7EB] bg-[#F8FAFC] text-sm"
               />
             </div>
             <p className="text-[10px] text-[#475569]">
@@ -953,7 +983,7 @@ export function VendorNewApplicationPortal() {
               disabled={availableIntakes.length === 0}
               value={targetIntake}
               onChange={(e) => setTargetIntake(e.target.value)}
-              className="h-9 w-full rounded-md border border-[#94A3B8] bg-[#F8FAFC] px-3 text-xs text-[#111111] disabled:bg-[#F9FAFB] disabled:text-[#9CA3AF]"
+              className="h-9 w-full rounded-md border border-[#E5E7EB] bg-[#F8FAFC] px-3 text-xs text-[#111111] disabled:bg-[#F9FAFB] disabled:text-[#9CA3AF]"
             >
               <option value="">— Select Intake —</option>
               {availableIntakes.map((intake) => (
@@ -975,15 +1005,15 @@ export function VendorNewApplicationPortal() {
               value={specialRequests}
               onChange={(e) => setSpecialRequests(e.target.value)}
               placeholder="Scholarship requests, accommodation preferences, or specific notes for university admissions..."
-              className="h-10 rounded-lg border-[#94A3B8] bg-[#F8FAFC] text-sm"
+              className="h-10 rounded-lg border-[#E5E7EB] bg-[#F8FAFC] text-sm"
             />
           </div>
         </div>
       </section>
 
       {/* 4. Upload Documents */}
-      <section className="rounded-xl border border-[#CBD5E1] bg-white overflow-hidden shadow-[0_2px_6px_rgba(15,23,42,0.06)]">
-        <div className="flex items-center justify-between border-b border-[#CBD5E1] bg-[#F1F5F9] px-5 py-3.5">
+      <section className="rounded-xl border border-[#E5E7EB] bg-white overflow-hidden">
+        <div className="flex items-center justify-between border-b border-[#E5E7EB] bg-[#F9FAFB] px-5 py-3.5">
           <span className="inline-flex items-center gap-2 text-xs font-bold text-[#0F172A]">
             <FolderOpen className="size-3.5 text-[#1A73E8]" />
             4. Upload Documents
@@ -995,7 +1025,7 @@ export function VendorNewApplicationPortal() {
 
         <div className="p-5 space-y-5">
           {/* Active Requirements Checklist */}
-          <div className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-3.5 flex flex-wrap items-center justify-between gap-2">
+          <div className="rounded-xl border border-[#E5E7EB] bg-[#F8FAFC] p-3.5 flex flex-wrap items-center justify-between gap-2">
             <div className="space-y-2">
               <p className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0F172A]">
                 <FileCheck className="size-3.5 text-[#1A73E8]" />
@@ -1006,7 +1036,7 @@ export function VendorNewApplicationPortal() {
                   className={
                     slotFiles.passport
                       ? "inline-flex items-center gap-1 rounded-full bg-[#1A73E8] px-2.5 py-1 font-medium text-white"
-                      : "inline-flex items-center gap-1 rounded-full border border-[#CBD5E1] bg-white px-2.5 py-1 font-medium text-[#334155]"
+                      : "inline-flex items-center gap-1 rounded-full border border-[#E5E7EB] bg-white px-2.5 py-1 font-medium text-[#334155]"
                   }
                 >
                   <Check className="size-3" />
@@ -1016,7 +1046,7 @@ export function VendorNewApplicationPortal() {
                   className={
                     slotFiles.aadhaar
                       ? "inline-flex items-center gap-1 rounded-full bg-[#1A73E8] px-2.5 py-1 font-medium text-white"
-                      : "inline-flex items-center gap-1 rounded-full border border-[#CBD5E1] bg-white px-2.5 py-1 text-[#475569]"
+                      : "inline-flex items-center gap-1 rounded-full border border-[#E5E7EB] bg-white px-2.5 py-1 text-[#475569]"
                   }
                 >
                   Aadhaar Card (Optional)
@@ -1026,7 +1056,7 @@ export function VendorNewApplicationPortal() {
                     className={
                       slotFiles.english
                         ? "inline-flex items-center gap-1 rounded-full bg-[#1A73E8] px-2.5 py-1 font-medium text-white"
-                        : "inline-flex items-center gap-1 rounded-full border border-[#CBD5E1] bg-white px-2.5 py-1 font-medium text-[#334155]"
+                        : "inline-flex items-center gap-1 rounded-full border border-[#E5E7EB] bg-white px-2.5 py-1 font-medium text-[#334155]"
                     }
                   >
                     <Check className="size-3" />
@@ -1050,7 +1080,7 @@ export function VendorNewApplicationPortal() {
                 <label className="block text-[13px] font-medium text-[#1E293B]">
                   Passport Copy *
                 </label>
-                <div className="flex h-9 items-center gap-2 rounded-md border border-[#94A3B8] bg-[#F8FAFC] px-2.5 text-xs">
+                <div className="flex h-9 items-center gap-2 rounded-md border border-[#E5E7EB] bg-[#F8FAFC] px-2.5 text-xs">
                   <label className="cursor-pointer rounded border border-[#D1D5DB] bg-[#F3F4F6] px-2 py-0.5 text-[11px] font-medium text-[#111111] hover:bg-[#E5E7EB]">
                     Choose File
                     <input
@@ -1076,7 +1106,7 @@ export function VendorNewApplicationPortal() {
                     OPTIONAL
                   </span>
                 </label>
-                <div className="flex h-9 items-center gap-2 rounded-md border border-[#94A3B8] bg-[#F8FAFC] px-2.5 text-xs">
+                <div className="flex h-9 items-center gap-2 rounded-md border border-[#E5E7EB] bg-[#F8FAFC] px-2.5 text-xs">
                   <label className="cursor-pointer rounded border border-[#D1D5DB] bg-[#F3F4F6] px-2 py-0.5 text-[11px] font-medium text-[#111111] hover:bg-[#E5E7EB]">
                     Choose File
                     <input
@@ -1119,7 +1149,7 @@ export function VendorNewApplicationPortal() {
                     <label className="block text-[13px] font-medium text-[#1E293B]">
                       {labelText}
                     </label>
-                    <div className="flex h-9 items-center gap-2 rounded-md border border-[#94A3B8] bg-[#F8FAFC] px-2.5 text-xs">
+                    <div className="flex h-9 items-center gap-2 rounded-md border border-[#E5E7EB] bg-[#F8FAFC] px-2.5 text-xs">
                       <label className="shrink-0 cursor-pointer rounded border border-[#D1D5DB] bg-[#F3F4F6] px-2 py-0.5 text-[11px] font-medium text-[#111111] hover:bg-[#E5E7EB]">
                         Choose File
                         <input
@@ -1196,7 +1226,7 @@ export function VendorNewApplicationPortal() {
           </div>
 
           {/* Google Drive Folder Link */}
-          <div className="space-y-1.5 border-t border-[#E2E8F0] pt-4">
+          <div className="space-y-1.5 border-t border-[#E5E7EB] pt-4">
             <label className="block text-xs font-medium text-[#334155]">
               Google Drive Folder Link (Optional)
             </label>
@@ -1205,7 +1235,7 @@ export function VendorNewApplicationPortal() {
               value={referenceLink}
               onChange={(e) => setReferenceLink(e.target.value)}
               placeholder="https://drive.google.com/drive/folders/... (auto-linked if left blank)"
-              className="h-9 rounded-lg border-[#CBD5E1] text-xs"
+              className="h-9 rounded-lg border-[#E5E7EB] text-xs"
             />
             <p className="text-xs text-[#475569]">
               Uploaded documents are viewable directly inside the CRM and through this shared Google Drive folder for Super Admin, Operations, and Universities.
@@ -1219,7 +1249,7 @@ export function VendorNewApplicationPortal() {
         <button
           type="button"
           onClick={() => handleSave("Draft")}
-          className="inline-flex h-9 items-center rounded-lg border border-[#CBD5E1] bg-white px-4 text-xs font-medium text-[#334155] hover:bg-[#F8FAFC] cursor-pointer"
+          className="inline-flex h-9 items-center rounded-lg border border-[#E5E7EB] bg-white px-4 text-xs font-medium text-[#334155] hover:bg-[#F8FAFC] cursor-pointer"
         >
           <Save className="mr-1.5 size-3.5" />
           Save Draft

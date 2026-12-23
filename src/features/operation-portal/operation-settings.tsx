@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { CheckCircle2, Mail, Settings, ShieldCheck } from "lucide-react";
+import { CheckCircle2, Mail, ShieldCheck } from "lucide-react";
 import { useRoleContext } from "@/features/authentication/role-context";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -14,13 +14,12 @@ export function OperationSettingsPortal() {
 
   return (
     <div className="space-y-6">
-      <div className="rounded-2xl border border-[#CBD5E1] bg-white px-6 py-5 shadow-[0_2px_6px_rgba(15,23,42,0.05)]">
-        <h1 className="inline-flex items-center gap-2 text-xl font-bold text-[#0F172A]">
-          <Settings className="size-5 text-[#0F766E]" />
-          Operational Settings
+      <div>
+        <h1 className="text-xl font-semibold tracking-tight text-[#111827]">
+          Settings
         </h1>
-        <p className="mt-1 text-sm text-[#475569]">
-          Your Operations profile, verification checklist rules, and email preferences.
+        <p className="mt-0.5 text-sm text-[#6B7280]">
+          Operations profile, verification checklist rules, and email preferences.
         </p>
       </div>
 
@@ -31,7 +30,7 @@ export function OperationSettingsPortal() {
         </div>
       )}
 
-      <div className="rounded-2xl border border-[#CBD5E1] bg-white p-6 shadow-[0_2px_6px_rgba(15,23,42,0.05)] flex flex-wrap items-center justify-between gap-4">
+      <div className="rounded-xl border border-[#E5E7EB] bg-white p-6 flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-4">
           <Avatar className="size-12">
             <AvatarFallback className="bg-[#0F766E] text-sm font-bold text-white">
@@ -59,11 +58,11 @@ export function OperationSettingsPortal() {
         </span>
       </div>
 
-      <div className="rounded-2xl border border-[#CBD5E1] bg-white p-6 shadow-[0_2px_6px_rgba(15,23,42,0.05)] space-y-4">
+      <div className="rounded-xl border border-[#E5E7EB] bg-white p-6 space-y-4">
         <h3 className="text-base font-semibold text-[#0F172A]">
           Verification &amp; Notification Preferences
         </h3>
-        <label className="flex items-center justify-between gap-4 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-4 cursor-pointer">
+        <label className="flex items-center justify-between gap-4 rounded-xl border border-[#E5E7EB] bg-[#F8FAFC] p-4 cursor-pointer">
           <div>
             <p className="text-sm font-semibold text-[#0F172A]">
               Require passport &amp; English check before forwarding
@@ -80,7 +79,7 @@ export function OperationSettingsPortal() {
           />
         </label>
 
-        <label className="flex items-center justify-between gap-4 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-4 cursor-pointer">
+        <label className="flex items-center justify-between gap-4 rounded-xl border border-[#E5E7EB] bg-[#F8FAFC] p-4 cursor-pointer">
           <div>
             <p className="text-sm font-semibold text-[#0F172A]">
               Copy Central Audit on outgoing follow-up emails

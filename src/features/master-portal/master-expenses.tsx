@@ -1,13 +1,12 @@
 "use client";
 
-import React, { useState } from "react";
-import Link from "next/link";
+import React, { useMemo, useState } from "react";
 import {
   CheckCircle2,
   Download,
-  FilePlus2,
   Plus,
   Receipt,
+  Trash2,
 } from "lucide-react";
 import { useCrmStore } from "@/features/crm-store/crm-store";
 import type { MasterExpenseRecord } from "@/features/crm-store/crm-types";
@@ -21,20 +20,25 @@ import { Input } from "@/components/ui/input";
 import { cn } from "cn";
 
 export function MasterExpensesPortal() {
-  const { expenses, addExpense } = useCrmStore();
+  const { expenses, addExpense, updateExpenseStatus, deleteExpense } =
+    useCrmStore();
+
+  const [categoryFilter, setCategoryFilter] = useState<
+    "ALL" | MasterExpenseRecord["category"]
+  >("ALL");
   const [addOpen, setAddOpen] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
 
   const [date, setDate] = useState("2026-12-20");
   const [particular, setParticular] = useState("");
   const [category, setCategory] =
-    useState<MasterExpenseRecord["category"]>("Institution Payout");
+    useState<MasterExpenseRecord["category"]>("Operating Expense");
   const [amount, setAmount] = useState("");
   const [status, setStatus] = useState<"Pending" | "Paid">("Pending");
   const [invoiceRef, setInvoiceRef] = useState("");
 
-  const totalPending = expenses
-    .filter((e) => e.status === "Pending")
+  const operatingTotal = expenses
+    .filter((e) => e.category === "Operating Expense")
     .reduce((s, e) => s + e.amount, 0);
   const institutionTotal = expenses
     .filter((e) => e.category === "Institution Payout")
@@ -42,6 +46,11 @@ export function MasterExpensesPortal() {
   const subVendorTotal = expenses
     .filter((e) => e.category === "Sub Vendor Payout")
     .reduce((s, e) => s + e.amount, 0);
+
+  const filteredExpenses = useMemo(() => {
+    if (categoryFilter === "ALL") return expenses;
+    return expenses.filter((e) => e.category === categoryFilter);
+  }, [expenses, categoryFilter]);
 
   function handleAddExpense(e: React.FormEvent) {
     e.preventDefault();
@@ -58,7 +67,7 @@ export function MasterExpensesPortal() {
       invoiceRef: invoiceRef.trim() || undefined,
     });
     setNotice(
-      `Expense "${created.particular}" (₹${created.amount.toLocaleString("en-IN")}) recorded under ${created.category}.`
+      `Recorded "${created.particular}" (₹${created.amount.toLocaleString("en-IN")}) under ${created.category}.`
     );
     setParticular("");
     setAmount("");
@@ -67,7 +76,7 @@ export function MasterExpensesPortal() {
   }
 
   function handleExportCsv() {
-    const header = "Date,Particular,Category,Amount,Currency,Status,Invoice Ref";
+    const header = "Date,Particular,Category,Amount,Currency,Status,Reference";
     const rows = expenses.map((e) =>
       [
         e.date,
@@ -92,118 +101,140 @@ export function MasterExpensesPortal() {
 
   return (
     <div className="space-y-6">
-      <div className="rounded-2xl border border-[#CBD5E1] bg-white px-6 py-5 shadow-[0_2px_6px_rgba(15,23,42,0.06)] flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-xl font-bold text-[#0F172A]">
-            Expenses Management
+          <h1 className="text-xl font-semibold tracking-tight text-[#111827]">
+            Expenses &amp; Payouts
           </h1>
-          <p className="mt-1 text-sm text-[#475569]">
-            Track Date, Particular, Amount, and Payout Categories (Institution &amp; Sub Vendor Payouts).
+          <p className="mt-0.5 text-sm text-[#6B7280]">
+            Operating costs, institution fee transfers, and partner payouts.
           </p>
         </div>
+
         <div className="flex flex-wrap items-center gap-2">
           <Button
             type="button"
             variant="outline"
             onClick={handleExportCsv}
-            className="h-9 rounded-lg border-[#CBD5E1] bg-white px-3.5 text-xs font-semibold text-[#1E293B] hover:bg-[#F8FAFC] cursor-pointer"
+            className="h-9 rounded-lg border-[#E5E7EB] bg-white px-3.5 text-xs font-semibold text-[#1E293B] hover:bg-[#F8FAFC] cursor-pointer"
           >
             <Download className="mr-1.5 size-3.5 text-[#6D28D9]" />
-            Report (CSV)
+            Export CSV
           </Button>
-          <Link
-            href="/admin/payments"
-            className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[#CBD5E1] bg-white px-3.5 text-xs font-semibold text-[#1E293B] hover:bg-[#F8FAFC]"
-          >
-            <FilePlus2 className="size-3.5 text-[#16A34A]" />
-            Add Invoice
-          </Link>
           <Button
             type="button"
             onClick={() => setAddOpen(true)}
             className="h-9 rounded-lg bg-[#6D28D9] px-4 text-xs font-semibold text-white hover:bg-[#5B21B6] cursor-pointer"
           >
             <Plus className="mr-1.5 size-4" />
-            Add Expense
+            Add Expense / Payout
           </Button>
         </div>
       </div>
 
       {notice && (
-        <div className="flex items-center gap-2 rounded-xl border border-[#86EFAC] bg-[#DCFCE7] px-4 py-3 text-xs font-semibold text-[#14532D]">
+        <div className="flex items-center gap-2 rounded-xl border border-[#86EFAC] bg-[#DCFCE7] px-4 py-3 text-sm font-medium text-[#14532D]">
           <CheckCircle2 className="size-4 shrink-0" />
           {notice}
         </div>
       )}
 
-      {/* Summary Cards matching Image 2 Expense breakdown */}
-      <section className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <div className="rounded-2xl border border-[#FCD34D] bg-white p-5 shadow-[0_2px_6px_rgba(15,23,42,0.05)]">
-          <p className="text-xs font-semibold text-[#92400E]">Pending (Pnd)</p>
-          <p className="mt-1.5 text-2xl font-bold text-[#92400E] tabular-nums">
-            ₹{totalPending.toLocaleString("en-IN")}
-          </p>
-        </div>
-        <div className="rounded-2xl border border-[#C4B5FD] bg-white p-5 shadow-[0_2px_6px_rgba(15,23,42,0.05)]">
-          <p className="text-xs font-semibold text-[#4C1D95]">
-            Partner Payout · Institution
-          </p>
-          <p className="mt-1.5 text-2xl font-bold text-[#4C1D95] tabular-nums">
-            ₹{institutionTotal.toLocaleString("en-IN")}
-          </p>
-        </div>
-        <div className="rounded-2xl border border-[#DDD6FE] bg-white p-5 shadow-[0_2px_6px_rgba(15,23,42,0.05)]">
-          <p className="text-xs font-semibold text-[#4C1D95]">
-            Partner Payout · Sub Vendor
-          </p>
-          <p className="mt-1.5 text-2xl font-bold text-[#4C1D95] tabular-nums">
-            ₹{subVendorTotal.toLocaleString("en-IN")}
-          </p>
+      {/* Grouped Category Strip */}
+      <section className="rounded-xl border border-[#E5E7EB] bg-white overflow-hidden">
+        <div className="grid grid-cols-1 divide-y divide-[#E5E7EB] sm:grid-cols-3 sm:divide-y-0 sm:divide-x">
+          <div className="px-5 py-4">
+            <p className="text-xs font-medium text-[#6B7280]">Operating Expenses</p>
+            <p className="mt-1.5 text-2xl font-semibold tracking-tight text-[#111827] tabular-nums">
+              ₹{operatingTotal.toLocaleString("en-IN")}
+            </p>
+          </div>
+          <div className="px-5 py-4">
+            <p className="text-xs font-medium text-[#6B7280]">Institution Payouts (Universities)</p>
+            <p className="mt-1.5 text-2xl font-semibold tracking-tight text-[#111827] tabular-nums">
+              ₹{institutionTotal.toLocaleString("en-IN")}
+            </p>
+          </div>
+          <div className="px-5 py-4">
+            <p className="text-xs font-medium text-[#6B7280]">Sub-Vendor Payouts (Partners)</p>
+            <p className="mt-1.5 text-2xl font-semibold tracking-tight text-[#111827] tabular-nums">
+              ₹{subVendorTotal.toLocaleString("en-IN")}
+            </p>
+          </div>
         </div>
       </section>
 
-      {/* Expenses Table (Image 5: Date | Particular | Amount | Invoice Ref) */}
-      <div className="rounded-2xl border border-[#CBD5E1] bg-white shadow-[0_2px_6px_rgba(15,23,42,0.06)] overflow-hidden">
-        <div className="flex items-center justify-between border-b border-[#CBD5E1] bg-[#F1F5F9] px-5 py-3.5">
+      {/* Filter Pills */}
+      <div className="flex flex-wrap items-center gap-2">
+        {(
+          [
+            { key: "ALL", label: `All (${expenses.length})` },
+            { key: "Operating Expense", label: "Operating Expenses" },
+            { key: "Institution Payout", label: "Institution Payouts" },
+            { key: "Sub Vendor Payout", label: "Sub-Vendor Payouts" },
+          ] as const
+        ).map((tab) => (
+          <button
+            key={tab.key}
+            type="button"
+            onClick={() => setCategoryFilter(tab.key)}
+            className={cn(
+              "rounded-full px-4 py-1.5 text-xs font-semibold transition-colors cursor-pointer",
+              categoryFilter === tab.key
+                ? "bg-[#6D28D9] text-white"
+                : "border border-[#E5E7EB] bg-white text-[#334155] hover:bg-[#F8FAFC]"
+            )}
+          >
+            {tab.label}
+          </button>
+        ))}
+      </div>
+
+      {/* Table */}
+      <div className="rounded-xl border border-[#E5E7EB] bg-white overflow-hidden">
+        <div className="flex items-center justify-between border-b border-[#E5E7EB] bg-[#F8FAFC] px-5 py-3.5">
           <h2 className="inline-flex items-center gap-2 text-sm font-bold text-[#0F172A]">
             <Receipt className="size-4 text-[#6D28D9]" />
-            Expense Ledger ({expenses.length})
+            Expense &amp; Payout Entries ({filteredExpenses.length})
           </h2>
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse text-xs sm:text-[13px]">
+          <table className="w-full text-left border-collapse text-sm">
             <thead>
-              <tr className="border-b border-[#CBD5E1] bg-[#F8FAFC] text-xs font-semibold text-[#1E293B]">
-                <th className="px-5 py-3.5">Date</th>
-                <th className="px-5 py-3.5">Particular</th>
-                <th className="px-5 py-3.5">Payout Category</th>
-                <th className="px-5 py-3.5">Amount</th>
-                <th className="px-5 py-3.5">Invoice Ref</th>
-                <th className="px-5 py-3.5 text-right">Status</th>
+              <tr className="border-b border-[#E5E7EB] bg-[#F8FAFC] text-xs font-semibold text-[#475569]">
+                <th className="px-4 py-3.5">Date</th>
+                <th className="px-4 py-3.5">Category</th>
+                <th className="px-4 py-3.5">Particular / Description</th>
+                <th className="px-4 py-3.5">Amount</th>
+                <th className="px-4 py-3.5">Status</th>
+                <th className="px-4 py-3.5 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#E2E8F0]">
-              {expenses.map((exp) => (
-                <tr key={exp.id} className="hover:bg-[#F5F3FF]/40">
-                  <td className="px-5 py-3.5 font-medium text-[#0F172A] whitespace-nowrap">
+            <tbody className="divide-y divide-[#F3F4F6]">
+              {filteredExpenses.map((exp) => (
+                <tr key={exp.id} className="hover:bg-[#F8FAFC]">
+                  <td className="px-4 py-3.5 whitespace-nowrap text-xs font-medium text-[#334155]">
                     {exp.date}
                   </td>
-                  <td className="px-5 py-3.5 font-semibold text-[#0F172A]">
-                    {exp.particular}
-                  </td>
-                  <td className="px-5 py-3.5">
-                    <span className="rounded-full bg-[#F5F3FF] px-2.5 py-0.5 text-xs font-medium text-[#5B21B6]">
+                  <td className="px-4 py-3.5 whitespace-nowrap">
+                    <span className="rounded-full bg-[#F1F5F9] px-2.5 py-0.5 text-xs font-medium text-[#334155]">
                       {exp.category}
                     </span>
                   </td>
-                  <td className="px-5 py-3.5 font-mono font-bold text-[#0F172A] whitespace-nowrap">
+                  <td className="px-4 py-3.5">
+                    <p className="font-semibold text-[#0F172A]">
+                      {exp.particular}
+                    </p>
+                    {exp.invoiceRef && (
+                      <p className="font-mono text-xs text-[#64748B]">
+                        Ref: {exp.invoiceRef}
+                      </p>
+                    )}
+                  </td>
+                  <td className="px-4 py-3.5 font-mono font-bold text-[#0F172A] whitespace-nowrap">
                     ₹{exp.amount.toLocaleString("en-IN")}
                   </td>
-                  <td className="px-5 py-3.5 font-mono text-xs text-[#475569]">
-                    {exp.invoiceRef || "—"}
-                  </td>
-                  <td className="px-5 py-3.5 text-right whitespace-nowrap">
+                  <td className="px-4 py-3.5 whitespace-nowrap">
                     <span
                       className={cn(
                         "rounded-full px-2.5 py-0.5 text-xs font-semibold",
@@ -215,6 +246,35 @@ export function MasterExpensesPortal() {
                       {exp.status}
                     </span>
                   </td>
+                  <td className="px-4 py-3.5 text-right whitespace-nowrap space-x-1.5">
+                    {exp.status === "Pending" && (
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        onClick={() => {
+                          updateExpenseStatus(exp.id, "Paid");
+                          setNotice(`Marked "${exp.particular}" as Paid.`);
+                        }}
+                        className="h-8 rounded-lg border-[#86EFAC] bg-[#ECFDF5] px-2.5 text-xs font-semibold text-[#166534] hover:bg-[#DCFCE7] cursor-pointer"
+                      >
+                        Mark Paid
+                      </Button>
+                    )}
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      aria-label={`Delete ${exp.particular}`}
+                      onClick={() => {
+                        deleteExpense(exp.id);
+                        setNotice(`Removed expense "${exp.particular}".`);
+                      }}
+                      className="h-8 rounded-lg border-[#FCA5A5] px-2.5 text-xs text-[#991B1B] hover:bg-[#FEF2F2] cursor-pointer"
+                    >
+                      <Trash2 className="size-3.5" />
+                    </Button>
+                  </td>
                 </tr>
               ))}
             </tbody>
@@ -224,16 +284,16 @@ export function MasterExpensesPortal() {
 
       {/* Add Expense Dialog */}
       <Dialog open={addOpen} onOpenChange={setAddOpen}>
-        <DialogContent className="sm:max-w-md rounded-2xl border border-[#CBD5E1] bg-white p-0 overflow-hidden shadow-2xl">
-          <div className="border-b border-[#DDD6FE] bg-[#EDE9FE]/60 px-5 py-4">
-            <DialogTitle className="text-sm font-bold text-[#4C1D95]">
-              Add Expense Entry
+        <DialogContent className="sm:max-w-md rounded-xl border border-[#E5E7EB] bg-white p-0 overflow-hidden shadow-2xl">
+          <div className="border-b border-[#E5E7EB] bg-[#F8FAFC] px-6 py-4">
+            <DialogTitle className="text-base font-bold text-[#0F172A]">
+              Add Expense or Payout
             </DialogTitle>
           </div>
-          <form onSubmit={handleAddExpense} className="p-5 space-y-4 text-xs">
+          <form onSubmit={handleAddExpense} className="p-6 space-y-4 text-sm">
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1">
-                <label className="block font-semibold text-[#1E293B]">
+                <label className="block text-xs font-semibold text-[#334155]">
                   Date *
                 </label>
                 <Input
@@ -244,7 +304,7 @@ export function MasterExpensesPortal() {
                 />
               </div>
               <div className="space-y-1">
-                <label className="block font-semibold text-[#1E293B]">
+                <label className="block text-xs font-semibold text-[#334155]">
                   Amount (₹) *
                 </label>
                 <Input
@@ -252,72 +312,75 @@ export function MasterExpensesPortal() {
                   min={1}
                   value={amount}
                   onChange={(e) => setAmount(e.target.value)}
-                  placeholder="24000"
+                  placeholder="15000"
                   required
-                  className="font-mono"
                 />
               </div>
             </div>
 
             <div className="space-y-1">
-              <label className="block font-semibold text-[#1E293B]">
-                Particular *
+              <label className="block text-xs font-semibold text-[#334155]">
+                Category *
+              </label>
+              <select
+                value={category}
+                onChange={(e) =>
+                  setCategory(
+                    e.target.value as MasterExpenseRecord["category"]
+                  )
+                }
+                className="h-10 w-full rounded-xl border border-[#E5E7EB] bg-white px-3 text-sm"
+              >
+                <option value="Operating Expense">
+                  Operating Expense (Office, Travel, Events)
+                </option>
+                <option value="Institution Payout">
+                  Institution Payout (University Transfer)
+                </option>
+                <option value="Sub Vendor Payout">
+                  Sub Vendor Payout (Partner Payout)
+                </option>
+              </select>
+            </div>
+
+            <div className="space-y-1">
+              <label className="block text-xs font-semibold text-[#334155]">
+                Particular / Description *
               </label>
               <Input
                 value={particular}
                 onChange={(e) => setParticular(e.target.value)}
-                placeholder="e.g. Sub-vendor referral payout — South Zone"
+                placeholder="e.g. Education Fair Travel or KTH Fee Remittance"
                 required
               />
             </div>
 
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1">
-                <label className="block font-semibold text-[#1E293B]">
-                  Category *
+                <label className="block text-xs font-semibold text-[#334155]">
+                  Payment Status
                 </label>
                 <select
-                  aria-label="Expense category"
-                  value={category}
-                  onChange={(e) =>
-                    setCategory(
-                      e.target.value as MasterExpenseRecord["category"]
-                    )
-                  }
-                  className="h-9 w-full rounded-lg border border-[#94A3B8] bg-[#F8FAFC] px-2.5 text-xs text-[#0F172A]"
-                >
-                  <option value="Institution Payout">Institution Payout</option>
-                  <option value="Sub Vendor Payout">Sub Vendor Payout</option>
-                  <option value="Operating Expense">Operating Expense</option>
-                </select>
-              </div>
-              <div className="space-y-1">
-                <label className="block font-semibold text-[#1E293B]">
-                  Status
-                </label>
-                <select
-                  aria-label="Expense status"
                   value={status}
                   onChange={(e) =>
                     setStatus(e.target.value as "Pending" | "Paid")
                   }
-                  className="h-9 w-full rounded-lg border border-[#94A3B8] bg-[#F8FAFC] px-2.5 text-xs text-[#0F172A]"
+                  className="h-10 w-full rounded-xl border border-[#E5E7EB] bg-white px-3 text-sm"
                 >
                   <option value="Pending">Pending</option>
                   <option value="Paid">Paid</option>
                 </select>
               </div>
-            </div>
-
-            <div className="space-y-1">
-              <label className="block font-semibold text-[#1E293B]">
-                Invoice Reference (Optional)
-              </label>
-              <Input
-                value={invoiceRef}
-                onChange={(e) => setInvoiceRef(e.target.value)}
-                placeholder="e.g. EXP-26-015"
-              />
+              <div className="space-y-1">
+                <label className="block text-xs font-semibold text-[#334155]">
+                  Reference (Optional)
+                </label>
+                <Input
+                  value={invoiceRef}
+                  onChange={(e) => setInvoiceRef(e.target.value)}
+                  placeholder="Receipt / UTR #"
+                />
+              </div>
             </div>
 
             <div className="flex justify-end gap-2 pt-2">
@@ -325,13 +388,13 @@ export function MasterExpensesPortal() {
                 type="button"
                 variant="outline"
                 onClick={() => setAddOpen(false)}
-                className="h-9 rounded-lg border-[#CBD5E1] text-xs font-semibold cursor-pointer"
+                className="h-9 rounded-lg border-[#E5E7EB] cursor-pointer"
               >
                 Cancel
               </Button>
               <Button
                 type="submit"
-                className="h-9 rounded-lg bg-[#6D28D9] px-4 text-xs font-semibold text-white hover:bg-[#5B21B6] cursor-pointer"
+                className="h-9 rounded-lg bg-[#6D28D9] px-5 font-semibold text-white hover:bg-[#5B21B6] cursor-pointer"
               >
                 Save Expense
               </Button>

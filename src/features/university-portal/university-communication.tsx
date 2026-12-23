@@ -133,14 +133,14 @@ export function UniversityCommunicationPortal() {
 
   return (
     <div className="space-y-6">
-      <div className="rounded-2xl border border-[#CBD5E1] bg-white px-6 py-5 shadow-[0_2px_6px_rgba(15,23,42,0.05)] flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-xl font-bold text-[#0F172A]">Communication</h1>
-          <p className="mt-1 text-sm text-[#475569]">
-            Contact GEA Operations directly about received student applications and decisions.
+          <h1 className="text-xl font-semibold tracking-tight text-[#111827]">Communication</h1>
+          <p className="mt-0.5 text-sm text-[#6B7280]">
+            Contact GEA Operations directly regarding student applications and admission decisions.
           </p>
         </div>
-        <div className="inline-flex rounded-full border border-[#CBD5E1] bg-[#F8FAFC] p-1">
+        <div className="inline-flex rounded-full border border-[#E5E7EB] bg-[#F8FAFC] p-1">
           <button
             type="button"
             onClick={() => setTab("chat")}
@@ -181,9 +181,9 @@ export function UniversityCommunicationPortal() {
       )}
 
       {tab === "chat" ? (
-        <div className="rounded-2xl border border-[#CBD5E1] bg-white shadow-[0_2px_6px_rgba(15,23,42,0.05)] overflow-hidden grid grid-cols-1 md:grid-cols-12 min-h-[460px]">
-          <div className="border-b md:border-b-0 md:border-r border-[#E2E8F0] md:col-span-4 flex flex-col">
-            <div className="flex items-center justify-between border-b border-[#E2E8F0] bg-[#FAF7F0] px-4 py-3.5">
+        <div className="rounded-xl border border-[#E5E7EB] bg-white overflow-hidden grid grid-cols-1 md:grid-cols-12 min-h-[460px]">
+          <div className="border-b md:border-b-0 md:border-r border-[#E5E7EB] md:col-span-4 flex flex-col">
+            <div className="flex items-center justify-between border-b border-[#E5E7EB] bg-[#F9FAFB] px-4 py-3.5">
               <span className="inline-flex items-center gap-2 text-sm font-semibold text-[#0F172A]">
                 <MessageSquare className="size-4 text-[#B45309]" />
                 Conversations
@@ -226,7 +226,7 @@ export function UniversityCommunicationPortal() {
                       "w-full px-4 py-3.5 text-left transition-colors cursor-pointer",
                       activeThread?.id === t.id
                         ? "bg-[#FEF3C7]/70"
-                        : "hover:bg-[#FAF7F0]"
+                        : "hover:bg-[#F9FAFB]"
                     )}
                   >
                     <p className="text-sm font-semibold text-[#0F172A] truncate">
@@ -244,7 +244,7 @@ export function UniversityCommunicationPortal() {
           <div className="md:col-span-8 flex flex-col">
             {activeThread ? (
               <>
-                <div className="border-b border-[#E2E8F0] px-5 py-3.5">
+                <div className="border-b border-[#E5E7EB] px-5 py-3.5">
                   <p className="text-sm font-semibold text-[#0F172A]">
                     {activeThread.subject}
                   </p>
@@ -252,7 +252,7 @@ export function UniversityCommunicationPortal() {
                     {activeThread.recipient} · {activeThread.channel}
                   </p>
                 </div>
-                <div className="flex-1 overflow-y-auto p-5 space-y-3 bg-[#FAF7F0]/40">
+                <div className="flex-1 overflow-y-auto p-5 space-y-3 bg-[#F9FAFB]">
                   {activeThread.messages.map((m) => (
                     <div
                       key={m.id}
@@ -260,7 +260,7 @@ export function UniversityCommunicationPortal() {
                         "max-w-lg rounded-xl border px-4 py-3 text-sm",
                         m.senderRole === "university"
                           ? "ml-auto border-[#B45309] bg-[#B45309] text-white"
-                          : "border-[#E2E8F0] bg-white text-[#0F172A]"
+                          : "border-[#E5E7EB] bg-white text-[#0F172A]"
                       )}
                     >
                       <div className="mb-1 flex items-center justify-between gap-4 text-xs opacity-80">
@@ -273,7 +273,7 @@ export function UniversityCommunicationPortal() {
                 </div>
                 <form
                   onSubmit={handleReply}
-                  className="border-t border-[#E2E8F0] bg-white p-3 flex items-center gap-2"
+                  className="border-t border-[#E5E7EB] bg-white p-3 flex items-center gap-2"
                 >
                   <Input
                     value={replyText}
@@ -299,14 +299,14 @@ export function UniversityCommunicationPortal() {
         </div>
       ) : (
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-          <div className="rounded-2xl border border-[#CBD5E1] bg-white shadow-[0_2px_6px_rgba(15,23,42,0.05)] lg:col-span-7 overflow-hidden">
-            <div className="border-b border-[#E2E8F0] bg-[#FAF7F0] px-5 py-3.5">
+          <div className="rounded-xl border border-[#E5E7EB] bg-white lg:col-span-7 overflow-hidden">
+            <div className="border-b border-[#E5E7EB] bg-[#F9FAFB] px-5 py-3.5">
               <h2 className="inline-flex items-center gap-2 text-sm font-semibold text-[#0F172A]">
                 <Mail className="size-4 text-[#B45309]" />
                 University Email History ({universityMails.length})
               </h2>
             </div>
-            <div className="divide-y divide-[#E2E8F0]">
+            <div className="divide-y divide-[#F3F4F6]">
               {universityMails.length === 0 ? (
                 <div className="p-8 text-center text-sm text-[#475569]">
                   No email updates exchanged with GEA Operations yet.
@@ -334,7 +334,7 @@ export function UniversityCommunicationPortal() {
 
           <form
             onSubmit={handleSendEmail}
-            className="rounded-2xl border border-[#CBD5E1] bg-white p-5 shadow-[0_2px_6px_rgba(15,23,42,0.05)] lg:col-span-5 space-y-4 self-start"
+            className="rounded-xl border border-[#E5E7EB] bg-white p-5 lg:col-span-5 space-y-4 self-start"
           >
             <h3 className="text-base font-semibold text-[#0F172A]">
               Email GEA Operations
@@ -346,7 +346,7 @@ export function UniversityCommunicationPortal() {
               <select
                 value={appId}
                 onChange={(e) => setAppId(e.target.value)}
-                className="h-10 w-full rounded-xl border border-[#CBD5E1] bg-white px-3 text-sm text-[#0F172A]"
+                className="h-10 w-full rounded-xl border border-[#E5E7EB] bg-white px-3 text-sm text-[#0F172A]"
               >
                 <option value="">General Admissions Inquiry</option>
                 {visibleApplications.map((a) => (

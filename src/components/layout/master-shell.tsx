@@ -2,7 +2,6 @@
 
 import React, { useCallback } from "react";
 import {
-  Activity,
   BarChart3,
   Building2,
   CreditCard,
@@ -15,7 +14,6 @@ import {
   Receipt,
   Settings,
   Shield,
-  Users,
 } from "lucide-react";
 import { useRoleContext } from "@/features/authentication/role-context";
 import { useCrmStore } from "@/features/crm-store/crm-store";
@@ -27,14 +25,12 @@ import {
 
 const MASTER_PRIMARY_ITEMS: WorkspaceNavItem[] = [
   { label: "Dashboard", href: "/admin/dashboard", icon: LayoutDashboard },
-  { label: "Activity Centre", href: "/admin/activity", icon: Activity },
   {
     label: "Partners",
     href: "/admin/vendors",
     icon: Building2,
     matchPrefixes: ["/admin/vendors"],
   },
-  { label: "Students", href: "/admin/students", icon: Users },
   { label: "Applications", href: "/admin/applications", icon: FileCheck2 },
   { label: "Invoices & Payments", href: "/admin/payments", icon: CreditCard },
   { label: "Commission", href: "/admin/commissions", icon: Percent },

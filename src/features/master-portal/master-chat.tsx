@@ -76,9 +76,9 @@ export function MasterChatPortal() {
   }
 
   return (
-    <div className="rounded-2xl border border-[#CBD5E1] bg-white shadow-[0_2px_6px_rgba(15,23,42,0.06)] overflow-hidden grid grid-cols-1 md:grid-cols-12 min-h-[540px]">
-      <div className="border-b md:border-b-0 md:border-r border-[#CBD5E1] md:col-span-4 flex flex-col">
-        <div className="flex items-center justify-between border-b border-[#CBD5E1] bg-[#F1F5F9] px-4 py-3.5">
+    <div className="rounded-xl border border-[#E5E7EB] bg-white overflow-hidden grid grid-cols-1 md:grid-cols-12 min-h-[540px]">
+      <div className="border-b md:border-b-0 md:border-r border-[#E5E7EB] md:col-span-4 flex flex-col">
+        <div className="flex items-center justify-between border-b border-[#E5E7EB] bg-[#F1F5F9] px-4 py-3.5">
           <div className="flex items-center gap-2 text-sm font-bold text-[#0F172A]">
             <MessageSquare className="size-4 text-[#6D28D9]" />
             Central Chat (GChat)
@@ -94,7 +94,7 @@ export function MasterChatPortal() {
           </Button>
         </div>
 
-        <div className="border-b border-[#E2E8F0] p-3">
+        <div className="border-b border-[#E5E7EB] p-3">
           <div className="relative">
             <Search className="pointer-events-none absolute top-1/2 left-3 size-3.5 -translate-y-1/2 text-[#475569]" />
             <Input
@@ -106,7 +106,7 @@ export function MasterChatPortal() {
           </div>
         </div>
 
-        <div className="flex-1 overflow-y-auto divide-y divide-[#E2E8F0]">
+        <div className="flex-1 overflow-y-auto divide-y divide-[#F3F4F6]">
           {filtered.map((t) => (
             <button
               key={t.id}
@@ -139,7 +139,7 @@ export function MasterChatPortal() {
       <div className="md:col-span-8 flex flex-col">
         {activeThread ? (
           <>
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#CBD5E1] bg-[#F8FAFC] px-5 py-3.5">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E5E7EB] bg-[#F8FAFC] px-5 py-3.5">
               <div>
                 <p className="text-sm font-bold text-[#0F172A]">
                   {activeThread.subject}
@@ -163,7 +163,7 @@ export function MasterChatPortal() {
                       "max-w-lg rounded-xl border px-4 py-3 text-xs shadow-2xs",
                       isMasterSide
                         ? "ml-auto border-[#6D28D9] bg-[#6D28D9] text-white"
-                        : "border-[#CBD5E1] bg-white text-[#0F172A]"
+                        : "border-[#E5E7EB] bg-white text-[#0F172A]"
                     )}
                   >
                     <div className="mb-1 flex items-center justify-between gap-4 text-[10px] opacity-80">
@@ -180,7 +180,7 @@ export function MasterChatPortal() {
 
             <form
               onSubmit={handleReply}
-              className="border-t border-[#CBD5E1] bg-white p-3 flex items-center gap-2"
+              className="border-t border-[#E5E7EB] bg-white p-3 flex items-center gap-2"
             >
               <Input
                 value={replyText}
@@ -201,7 +201,7 @@ export function MasterChatPortal() {
       </div>
 
       <Dialog open={newOpen} onOpenChange={setNewOpen}>
-        <DialogContent className="sm:max-w-md rounded-2xl border border-[#CBD5E1] bg-white p-0 overflow-hidden shadow-2xl">
+        <DialogContent className="sm:max-w-md rounded-xl border border-[#E5E7EB] bg-white p-0 overflow-hidden shadow-2xl">
           <div className="border-b border-[#DDD6FE] bg-[#EDE9FE]/60 px-5 py-3.5">
             <DialogTitle className="text-sm font-bold text-[#4C1D95]">
               Start Partner / Central Conversation
@@ -254,7 +254,7 @@ export function MasterChatPortal() {
                 type="button"
                 variant="outline"
                 onClick={() => setNewOpen(false)}
-                className="h-9 rounded-lg border-[#CBD5E1] text-xs font-semibold cursor-pointer"
+                className="h-9 rounded-lg border-[#E5E7EB] text-xs font-semibold cursor-pointer"
               >
                 Cancel
               </Button>

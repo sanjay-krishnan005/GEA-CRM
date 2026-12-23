@@ -58,19 +58,6 @@ export const ROLE_PERMISSIONS: Record<UserRole, RolePermissions> = {
     canViewFullAuditLogs: false,
     isReadOnly: false,
   },
-  read_master: {
-    canCreateVendors: false,
-    canCreateReviewers: false,
-    canAssignReviewers: false,
-    canViewVendorIdentity: true,
-    canViewReviewerIdentity: true,
-    canViewOriginalDocuments: true,
-    canViewPaymentRecords: true,
-    canSubmitApplications: false,
-    canIssueVerificationDecision: false,
-    canViewFullAuditLogs: true,
-    isReadOnly: true,
-  },
   vendor: {
     canCreateVendors: false,
     canCreateReviewers: false,
@@ -81,19 +68,6 @@ export const ROLE_PERMISSIONS: Record<UserRole, RolePermissions> = {
     canViewPaymentRecords: true,
     canSubmitApplications: true,
     canIssueVerificationDecision: false,
-    canViewFullAuditLogs: false,
-    isReadOnly: false,
-  },
-  c_verification: {
-    canCreateVendors: false,
-    canCreateReviewers: false,
-    canAssignReviewers: false,
-    canViewVendorIdentity: false,
-    canViewReviewerIdentity: true,
-    canViewOriginalDocuments: false,
-    canViewPaymentRecords: false,
-    canSubmitApplications: false,
-    canIssueVerificationDecision: true,
     canViewFullAuditLogs: false,
     isReadOnly: false,
   },
@@ -186,11 +160,7 @@ export function getVisibleReviewerLabel(
   assignedReviewerName?: string
 ): string {
   if (!assignedReviewerName) return "Assigned Automatically on Submit";
-  if (
-    role === "master_admin" ||
-    role === "read_master" ||
-    role === "c_verification"
-  ) {
+  if (role === "master_admin") {
     return assignedReviewerName;
   }
   return "Independent Verification Team";

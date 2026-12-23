@@ -2,9 +2,7 @@ export type UserRole =
   | "master_admin"
   | "operation"
   | "university"
-  | "read_master"
-  | "vendor"
-  | "c_verification";
+  | "vendor";
 
 export type ApplicationType =
   | "Company Registration"

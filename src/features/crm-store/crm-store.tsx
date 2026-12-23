@@ -64,6 +64,7 @@ interface PersistedCrmState {
 
 export interface CreateApplicationInput {
   status: CrmStudentApplication["status"];
+  applyingAgentName?: string;
   firstName: string;
   lastName: string;
   passportNumber: string;
@@ -107,10 +108,21 @@ interface CrmStoreContextValue {
     input: Omit<PartnerRecord, "id" | "partnerCode">
   ) => PartnerRecord;
   updatePartner: (partnerId: string, patch: Partial<PartnerRecord>) => void;
+  deletePartner: (partnerId: string) => void;
   vendorProfile: VendorPortalProfile;
   updateVendorProfile: (patch: Partial<VendorPortalProfile>) => void;
   applications: CrmStudentApplication[];
   addApplication: (input: CreateApplicationInput) => CrmStudentApplication;
+  resubmitPartnerApplication: (
+    applicationId: string,
+    extraDocs?: Array<{
+      slotKey: string;
+      label: string;
+      fileName: string;
+      sizeLabel: string;
+      previewUrl?: string;
+    }>
+  ) => void;
   updateApplicationStage: (
     applicationId: string,
     patch: Partial<
@@ -128,6 +140,8 @@ interface CrmStoreContextValue {
     invoicePdfName: string;
     invoicePdfUrl?: string;
     applicationId?: string;
+    partnerId?: string;
+    subVendorName?: string;
     amountReceivedFromStudent?: number;
     currency?: string;
     receiptFileName?: string;
@@ -149,6 +163,8 @@ interface CrmStoreContextValue {
   ) => void;
   expenses: MasterExpenseRecord[];
   addExpense: (input: Omit<MasterExpenseRecord, "id">) => MasterExpenseRecord;
+  updateExpenseStatus: (expenseId: string, status: "Pending" | "Paid") => void;
+  deleteExpense: (expenseId: string) => void;
   incomes: MasterIncomeRecord[];
   mailLogs: MailTrackEntry[];
   sendMailWithCopy: (input: {
@@ -189,6 +205,7 @@ interface CrmStoreContextValue {
     followUpDate: string;
   }) => OperationFollowUpNote | null;
   toggleOperationNoteStatus: (noteId: string) => void;
+  deleteOperationNote: (noteId: string) => void;
   updateDocumentVerification: (
     applicationId: string,
     documentId: string,
@@ -219,8 +236,11 @@ interface CrmStoreContextValue {
   auditLogs: AuditTrailEntry[];
   countries: MasterCountry[];
   addCountry: (input: Omit<MasterCountry, "id">) => MasterCountry;
+  toggleCountryActive: (countryId: string) => void;
+  deleteCountry: (countryId: string) => void;
   masterCourses: MasterCourse[];
   addMasterCourse: (input: Omit<MasterCourse, "id">) => MasterCourse;
+  deleteMasterCourse: (courseId: string) => void;
 }
 
 const CrmStoreContext = createContext<CrmStoreContextValue | null>(null);
@@ -453,6 +473,32 @@ export function CrmStoreProvider({ children }: { children: React.ReactNode }) {
     return created;
   }
 
+  function toggleCountryActive(countryId: string) {
+    setCountries((prev) => {
+      const next = prev.map((c) =>
+        c.id === countryId ? { ...c, active: !c.active } : c
+      );
+      persist({ countries: next });
+      return next;
+    });
+  }
+
+  function deleteCountry(countryId: string) {
+    setCountries((prev) => {
+      const next = prev.filter((c) => c.id !== countryId);
+      persist({ countries: next });
+      return next;
+    });
+  }
+
+  function deleteMasterCourse(courseId: string) {
+    setMasterCourses((prev) => {
+      const next = prev.filter((c) => c.id !== courseId);
+      persist({ masterCourses: next });
+      return next;
+    });
+  }
+
   const activePartner =
     partners.find((p) => p.partnerCode === vendorProfile.partnerCode) ??
     partners[0];
@@ -507,6 +553,26 @@ export function CrmStoreProvider({ children }: { children: React.ReactNode }) {
     }
   }
 
+  function deletePartner(partnerId: string) {
+    const existing = partners.find((p) => p.id === partnerId);
+    setPartners((prev) => {
+      if (prev.length <= 1) return prev;
+      const next = prev.filter((p) => p.id !== partnerId);
+      persist({ partners: next });
+      return next;
+    });
+    if (existing) {
+      logAudit({
+        actorName: "Bhavesh Patel",
+        actorRole: "Super Admin",
+        action: "Removed education partner",
+        targetType: "Partner",
+        targetRef: existing.partnerCode,
+        summary: `Deleted partner ${existing.name} (${existing.partnerCode})`,
+      });
+    }
+  }
+
   function updateVendorProfile(patch: Partial<VendorPortalProfile>) {
     setVendorProfile((prev) => {
       const next = { ...prev, ...patch };
@@ -548,6 +614,7 @@ export function CrmStoreProvider({ children }: { children: React.ReactNode }) {
       partnerId: activePartner.id,
       partnerCode,
       vendorName: vendorProfile.vendorName,
+      applyingAgentName: input.applyingAgentName?.trim() || undefined,
       createdAt: nowIso,
       updatedAt: nowIso,
       status: input.status,
@@ -676,6 +743,81 @@ export function CrmStoreProvider({ children }: { children: React.ReactNode }) {
     }
   }
 
+  function resubmitPartnerApplication(
+    applicationId: string,
+    extraDocs: Array<{
+      slotKey: string;
+      label: string;
+      fileName: string;
+      sizeLabel: string;
+      previewUrl?: string;
+    }> = []
+  ) {
+    const targetApp = applications.find((a) => a.id === applicationId);
+    if (!targetApp) return;
+
+    const nowIso = new Date().toISOString();
+    const addedDocs: SingleEntryDocument[] = extraDocs.map((doc, i) => ({
+      id: `doc-${Date.now()}-${i}`,
+      slotKey: doc.slotKey,
+      label: doc.label,
+      fileName: doc.fileName,
+      sizeLabel: doc.sizeLabel,
+      previewUrl: doc.previewUrl,
+      sha256Hash: generateSimulatedSha256(doc.fileName, doc.sizeLabel),
+      storageKey: `vault/${targetApp.appRef}/${doc.slotKey}_${doc.fileName}`,
+      uploadedByRole: "vendor",
+      uploadedAt: nowIso,
+      verifiedByOps: false,
+      sharedWithUniversity: false,
+    }));
+
+    setApplications((prev) => {
+      const next = prev.map((app) =>
+        app.id === applicationId
+          ? {
+              ...app,
+              status: "Pending Verification" as const,
+              workflowStage: "Super Admin & Operation" as const,
+              documents: [...app.documents, ...addedDocs],
+              updatedAt: nowIso,
+            }
+          : app
+      );
+      persist({ applications: next });
+      return next;
+    });
+
+    logAudit({
+      actorName: vendorProfile.fullName,
+      actorRole: "Vendor",
+      action: targetApp.status === "Draft" ? "Submitted draft application" : "Resubmitted corrected application",
+      targetType: "Application",
+      targetRef: targetApp.appRef,
+      summary: `${targetApp.firstName} ${targetApp.lastName} (${addedDocs.length} new file(s))`,
+    });
+
+    emitNotification({
+      title: `Updated Application — ${targetApp.appRef}`,
+      message: `${targetApp.vendorName} submitted updates for ${targetApp.firstName} ${targetApp.lastName}.`,
+      appRef: targetApp.appRef,
+      targetRoles: ["master_admin", "operation"],
+      href: "/operation/applications",
+    });
+
+    sendMailWithCopy({
+      applicationId: targetApp.id,
+      appRef: targetApp.appRef,
+      fromRole: "Vendor",
+      fromEmail: vendorProfile.vendorEmail,
+      toRole: "Central (Super Admin & Operation)",
+      toEmail: "operations@gea-sk.com",
+      subject: `[${targetApp.appRef}] Partner Submitted Update — ${targetApp.firstName} ${targetApp.lastName}`,
+      bodyPreview: `${targetApp.vendorName} submitted the application for Operations verification.`,
+      ccCentral: true,
+    });
+  }
+
   function addStudentInvoice(input: {
     invoiceDate: string;
     particular: string;
@@ -683,6 +825,8 @@ export function CrmStoreProvider({ children }: { children: React.ReactNode }) {
     invoicePdfName: string;
     invoicePdfUrl?: string;
     applicationId?: string;
+    partnerId?: string;
+    subVendorName?: string;
     amountReceivedFromStudent?: number;
     currency?: string;
     receiptFileName?: string;
@@ -691,10 +835,15 @@ export function CrmStoreProvider({ children }: { children: React.ReactNode }) {
     const app = input.applicationId
       ? applications.find((a) => a.id === input.applicationId)
       : undefined;
+    const chosenPartner = input.partnerId
+      ? partners.find((pt) => pt.id === input.partnerId)
+      : app
+        ? partners.find((pt) => pt.id === app.partnerId)
+        : undefined;
 
     const seq = String(invoices.length + 1).padStart(4, "0");
     const nowIso = new Date().toISOString();
-    const received = input.amountReceivedFromStudent ?? input.amountInvoiced;
+    const received = input.amountReceivedFromStudent ?? 0;
     const created: StudentInvoiceRecord = {
       id: `inv-${Date.now()}`,
       invoiceNumber: `INV-26-${seq}`,
@@ -702,9 +851,10 @@ export function CrmStoreProvider({ children }: { children: React.ReactNode }) {
       applicationId: app?.id,
       appRef: app?.appRef,
       studentName: app ? `${app.firstName} ${app.lastName}` : undefined,
-      partnerId: app?.partnerId ?? activePartner.id,
-      partnerCode: app?.partnerCode ?? activePartner.partnerCode,
-      vendorName: app?.vendorName ?? vendorProfile.vendorName,
+      partnerId: chosenPartner?.id ?? app?.partnerId ?? activePartner.id,
+      partnerCode: chosenPartner?.partnerCode ?? app?.partnerCode ?? activePartner.partnerCode,
+      vendorName: chosenPartner?.name ?? app?.vendorName ?? vendorProfile.vendorName,
+      subVendorName: input.subVendorName?.trim() || undefined,
       particular: input.particular,
       amountInvoiced: input.amountInvoiced,
       amountReceivedFromStudent: received,
@@ -841,6 +991,33 @@ export function CrmStoreProvider({ children }: { children: React.ReactNode }) {
       summary: `${created.particular} (${created.currency} ${created.amount.toLocaleString("en-IN")})`,
     });
     return created;
+  }
+
+  function updateExpenseStatus(expenseId: string, status: "Pending" | "Paid") {
+    const existing = expenses.find((e) => e.id === expenseId);
+    setExpenses((prev) => {
+      const next = prev.map((e) => (e.id === expenseId ? { ...e, status } : e));
+      persist({ expenses: next });
+      return next;
+    });
+    if (existing) {
+      logAudit({
+        actorName: "Bhavesh Patel",
+        actorRole: "Super Admin",
+        action: `Marked expense ${status}`,
+        targetType: "MasterData",
+        targetRef: existing.category,
+        summary: `${existing.particular} marked ${status}`,
+      });
+    }
+  }
+
+  function deleteExpense(expenseId: string) {
+    setExpenses((prev) => {
+      const next = prev.filter((e) => e.id !== expenseId);
+      persist({ expenses: next });
+      return next;
+    });
   }
 
   function sendMailWithCopy(input: {
@@ -1008,6 +1185,14 @@ export function CrmStoreProvider({ children }: { children: React.ReactNode }) {
             }
           : n
       );
+      persist({ operationNotes: next });
+      return next;
+    });
+  }
+
+  function deleteOperationNote(noteId: string) {
+    setOperationNotes((prev) => {
+      const next = prev.filter((n) => n.id !== noteId);
       persist({ operationNotes: next });
       return next;
     });
@@ -1254,10 +1439,12 @@ export function CrmStoreProvider({ children }: { children: React.ReactNode }) {
         activePartner,
         addPartner,
         updatePartner,
+        deletePartner,
         vendorProfile,
         updateVendorProfile,
         applications,
         addApplication,
+        resubmitPartnerApplication,
         updateApplicationStage,
         invoices,
         addStudentInvoice,
@@ -1266,6 +1453,8 @@ export function CrmStoreProvider({ children }: { children: React.ReactNode }) {
         updateCommissionStage,
         expenses,
         addExpense,
+        updateExpenseStatus,
+        deleteExpense,
         incomes,
         mailLogs,
         sendMailWithCopy,
@@ -1276,6 +1465,7 @@ export function CrmStoreProvider({ children }: { children: React.ReactNode }) {
         operationNotes,
         addOperationNote,
         toggleOperationNoteStatus,
+        deleteOperationNote,
         updateDocumentVerification,
         issueUniversityDecision,
         confirmStudentEnrolment,
@@ -1286,8 +1476,11 @@ export function CrmStoreProvider({ children }: { children: React.ReactNode }) {
         auditLogs,
         countries,
         addCountry,
+        toggleCountryActive,
+        deleteCountry,
         masterCourses,
         addMasterCourse,
+        deleteMasterCourse,
       }}
     >
       {children}

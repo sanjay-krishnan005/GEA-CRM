@@ -72,6 +72,10 @@ export function OperationCommunicationPortal() {
     e.preventDefault();
     if (!subject.trim() || !body.trim()) return;
     const app = applications.find((a) => a.id === appId);
+    const partnerEmail =
+      partners.find((p) => p.id === app?.partnerId)?.email ??
+      partners[0]?.email ??
+      "partner@gea-sk.com";
     sendMailWithCopy({
       applicationId: app?.id,
       appRef: app?.appRef,
@@ -79,9 +83,7 @@ export function OperationCommunicationPortal() {
       fromEmail: "operations@gea-sk.com",
       toRole,
       toEmail:
-        toRole === "University"
-          ? "admissions@kth.se"
-          : "infofewwel@gmail.com",
+        toRole === "University" ? "admissions@kth.se" : partnerEmail,
       subject: subject.trim(),
       bodyPreview: body.trim(),
       ccCentral: true,
@@ -95,14 +97,14 @@ export function OperationCommunicationPortal() {
 
   return (
     <div className="space-y-6">
-      <div className="rounded-2xl border border-[#CBD5E1] bg-white px-6 py-5 shadow-[0_2px_6px_rgba(15,23,42,0.05)] flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-xl font-bold text-[#0F172A]">Communication</h1>
-          <p className="mt-1 text-sm text-[#475569]">
-            Message partners and university admissions teams or send tracked emails.
+          <h1 className="text-xl font-semibold tracking-tight text-[#111827]">Communication</h1>
+          <p className="mt-0.5 text-sm text-[#6B7280]">
+            Message partners and university admissions desks or send tracked emails.
           </p>
         </div>
-        <div className="inline-flex rounded-full border border-[#CBD5E1] bg-[#F8FAFC] p-1">
+        <div className="inline-flex rounded-full border border-[#E5E7EB] bg-[#F8FAFC] p-1">
           <button
             type="button"
             onClick={() => setTab("chat")}
@@ -138,9 +140,9 @@ export function OperationCommunicationPortal() {
       )}
 
       {tab === "chat" ? (
-        <div className="rounded-2xl border border-[#CBD5E1] bg-white shadow-[0_2px_6px_rgba(15,23,42,0.05)] overflow-hidden grid grid-cols-1 md:grid-cols-12 min-h-[480px]">
-          <div className="border-b md:border-b-0 md:border-r border-[#E2E8F0] md:col-span-4 flex flex-col">
-            <div className="flex items-center justify-between border-b border-[#E2E8F0] bg-[#F8FAFC] px-4 py-3.5">
+        <div className="rounded-xl border border-[#E5E7EB] bg-white overflow-hidden grid grid-cols-1 md:grid-cols-12 min-h-[480px]">
+          <div className="border-b md:border-b-0 md:border-r border-[#E5E7EB] md:col-span-4 flex flex-col">
+            <div className="flex items-center justify-between border-b border-[#E5E7EB] bg-[#F8FAFC] px-4 py-3.5">
               <span className="inline-flex items-center gap-2 text-sm font-semibold text-[#0F172A]">
                 <MessageSquare className="size-4 text-[#0F766E]" />
                 Conversations
@@ -183,7 +185,7 @@ export function OperationCommunicationPortal() {
           <div className="md:col-span-8 flex flex-col">
             {activeThread ? (
               <>
-                <div className="border-b border-[#E2E8F0] px-5 py-3.5">
+                <div className="border-b border-[#E5E7EB] px-5 py-3.5">
                   <p className="text-sm font-semibold text-[#0F172A]">
                     {activeThread.subject}
                   </p>
@@ -199,7 +201,7 @@ export function OperationCommunicationPortal() {
                         "max-w-lg rounded-xl border px-4 py-3 text-sm",
                         m.senderRole === "operation"
                           ? "ml-auto border-[#0F766E] bg-[#0F766E] text-white"
-                          : "border-[#E2E8F0] bg-white text-[#0F172A]"
+                          : "border-[#E5E7EB] bg-white text-[#0F172A]"
                       )}
                     >
                       <div className="mb-1 flex items-center justify-between gap-4 text-xs opacity-80">
@@ -212,7 +214,7 @@ export function OperationCommunicationPortal() {
                 </div>
                 <form
                   onSubmit={handleReply}
-                  className="border-t border-[#E2E8F0] bg-white p-3 flex items-center gap-2"
+                  className="border-t border-[#E5E7EB] bg-white p-3 flex items-center gap-2"
                 >
                   <Input
                     value={replyText}
@@ -238,14 +240,14 @@ export function OperationCommunicationPortal() {
         </div>
       ) : (
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-          <div className="rounded-2xl border border-[#CBD5E1] bg-white shadow-[0_2px_6px_rgba(15,23,42,0.05)] lg:col-span-7 overflow-hidden">
-            <div className="border-b border-[#E2E8F0] bg-[#F8FAFC] px-5 py-3.5">
+          <div className="rounded-xl border border-[#E5E7EB] bg-white lg:col-span-7 overflow-hidden">
+            <div className="border-b border-[#E5E7EB] bg-[#F8FAFC] px-5 py-3.5">
               <h2 className="inline-flex items-center gap-2 text-sm font-semibold text-[#0F172A]">
                 <Mail className="size-4 text-[#0F766E]" />
                 Email History ({mailLogs.length})
               </h2>
             </div>
-            <div className="divide-y divide-[#E2E8F0]">
+            <div className="divide-y divide-[#F3F4F6]">
               {mailLogs.map((m) => (
                 <div key={m.id} className="p-4 space-y-1">
                   <div className="flex flex-wrap items-center justify-between gap-2">
@@ -267,7 +269,7 @@ export function OperationCommunicationPortal() {
 
           <form
             onSubmit={handleSendEmail}
-            className="rounded-2xl border border-[#CBD5E1] bg-white p-5 shadow-[0_2px_6px_rgba(15,23,42,0.05)] lg:col-span-5 space-y-4 self-start"
+            className="rounded-xl border border-[#E5E7EB] bg-white p-5 lg:col-span-5 space-y-4 self-start"
           >
             <h3 className="text-base font-semibold text-[#0F172A]">
               Send Email Update

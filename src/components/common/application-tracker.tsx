@@ -58,23 +58,6 @@ export function getNextRequiredAction(
     }
   }
 
-  if (role === "read_master") {
-    switch (status) {
-      case "Draft":
-        return "Vendor draft";
-      case "Submitted":
-        return "Awaiting assignment";
-      case "Under Review":
-        return "In verification";
-      case "Awaiting Clarification":
-        return "Vendor clarifying";
-      case "Approved":
-        return "Approved";
-      case "Rejected":
-        return "Rejected";
-    }
-  }
-
   switch (status) {
     case "Submitted":
     case "Under Review":

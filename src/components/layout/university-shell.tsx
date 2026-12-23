@@ -7,16 +7,17 @@ import {
   FileCheck2,
   GraduationCap,
   LayoutDashboard,
+  MessageSquare,
+  Settings,
 } from "lucide-react";
 import { useRoleContext } from "@/features/authentication/role-context";
 import { useCrmStore } from "@/features/crm-store/crm-store";
+import { isUniversityVisibleApplication } from "@/features/university-portal/university-visibility";
 import {
   WorkspaceShell,
   type WorkspaceNavItem,
   type WorkspaceSearchHit,
 } from "@/components/layout/workspace-shell";
-
-import { MessageSquare, Settings } from "lucide-react";
 
 const UNIVERSITY_NAV_ITEMS: WorkspaceNavItem[] = [
   { label: "Dashboard", href: "/university/dashboard", icon: LayoutDashboard },
@@ -52,7 +53,7 @@ export function UniversityShell({ children }: { children: React.ReactNode }) {
   const { applications } = useCrmStore();
 
   const universityVisibleApps = useMemo(
-    () => applications.filter((a) => a.status !== "Draft"),
+    () => applications.filter(isUniversityVisibleApplication),
     [applications]
   );
 

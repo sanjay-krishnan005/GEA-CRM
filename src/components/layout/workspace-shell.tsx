@@ -55,6 +55,7 @@ interface RoleTheme {
   accentBg: string;
   accentHover: string;
   accentText: string;
+  topBarBorder: string;
   softBg: string;
   softBorder: string;
   softText: string;
@@ -70,12 +71,13 @@ export const CONSOLE_THEMES: Record<ConsoleRoleKey, RoleTheme> = {
     accentBg: "bg-[#6D28D9]",
     accentHover: "hover:bg-[#5B21B6]",
     accentText: "text-[#6D28D9]",
-    softBg: "bg-[#F3E8FF]",
+    topBarBorder: "border-t-2 border-t-[#6D28D9]",
+    softBg: "bg-[#F5F3FF]",
     softBorder: "border-[#DDD6FE]",
     softText: "text-[#5B21B6]",
-    canvasBg: "bg-[#EDEAF6]",
-    sidebarBg: "bg-[#F6F4FB]",
-    sidebarHover: "hover:bg-[#E7E1F6]",
+    canvasBg: "bg-[#F8FAFC]",
+    sidebarBg: "bg-white",
+    sidebarHover: "hover:bg-[#F3F4F6]",
     searchFocusBorder: "focus-visible:border-[#6D28D9]",
     badgeLabel: "Super Admin",
   },
@@ -83,12 +85,13 @@ export const CONSOLE_THEMES: Record<ConsoleRoleKey, RoleTheme> = {
     accentBg: "bg-[#1A73E8]",
     accentHover: "hover:bg-[#1557B0]",
     accentText: "text-[#1A73E8]",
+    topBarBorder: "border-t-2 border-t-[#1A73E8]",
     softBg: "bg-[#E8F0FE]",
-    softBorder: "border-[#BFDBFE]",
-    softText: "text-[#1967D2]",
-    canvasBg: "bg-[#E5ECF4]",
-    sidebarBg: "bg-[#F2F6FC]",
-    sidebarHover: "hover:bg-[#DBEAFE]/70",
+    softBorder: "border-[#D2E3FC]",
+    softText: "text-[#174EA6]",
+    canvasBg: "bg-[#F8FAFC]",
+    sidebarBg: "bg-white",
+    sidebarHover: "hover:bg-[#F3F4F6]",
     searchFocusBorder: "focus-visible:border-[#1A73E8]",
     badgeLabel: "Partner",
   },
@@ -96,25 +99,27 @@ export const CONSOLE_THEMES: Record<ConsoleRoleKey, RoleTheme> = {
     accentBg: "bg-[#0F766E]",
     accentHover: "hover:bg-[#115E59]",
     accentText: "text-[#0F766E]",
-    softBg: "bg-[#CCFBF1]",
-    softBorder: "border-[#99F6E4]",
-    softText: "text-[#0F766E]",
-    canvasBg: "bg-[#E3F0EE]",
-    sidebarBg: "bg-[#F2FAF8]",
-    sidebarHover: "hover:bg-[#D4EEE9]",
+    topBarBorder: "border-t-2 border-t-[#0F766E]",
+    softBg: "bg-[#ECFDF5]",
+    softBorder: "border-[#A7F3D0]",
+    softText: "text-[#065F46]",
+    canvasBg: "bg-[#F8FAFC]",
+    sidebarBg: "bg-white",
+    sidebarHover: "hover:bg-[#F3F4F6]",
     searchFocusBorder: "focus-visible:border-[#0F766E]",
     badgeLabel: "Operations",
   },
   university: {
-    accentBg: "bg-[#B45309]",
-    accentHover: "hover:bg-[#92400E]",
-    accentText: "text-[#B45309]",
-    softBg: "bg-[#FEF3C7]",
+    accentBg: "bg-[#9A5B13]",
+    accentHover: "hover:bg-[#7C470D]",
+    accentText: "text-[#9A5B13]",
+    topBarBorder: "border-t-2 border-t-[#B45309]",
+    softBg: "bg-[#FFFBEB]",
     softBorder: "border-[#FDE68A]",
     softText: "text-[#92400E]",
-    canvasBg: "bg-[#F4EFE3]",
-    sidebarBg: "bg-[#FAF7F0]",
-    sidebarHover: "hover:bg-[#EFE6D2]",
+    canvasBg: "bg-[#F8FAFC]",
+    sidebarBg: "bg-white",
+    sidebarHover: "hover:bg-[#F3F4F6]",
     searchFocusBorder: "focus-visible:border-[#B45309]",
     badgeLabel: "University",
   },
@@ -159,35 +164,45 @@ function SidebarNav({
   return (
     <div
       className={cn(
-        "flex h-full flex-col border-r border-[#CBD5E1] text-[#0F172A] select-none",
-        theme.sidebarBg
+        "flex h-full flex-col border-r border-[#E5E7EB] text-[#111827] select-none",
+        theme.sidebarBg,
+        theme.topBarBorder
       )}
     >
       {/* Brand Header */}
-      <div className="flex h-14 items-center gap-2.5 border-b border-[#CBD5E1] bg-white px-4">
-        <div
-          className={cn(
-            "flex size-8 items-center justify-center rounded-xl text-white shadow-2xs",
-            theme.accentBg
-          )}
-        >
-          <BrandIcon className="size-4" />
-        </div>
+      <div className="flex h-14 items-center justify-between gap-2 border-b border-[#E5E7EB] px-4">
         <Link
           href={dashboardHref}
           onClick={onNavigate}
-          className="text-sm font-semibold tracking-tight text-[#0F172A]"
+          className="flex items-center gap-2.5 min-w-0"
         >
-          GEA-SK{" "}
-          <span className={cn("text-xs font-semibold", theme.accentText)}>
-            {theme.badgeLabel}
+          <div
+            className={cn(
+              "flex size-7 items-center justify-center rounded-lg text-white shrink-0",
+              theme.accentBg
+            )}
+          >
+            <BrandIcon className="size-3.5" />
+          </div>
+          <span className="text-sm font-semibold tracking-tight text-[#111827] truncate">
+            GEA-SK
           </span>
         </Link>
+        <span
+          className={cn(
+            "rounded-md border px-2 py-0.5 text-[11px] font-medium shrink-0",
+            theme.softBg,
+            theme.softBorder,
+            theme.softText
+          )}
+        >
+          {theme.badgeLabel}
+        </span>
       </div>
 
-      {/* Gmail-Style Navigation Pills */}
-      <div className="flex-1 overflow-y-auto px-3 py-4 space-y-5">
-        <nav className="space-y-1">
+      {/* Clean Workspace Navigation */}
+      <div className="flex-1 overflow-y-auto px-2.5 py-3.5 space-y-5">
+        <nav className="space-y-0.5">
           {primaryItems.map((item) => {
             const Icon = item.icon;
             const active = isItemActive(item);
@@ -197,11 +212,11 @@ function SidebarNav({
                 href={item.href}
                 onClick={onNavigate}
                 className={cn(
-                  "flex items-center gap-3 rounded-full px-3.5 py-2.5 text-[13.5px] transition-colors",
+                  "flex items-center gap-2.5 rounded-lg px-3 py-2 text-[13px] transition-colors",
                   active
-                    ? cn(theme.accentBg, "font-semibold text-white shadow-xs")
+                    ? cn(theme.softBg, theme.softText, "font-semibold")
                     : cn(
-                        "font-medium text-[#1E293B] hover:text-[#0F172A]",
+                        "font-medium text-[#4B5563] hover:text-[#111827]",
                         theme.sidebarHover
                       )
                 )}
@@ -209,7 +224,7 @@ function SidebarNav({
                 <Icon
                   className={cn(
                     "size-4 shrink-0",
-                    active ? "text-white" : "text-[#475569]"
+                    active ? theme.accentText : "text-[#6B7280]"
                   )}
                 />
                 <span className="truncate">{item.label}</span>
@@ -219,8 +234,8 @@ function SidebarNav({
         </nav>
 
         {secondaryItems.length > 0 && (
-          <div className="border-t border-[#E2E8F0] pt-3 space-y-1">
-            <p className="px-3.5 pb-1 text-xs font-medium text-[#64748B]">
+          <div className="border-t border-[#F3F4F6] pt-3 space-y-0.5">
+            <p className="px-3 pb-1 text-[11px] font-medium text-[#9CA3AF]">
               More
             </p>
             {secondaryItems.map((item) => {
@@ -232,11 +247,11 @@ function SidebarNav({
                   href={item.href}
                   onClick={onNavigate}
                   className={cn(
-                    "flex items-center gap-3 rounded-full px-3.5 py-2 text-[13px] transition-colors",
+                    "flex items-center gap-2.5 rounded-lg px-3 py-2 text-[13px] transition-colors",
                     active
                       ? cn(theme.softBg, theme.softText, "font-semibold")
                       : cn(
-                          "font-medium text-[#334155] hover:text-[#0F172A]",
+                          "font-medium text-[#4B5563] hover:text-[#111827]",
                           theme.sidebarHover
                         )
                   )}
@@ -244,7 +259,7 @@ function SidebarNav({
                   <Icon
                     className={cn(
                       "size-4 shrink-0",
-                      active ? theme.accentText : "text-[#475569]"
+                      active ? theme.accentText : "text-[#6B7280]"
                     )}
                   />
                   <span className="truncate">{item.label}</span>
@@ -255,10 +270,10 @@ function SidebarNav({
         )}
       </div>
 
-      {/* Console Footer Badge */}
-      <div className="border-t border-[#CBD5E1] bg-white px-4 py-3 text-xs">
-        <p className="font-semibold text-[#0F172A]">{footerTitle}</p>
-        <p className="mt-0.5 text-xs text-[#475569]">{footerSubtitle}</p>
+      {/* Quiet Workspace Footer */}
+      <div className="border-t border-[#E5E7EB] px-4 py-3 text-xs">
+        <p className="font-medium text-[#111827] truncate">{footerTitle}</p>
+        <p className="mt-0.5 text-[11px] text-[#6B7280] truncate">{footerSubtitle}</p>
       </div>
     </div>
   );
@@ -331,7 +346,7 @@ export function WorkspaceShell({
   return (
     <div className={cn("min-h-screen flex text-[#0F172A]", theme.canvasBg)}>
       {/* Desktop Left Sidebar */}
-      <aside className={cn("hidden lg:block w-64 shrink-0", theme.sidebarBg)}>
+      <aside className={cn("hidden lg:block w-60 shrink-0", theme.sidebarBg)}>
         <div className="sticky top-0 h-screen">
           <SidebarNav
             role={role}
@@ -348,12 +363,12 @@ export function WorkspaceShell({
       {/* Main Column */}
       <div className="flex flex-1 flex-col min-w-0">
         {/* Gmail-Inspired Clean Top Bar */}
-        <header className="sticky top-0 z-30 flex h-14 items-center justify-between gap-3 border-b border-[#CBD5E1] bg-white px-4 sm:px-6 shadow-xs">
+        <header className={cn("sticky top-0 z-30 flex h-14 items-center justify-between gap-3 border-b border-[#E5E7EB] bg-white px-4 sm:px-6", theme.topBarBorder)}>
           <div className="flex flex-1 items-center gap-2.5 min-w-0">
             <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
               <SheetTrigger
                 aria-label={`Open ${theme.badgeLabel} navigation`}
-                className="inline-flex size-9 items-center justify-center rounded-full border border-[#CBD5E1] bg-[#F8FAFC] text-[#0F172A] hover:bg-[#E2E8F0]/60 lg:hidden cursor-pointer"
+                className="inline-flex size-9 items-center justify-center rounded-lg border border-[#E5E7EB] bg-white text-[#111827] hover:bg-[#F3F4F6] lg:hidden cursor-pointer"
               >
                 <Menu className="size-4" />
               </SheetTrigger>
@@ -384,12 +399,12 @@ export function WorkspaceShell({
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder={searchPlaceholder}
                 className={cn(
-                  "h-9.5 rounded-full border-[#CBD5E1] bg-[#F1F5F9] pl-10 text-sm focus-visible:bg-white",
+                  "h-9 rounded-lg border-[#E5E7EB] bg-[#F3F4F6]/80 pl-10 text-sm focus-visible:bg-white",
                   theme.searchFocusBorder
                 )}
               />
               {searchFocused && searchHits.length > 0 && (
-                <div className="absolute top-11 left-0 z-40 w-full rounded-2xl border border-[#CBD5E1] bg-white py-1.5 shadow-lg">
+                <div className="absolute top-10.5 left-0 z-40 w-full rounded-xl border border-[#E5E7EB] bg-white py-1.5 shadow-md">
                   {searchHits.map((hit, idx) => (
                     <button
                       key={`${hit.href}-${idx}`}
@@ -438,7 +453,7 @@ export function WorkspaceShell({
               </DropdownMenuTrigger>
               <DropdownMenuContent
                 align="end"
-                className="w-80 rounded-2xl border border-[#CBD5E1] bg-white p-0 shadow-xl overflow-hidden"
+                className="w-80 rounded-xl border border-[#E5E7EB] bg-white p-0 shadow-lg overflow-hidden"
               >
                 <div className="flex items-center justify-between border-b border-[#E2E8F0] bg-[#F8FAFC] px-4 py-3">
                   <span className="text-xs font-semibold text-[#0F172A]">

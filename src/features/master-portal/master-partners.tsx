@@ -2,11 +2,14 @@
 
 import React, { useMemo, useState } from "react";
 import {
-  Building,
   Building2,
   CheckCircle2,
+  CreditCard,
   ExternalLink,
-  FileSignature,
+  Eye,
+  GraduationCap,
+  Landmark,
+  Pencil,
   Percent,
   Plus,
   Search,
@@ -14,10 +17,12 @@ import {
 } from "lucide-react";
 import { useCrmStore } from "@/features/crm-store/crm-store";
 import type {
+  CrmStudentApplication,
   PartnerPayoutRule,
   PartnerRecord,
 } from "@/features/crm-store/crm-types";
 import { generatePartnerCode } from "@/features/crm-store/id-generator";
+import { CrmDocumentPreviewButton } from "@/components/common/crm-document-preview";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -33,6 +38,7 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
+import { formatDateShort } from "@/lib/utils/format";
 import { cn } from "cn";
 
 export function MasterPartnersPortal({
@@ -40,12 +46,22 @@ export function MasterPartnersPortal({
 }: {
   defaultOpenAdd?: boolean;
 }) {
-  const { partners, applications, addPartner, updatePartner } = useCrmStore();
+  const {
+    partners,
+    applications,
+    invoices,
+    commissions,
+    addPartner,
+    updatePartner,
+    deletePartner,
+  } = useCrmStore();
+
   const [searchQuery, setSearchQuery] = useState("");
   const [addOpen, setAddOpen] = useState(defaultOpenAdd);
+  const [deleteTarget, setDeleteTarget] = useState<PartnerRecord | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
 
-  // Add Partner form fields (Image 4)
+  // Add Partner fields
   const [name, setName] = useState("");
   const [contactPerson, setContactPerson] = useState("");
   const [email, setEmail] = useState("");
@@ -79,13 +95,13 @@ export function MasterPartnersPortal({
         !q ||
         p.partnerCode.toLowerCase().includes(q) ||
         p.name.toLowerCase().includes(q) ||
+        p.contactPerson.toLowerCase().includes(q) ||
         p.city.toLowerCase().includes(q) ||
-        p.district.toLowerCase().includes(q) ||
         p.country.toLowerCase().includes(q)
     );
   }, [partners, searchQuery]);
 
-  function getPartnerCounts(partnerId: string) {
+  function getPartnerStats(partnerId: string) {
     const list = applications.filter((a) => a.partnerId === partnerId);
     const accepted = list.filter((a) => a.status === "Approved Offers").length;
     const rejected = list.filter((a) => a.status === "Rejected").length;
@@ -95,7 +111,7 @@ export function MasterPartnersPortal({
         a.status === "Resubmit Requested" ||
         a.status === "Verified by GEA-SK"
     ).length;
-    return { accepted, inProcess, rejected };
+    return { total: list.length, accepted, inProcess, rejected };
   }
 
   function handleAddPartner(e: React.FormEvent) {
@@ -139,9 +155,7 @@ export function MasterPartnersPortal({
       ],
     });
 
-    setNotice(
-      `Partner ${created.name} created with auto-generated code ${created.partnerCode}. Bank Details, Agreement & Payout Sheet synced to Vendor Console.`
-    );
+    setNotice(`Added Partner ${created.name} (${created.partnerCode}).`);
     setName("");
     setContactPerson("");
     setEmail("");
@@ -157,23 +171,35 @@ export function MasterPartnersPortal({
     setAddOpen(false);
   }
 
+  function confirmDeletePartner() {
+    if (!deleteTarget) return;
+    if (partners.length <= 1) {
+      setNotice("At least one active partner account must remain.");
+      setDeleteTarget(null);
+      return;
+    }
+    deletePartner(deleteTarget.id);
+    setNotice(
+      `Deleted Partner ${deleteTarget.name} (${deleteTarget.partnerCode}).`
+    );
+    setDeleteTarget(null);
+  }
+
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="rounded-2xl border border-[#CBD5E1] bg-white px-6 py-5 shadow-[0_2px_6px_rgba(15,23,42,0.06)] flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-xl font-bold text-[#0F172A]">
-            Partners Management
-          </h1>
-          <p className="mt-1 text-sm text-[#475569]">
-            Auto-generate Partner Codes, configure Bank Details, Agreements &amp; Payout Sheets (synced live to each Vendor Console), and track application outcomes.
+          <h1 className="text-xl font-semibold tracking-tight text-[#111827]">Partners</h1>
+          <p className="mt-0.5 text-sm text-[#6B7280]">
+            Manage recruitment agencies and open any partner for applications, bank details, invoices, and commissions.
           </p>
         </div>
 
         <Button
           type="button"
           onClick={() => setAddOpen(true)}
-          className="h-9 rounded-lg bg-[#6D28D9] px-4 text-xs font-semibold text-white hover:bg-[#5B21B6] cursor-pointer shrink-0"
+          className="h-9 rounded-lg bg-[#6D28D9] px-3.5 text-sm font-medium text-white hover:bg-[#5B21B6] cursor-pointer shrink-0"
         >
           <Plus className="mr-1.5 size-4" />
           Add Partner
@@ -181,128 +207,189 @@ export function MasterPartnersPortal({
       </div>
 
       {notice && (
-        <div className="flex items-center gap-2 rounded-xl border border-[#86EFAC] bg-[#DCFCE7] px-4 py-3 text-xs font-semibold text-[#14532D]">
+        <div className="flex items-center gap-2 rounded-xl border border-[#86EFAC] bg-[#DCFCE7] px-4 py-3 text-sm font-medium text-[#14532D]">
           <CheckCircle2 className="size-4 shrink-0" />
           {notice}
         </div>
       )}
 
-      {/* Search Bar */}
-      <div className="rounded-2xl border border-[#CBD5E1] bg-white p-4 shadow-[0_2px_6px_rgba(15,23,42,0.05)] flex flex-wrap items-center justify-between gap-3">
+      {/* Search */}
+      <div className="rounded-xl border border-[#E5E7EB] bg-white p-4 flex flex-wrap items-center justify-between gap-3">
         <div className="relative w-full max-w-md">
-          <Search className="pointer-events-none absolute top-1/2 left-3.5 size-3.5 -translate-y-1/2 text-[#475569]" />
+          <Search className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-[#64748B]" />
           <Input
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Filter by Partner Code, Name, District, City, Country..."
-            className="h-9 pl-9 text-xs"
+            placeholder="Search by partner name, code, city, or country..."
+            className="h-10 pl-10 text-sm"
           />
         </div>
-        <span className="text-xs font-semibold text-[#334155]">
-          {filteredPartners.length} Partner{filteredPartners.length === 1 ? "" : "s"}
+        <span className="text-sm font-medium text-[#475569]">
+          {filteredPartners.length} Partner
+          {filteredPartners.length === 1 ? "" : "s"}
         </span>
       </div>
 
-      {/* Partners Table (Image 4: Code | Name | District | City | State | Country | Accepted / In process / Rejected) */}
-      <div className="rounded-2xl border border-[#CBD5E1] bg-white shadow-[0_2px_6px_rgba(15,23,42,0.06)] overflow-hidden">
-        <div className="border-b border-[#CBD5E1] bg-[#F1F5F9] px-5 py-3.5">
-          <h2 className="text-sm font-bold text-[#0F172A]">
-            List of Partners (Auto-Generated Codes)
-          </h2>
-        </div>
-
+      {/* Partners Directory Table */}
+      <div className="rounded-xl border border-[#E5E7EB] bg-white overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse text-xs sm:text-[13px]">
+          <table className="w-full text-left border-collapse text-sm">
             <thead>
-              <tr className="border-b border-[#CBD5E1] bg-[#F8FAFC] text-xs font-semibold text-[#1E293B]">
-                <th className="px-4 py-3.5">Code</th>
-                <th className="px-4 py-3.5">Name</th>
-                <th className="px-4 py-3.5">District / City</th>
-                <th className="px-4 py-3.5">State / Country</th>
-                <th className="px-4 py-3.5">Applications (Accepted / In process / Rejected)</th>
-                <th className="px-4 py-3.5 text-right">Vendor Setup</th>
+              <tr className="border-b border-[#E5E7EB] bg-[#F8FAFC] text-xs font-semibold text-[#475569]">
+                <th className="px-5 py-3.5">Partner Code</th>
+                <th className="px-5 py-3.5">Partner Name &amp; Contact</th>
+                <th className="px-5 py-3.5">Location</th>
+                <th className="px-5 py-3.5">Applications</th>
+                <th className="px-5 py-3.5 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#E2E8F0]">
-              {filteredPartners.map((partner) => {
-                const counts = getPartnerCounts(partner.id);
-                return (
-                  <tr
-                    key={partner.id}
-                    className="hover:bg-[#F5F3FF]/50 transition-colors"
+            <tbody className="divide-y divide-[#F3F4F6]">
+              {filteredPartners.length === 0 ? (
+                <tr>
+                  <td
+                    colSpan={5}
+                    className="px-6 py-10 text-center text-sm text-[#475569]"
                   >
-                    <td className="px-4 py-3.5 font-mono font-bold text-[#5B21B6] whitespace-nowrap">
-                      {partner.partnerCode}
-                    </td>
-                    <td className="px-4 py-3.5">
-                      <p className="font-semibold text-[#0F172A]">
-                        {partner.name}
-                      </p>
-                      <p className="text-xs text-[#475569]">
-                        {partner.contactPerson} · {partner.email}
-                      </p>
-                    </td>
-                    <td className="px-4 py-3.5 text-[#334155]">
-                      {partner.district}, {partner.city}
-                    </td>
-                    <td className="px-4 py-3.5 text-[#334155]">
-                      {partner.state}, {partner.country}
-                    </td>
-                    <td className="px-4 py-3.5">
-                      <div className="flex flex-wrap items-center gap-1.5 text-xs">
-                        <span className="rounded-full bg-[#DCFCE7] px-2.5 py-0.5 font-semibold text-[#166534]">
-                          Accepted: {counts.accepted}
-                        </span>
-                        <span className="rounded-full bg-[#FEF3C7] px-2.5 py-0.5 font-semibold text-[#92400E]">
-                          In process: {counts.inProcess}
-                        </span>
-                        <span className="rounded-full bg-[#FEE2E2] px-2.5 py-0.5 font-semibold text-[#991B1B]">
-                          Rejected: {counts.rejected}
-                        </span>
-                      </div>
-                    </td>
-                    <td className="px-4 py-3.5 text-right whitespace-nowrap">
-                      <PartnerConfigSheet
-                        partner={partner}
-                        counts={counts}
-                        onSave={(patch) => {
-                          updatePartner(partner.id, patch);
-                          setNotice(
-                            `Updated ${partner.name} (${partner.partnerCode}) — synced to Vendor Commission Console.`
-                          );
-                        }}
-                      />
-                    </td>
-                  </tr>
-                );
-              })}
+                    No partners match your search.
+                  </td>
+                </tr>
+              ) : (
+                filteredPartners.map((partner) => {
+                  const stats = getPartnerStats(partner.id);
+                  return (
+                    <tr
+                      key={partner.id}
+                      className="hover:bg-[#F8FAFC] transition-colors"
+                    >
+                      <td className="px-5 py-4 font-mono text-xs font-bold text-[#5B21B6] whitespace-nowrap">
+                        {partner.partnerCode}
+                      </td>
+                      <td className="px-5 py-4">
+                        <p className="font-semibold text-[#0F172A]">
+                          {partner.name}
+                        </p>
+                        <p className="text-xs text-[#475569]">
+                          {partner.contactPerson} · {partner.email}
+                        </p>
+                      </td>
+                      <td className="px-5 py-4 text-[#334155]">
+                        {partner.city}, {partner.country}
+                      </td>
+                      <td className="px-5 py-4">
+                        <div className="flex flex-wrap items-center gap-1.5 text-xs">
+                          <span className="rounded-full bg-[#F1F5F9] px-2.5 py-0.5 font-semibold text-[#0F172A]">
+                            Total: {stats.total}
+                          </span>
+                          <span className="rounded-full bg-[#DCFCE7] px-2.5 py-0.5 font-medium text-[#166534]">
+                            Approved: {stats.accepted}
+                          </span>
+                          <span className="rounded-full bg-[#FEF3C7] px-2.5 py-0.5 font-medium text-[#92400E]">
+                            In Process: {stats.inProcess}
+                          </span>
+                        </div>
+                      </td>
+                      <td className="px-5 py-4 text-right whitespace-nowrap">
+                        <div className="inline-flex items-center gap-2">
+                          <PartnerFullDetailSheet
+                            partner={partner}
+                            applications={applications.filter(
+                              (a) => a.partnerId === partner.id
+                            )}
+                            invoices={invoices.filter(
+                              (i) => i.partnerId === partner.id
+                            )}
+                            commissions={commissions.filter(
+                              (c) => c.partnerId === partner.id
+                            )}
+                            onSave={(patch) => {
+                              updatePartner(partner.id, patch);
+                              setNotice(
+                                `Saved updates for ${patch.name ?? partner.name} (${partner.partnerCode}).`
+                              );
+                            }}
+                          />
+                          <Button
+                            type="button"
+                            size="sm"
+                            variant="outline"
+                            aria-label={`Delete ${partner.name}`}
+                            disabled={partners.length <= 1}
+                            onClick={() => setDeleteTarget(partner)}
+                            className="h-8 rounded-lg border-[#FCA5A5] bg-white px-2.5 text-xs font-medium text-[#991B1B] hover:bg-[#FEF2F2] cursor-pointer"
+                          >
+                            <Trash2 className="size-3.5" />
+                          </Button>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })
+              )}
             </tbody>
           </table>
         </div>
       </div>
 
-      {/* Add Partner Dialog (Image 4) */}
+      {/* Delete Confirmation Dialog */}
+      <Dialog
+        open={Boolean(deleteTarget)}
+        onOpenChange={(open) => {
+          if (!open) setDeleteTarget(null);
+        }}
+      >
+        <DialogContent className="sm:max-w-md rounded-xl border border-[#E5E7EB] bg-white p-6">
+          <DialogTitle className="text-base font-bold text-[#0F172A]">
+            Delete Partner?
+          </DialogTitle>
+          <p className="mt-2 text-sm text-[#475569]">
+            Are you sure you want to remove{" "}
+            <span className="font-semibold text-[#0F172A]">
+              {deleteTarget?.name}
+            </span>{" "}
+            ({deleteTarget?.partnerCode}) from the active partners directory?
+          </p>
+          <div className="mt-5 flex justify-end gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setDeleteTarget(null)}
+              className="h-9 rounded-lg border-[#E5E7EB] text-sm cursor-pointer"
+            >
+              Cancel
+            </Button>
+            <Button
+              type="button"
+              onClick={confirmDeletePartner}
+              className="h-9 rounded-lg bg-[#DC2626] px-4 text-sm font-semibold text-white hover:bg-[#B91C1C] cursor-pointer"
+            >
+              Delete Partner
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Add Partner Dialog */}
       <Dialog open={addOpen} onOpenChange={setAddOpen}>
-        <DialogContent className="sm:max-w-xl rounded-2xl border border-[#CBD5E1] bg-white p-0 overflow-hidden shadow-2xl">
-          <div className="border-b border-[#DDD6FE] bg-[#EDE9FE]/60 px-6 py-4">
+        <DialogContent className="sm:max-w-xl rounded-xl border border-[#E5E7EB] bg-white p-0 overflow-hidden shadow-2xl">
+          <div className="border-b border-[#E5E7EB] bg-[#F8FAFC] px-6 py-4">
             <div className="flex flex-wrap items-center justify-between gap-2 pr-8">
-              <DialogTitle className="text-sm font-bold text-[#4C1D95]">
-                Add Partner (Auto-Generates Partner Code)
+              <DialogTitle className="text-base font-bold text-[#0F172A]">
+                Add New Partner
               </DialogTitle>
-              <span className="rounded-full bg-white px-2.5 py-0.5 font-mono text-xs font-bold text-[#5B21B6] border border-[#C4B5FD]">
-                {previewCode}
+              <span className="rounded-full bg-[#EDE9FE] px-3 py-0.5 font-mono text-xs font-bold text-[#5B21B6]">
+                Code: {previewCode}
               </span>
             </div>
           </div>
 
           <form
             onSubmit={handleAddPartner}
-            className="max-h-[75vh] overflow-y-auto p-6 space-y-4 text-xs"
+            className="max-h-[75vh] overflow-y-auto p-6 space-y-4 text-sm"
           >
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div className="space-y-1">
-                <label className="block font-semibold text-[#1E293B]">
-                  Partner Name *
+                <label className="block text-xs font-semibold text-[#334155]">
+                  Partner Organization Name *
                 </label>
                 <Input
                   value={name}
@@ -312,17 +399,17 @@ export function MasterPartnersPortal({
                 />
               </div>
               <div className="space-y-1">
-                <label className="block font-semibold text-[#1E293B]">
-                  Contact Person
+                <label className="block text-xs font-semibold text-[#334155]">
+                  Primary Contact Person
                 </label>
                 <Input
                   value={contactPerson}
                   onChange={(e) => setContactPerson(e.target.value)}
-                  placeholder="Primary coordinator name"
+                  placeholder="Coordinator name"
                 />
               </div>
               <div className="space-y-1">
-                <label className="block font-semibold text-[#1E293B]">
+                <label className="block text-xs font-semibold text-[#334155]">
                   Email Address
                 </label>
                 <Input
@@ -333,8 +420,8 @@ export function MasterPartnersPortal({
                 />
               </div>
               <div className="space-y-1">
-                <label className="block font-semibold text-[#1E293B]">
-                  Contact Phone
+                <label className="block text-xs font-semibold text-[#334155]">
+                  Phone Number
                 </label>
                 <Input
                   value={contactNumber1}
@@ -344,9 +431,9 @@ export function MasterPartnersPortal({
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 border-t border-[#E2E8F0] pt-3">
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 border-t border-[#E5E7EB] pt-3">
               <div className="space-y-1">
-                <label className="block font-semibold text-[#1E293B]">
+                <label className="block text-xs font-semibold text-[#334155]">
                   District
                 </label>
                 <Input
@@ -356,7 +443,7 @@ export function MasterPartnersPortal({
                 />
               </div>
               <div className="space-y-1">
-                <label className="block font-semibold text-[#1E293B]">
+                <label className="block text-xs font-semibold text-[#334155]">
                   City *
                 </label>
                 <Input
@@ -367,7 +454,7 @@ export function MasterPartnersPortal({
                 />
               </div>
               <div className="space-y-1">
-                <label className="block font-semibold text-[#1E293B]">
+                <label className="block text-xs font-semibold text-[#334155]">
                   State
                 </label>
                 <Input
@@ -377,7 +464,7 @@ export function MasterPartnersPortal({
                 />
               </div>
               <div className="space-y-1">
-                <label className="block font-semibold text-[#1E293B]">
+                <label className="block text-xs font-semibold text-[#334155]">
                   Country *
                 </label>
                 <Input
@@ -389,79 +476,94 @@ export function MasterPartnersPortal({
               </div>
             </div>
 
-            <div className="space-y-2 border-t border-[#E2E8F0] pt-3">
-              <p className="font-bold text-[#0F172A]">
-                Bank Details (Shown in Vendor Console)
-              </p>
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 border-t border-[#E5E7EB] pt-3">
+              <div className="space-y-1">
+                <label className="block text-xs font-semibold text-[#334155]">
+                  Bank Name
+                </label>
                 <Input
                   value={bankName}
                   onChange={(e) => setBankName(e.target.value)}
-                  placeholder="Bank Name"
+                  placeholder="e.g. HDFC Bank"
                 />
+              </div>
+              <div className="space-y-1">
+                <label className="block text-xs font-semibold text-[#334155]">
+                  Account Holder Name
+                </label>
                 <Input
                   value={accountHolder}
                   onChange={(e) => setAccountHolder(e.target.value)}
-                  placeholder="Account Holder Name"
+                  placeholder="Beneficiary name"
                 />
+              </div>
+              <div className="space-y-1">
+                <label className="block text-xs font-semibold text-[#334155]">
+                  Account / IBAN Number
+                </label>
                 <Input
                   value={accountNumber}
                   onChange={(e) => setAccountNumber(e.target.value)}
-                  placeholder="Account Number"
+                  placeholder="Account number"
                 />
+              </div>
+              <div className="space-y-1">
+                <label className="block text-xs font-semibold text-[#334155]">
+                  IFSC / SWIFT Code
+                </label>
                 <Input
                   value={ifscSwift}
                   onChange={(e) => setIfscSwift(e.target.value)}
-                  placeholder="IFSC / SWIFT Code"
-                />
-                <Input
-                  value={branch}
-                  onChange={(e) => setBranch(e.target.value)}
-                  placeholder="Branch Location"
-                  className="sm:col-span-2"
+                  placeholder="HDFC0001204"
                 />
               </div>
             </div>
 
-            <div className="space-y-2 border-t border-[#E2E8F0] pt-3">
-              <p className="font-bold text-[#0F172A]">
-                Agreement &amp; Payout Sheet (Shown in Vendor Console)
-              </p>
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 border-t border-[#E5E7EB] pt-3">
+              <div className="space-y-1">
+                <label className="block text-xs font-semibold text-[#334155]">
+                  Agreement Title
+                </label>
                 <Input
                   value={agreementTitle}
                   onChange={(e) => setAgreementTitle(e.target.value)}
-                  placeholder="Agreement Title"
                 />
+              </div>
+              <div className="space-y-1">
+                <label className="block text-xs font-semibold text-[#334155]">
+                  Default Payout Rate
+                </label>
                 <Input
                   value={defaultPayoutRate}
                   onChange={(e) => setDefaultPayoutRate(e.target.value)}
-                  placeholder="Default Payout Rate (e.g. 12% of Tuition)"
                 />
+              </div>
+              <div className="space-y-1 sm:col-span-2">
+                <label className="block text-xs font-semibold text-[#334155]">
+                  Shared Drive Folder Link
+                </label>
                 <Input
-                  type="url"
                   value={agreementDriveLink}
                   onChange={(e) => setAgreementDriveLink(e.target.value)}
-                  placeholder="Google Drive Agreement Folder URL (optional)"
-                  className="sm:col-span-2"
+                  placeholder="https://drive.google.com/drive/folders/..."
                 />
               </div>
             </div>
 
-            <div className="flex justify-end gap-2 pt-2">
+            <div className="flex justify-end gap-2 pt-3 border-t border-[#E5E7EB]">
               <Button
                 type="button"
                 variant="outline"
                 onClick={() => setAddOpen(false)}
-                className="h-9 rounded-lg border-[#CBD5E1] text-xs font-semibold cursor-pointer"
+                className="h-9 rounded-lg border-[#E5E7EB] cursor-pointer"
               >
                 Cancel
               </Button>
               <Button
                 type="submit"
-                className="h-9 rounded-lg bg-[#6D28D9] px-4 text-xs font-semibold text-white hover:bg-[#5B21B6] cursor-pointer"
+                className="h-9 rounded-lg bg-[#6D28D9] px-5 font-semibold text-white hover:bg-[#5B21B6] cursor-pointer"
               >
-                Create Partner
+                Save Partner
               </Button>
             </div>
           </form>
@@ -471,18 +573,36 @@ export function MasterPartnersPortal({
   );
 }
 
-function PartnerConfigSheet({
+function PartnerFullDetailSheet({
   partner,
-  counts,
+  applications,
+  invoices,
+  commissions,
   onSave,
 }: {
   partner: PartnerRecord;
-  counts: { accepted: number; inProcess: number; rejected: number };
+  applications: CrmStudentApplication[];
+  invoices: ReturnType<typeof useCrmStore>["invoices"];
+  commissions: ReturnType<typeof useCrmStore>["commissions"];
   onSave: (patch: Partial<PartnerRecord>) => void;
 }) {
   const [open, setOpen] = useState(false);
-  const [tab, setTab] = useState<"bank" | "agreement" | "payout">("bank");
+  const [tab, setTab] = useState<
+    "overview" | "applications" | "bank" | "commission" | "invoices"
+  >("overview");
+  const [selectedApp, setSelectedApp] =
+    useState<CrmStudentApplication | null>(null);
 
+  // Editable Profile fields
+  const [name, setName] = useState(partner.name);
+  const [contactPerson, setContactPerson] = useState(partner.contactPerson);
+  const [email, setEmail] = useState(partner.email);
+  const [contactNumber1, setContactNumber1] = useState(partner.contactNumber1);
+  const [city, setCity] = useState(partner.city);
+  const [stateName, setStateName] = useState(partner.state);
+  const [country, setCountry] = useState(partner.country);
+
+  // Bank fields
   const [bankName, setBankName] = useState(partner.bankDetails.bankName);
   const [accountHolder, setAccountHolder] = useState(
     partner.bankDetails.accountHolder
@@ -493,22 +613,25 @@ function PartnerConfigSheet({
   const [ifscSwift, setIfscSwift] = useState(partner.bankDetails.ifscSwift);
   const [branch, setBranch] = useState(partner.bankDetails.branch);
 
-  const [agreementTitle, setAgreementTitle] = useState(partner.agreement.title);
-  const [signedDate, setSignedDate] = useState(partner.agreement.signedDate);
-  const [fileName, setFileName] = useState(partner.agreement.fileName);
-  const [referenceLink, setReferenceLink] = useState(
-    partner.agreement.referenceLink
-  );
-  const [agreementStatus, setAgreementStatus] = useState<"Signed" | "Pending">(
-    partner.agreement.status
-  );
-
+  // Commission rules & Agreement
   const [payoutRules, setPayoutRules] = useState<PartnerPayoutRule[]>(
     partner.payoutSheet
   );
   const [newProgram, setNewProgram] = useState("");
   const [newRate, setNewRate] = useState("");
-  const [newCurrency, setNewCurrency] = useState("EUR / INR");
+
+  function handleSaveOverview(e: React.FormEvent) {
+    e.preventDefault();
+    onSave({
+      name: name.trim() || partner.name,
+      contactPerson: contactPerson.trim() || partner.contactPerson,
+      email: email.trim() || partner.email,
+      contactNumber1: contactNumber1.trim() || partner.contactNumber1,
+      city: city.trim() || partner.city,
+      state: stateName.trim() || partner.state,
+      country: country.trim() || partner.country,
+    });
+  }
 
   function handleSaveBank(e: React.FormEvent) {
     e.preventDefault();
@@ -521,21 +644,6 @@ function PartnerConfigSheet({
         branch,
       },
     });
-    setOpen(false);
-  }
-
-  function handleSaveAgreement(e: React.FormEvent) {
-    e.preventDefault();
-    onSave({
-      agreement: {
-        title: agreementTitle,
-        signedDate,
-        fileName,
-        referenceLink,
-        status: agreementStatus,
-      },
-    });
-    setOpen(false);
   }
 
   function handleAddRule() {
@@ -549,7 +657,7 @@ function PartnerConfigSheet({
           ? ("Percentage" as const)
           : ("Fixed" as const),
         amountOrRate: newRate.trim(),
-        currency: newCurrency.trim() || "INR",
+        currency: "EUR / INR",
       },
     ];
     setPayoutRules(next);
@@ -564,6 +672,12 @@ function PartnerConfigSheet({
     onSave({ payoutSheet: next });
   }
 
+  const totalPartnerCommission = commissions.reduce(
+    (s, c) => s + c.commissionAmount,
+    0
+  );
+  const totalInvoiced = invoices.reduce((s, i) => s + i.amountInvoiced, 0);
+
   return (
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger
@@ -577,107 +691,323 @@ function PartnerConfigSheet({
         }
       >
         <Building2 className="mr-1.5 size-3.5" />
-        Manage Partner
+        Open Partner
       </SheetTrigger>
+
       <SheetContent
         side="right"
-        className="flex w-[94vw] sm:w-[56vw] lg:w-[50vw] flex-col bg-white p-0"
+        className="w-full sm:max-w-3xl bg-white border-l border-[#E5E7EB] p-0 flex flex-col"
       >
-        <SheetHeader className="border-b border-[#CBD5E1] bg-[#F1F5F9] px-6 py-4">
+        <SheetHeader className="border-b border-[#E5E7EB] bg-[#F8FAFC] px-6 py-5 text-left">
           <div className="flex flex-wrap items-center gap-2 pr-8">
-            <span className="rounded-md bg-[#EDE9FE] px-2.5 py-0.5 font-mono text-xs font-bold text-[#4C1D95]">
+            <span className="rounded-full bg-[#EDE9FE] px-2.5 py-0.5 font-mono text-xs font-bold text-[#5B21B6]">
               {partner.partnerCode}
             </span>
-            <span className="rounded-full bg-[#DCFCE7] px-2.5 py-0.5 text-xs font-semibold text-[#166534]">
-              Accepted: {counts.accepted}
-            </span>
-            <span className="rounded-full bg-[#FEF3C7] px-2.5 py-0.5 text-xs font-semibold text-[#92400E]">
-              In process: {counts.inProcess}
-            </span>
-            <span className="rounded-full bg-[#FEE2E2] px-2.5 py-0.5 text-xs font-semibold text-[#991B1B]">
-              Rejected: {counts.rejected}
+            <span className="text-xs text-[#475569]">
+              {partner.city}, {partner.country}
             </span>
           </div>
           <SheetTitle className="mt-1 text-lg font-bold text-[#0F172A]">
             {partner.name}
           </SheetTitle>
-          <SheetDescription className="text-xs text-[#475569]">
-            {partner.district}, {partner.city}, {partner.state}, {partner.country} · Syncs directly to this Partner&apos;s Vendor Console
+          <SheetDescription className="text-sm text-[#475569]">
+            {applications.length} Application
+            {applications.length === 1 ? "" : "s"} · ₹
+            {totalInvoiced.toLocaleString("en-IN")} Invoiced · ₹
+            {totalPartnerCommission.toLocaleString("en-IN")} Commission
           </SheetDescription>
+
+          <div className="mt-3 flex flex-wrap gap-1.5">
+            {(
+              [
+                { key: "overview", label: "Edit Profile", icon: Pencil },
+                {
+                  key: "applications",
+                  label: `Students & Apps (${applications.length})`,
+                  icon: GraduationCap,
+                },
+                { key: "bank", label: "Bank Details", icon: Landmark },
+                { key: "commission", label: "Commission & Agreement", icon: Percent },
+                {
+                  key: "invoices",
+                  label: `Invoices (${invoices.length})`,
+                  icon: CreditCard,
+                },
+              ] as const
+            ).map((item) => {
+              const Icon = item.icon;
+              return (
+                <button
+                  key={item.key}
+                  type="button"
+                  onClick={() => {
+                    setTab(item.key);
+                    setSelectedApp(null);
+                  }}
+                  className={cn(
+                    "inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer",
+                    tab === item.key
+                      ? "bg-[#6D28D9] text-white"
+                      : "border border-[#E5E7EB] bg-white text-[#334155] hover:bg-[#F1F5F9]"
+                  )}
+                >
+                  <Icon className="size-3.5" />
+                  {item.label}
+                </button>
+              );
+            })}
+          </div>
         </SheetHeader>
 
-        <div className="flex flex-wrap items-center gap-2 border-b border-[#CBD5E1] bg-white px-6 py-2.5">
-          {(
-            [
-              { key: "bank", label: "Bank Details", icon: Building },
-              { key: "agreement", label: "Agreement", icon: FileSignature },
-              { key: "payout", label: "Payout Sheet", icon: Percent },
-            ] as const
-          ).map((item) => {
-            const Icon = item.icon;
-            return (
-              <button
-                key={item.key}
-                type="button"
-                onClick={() => setTab(item.key)}
-                className={cn(
-                  "inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors cursor-pointer",
-                  tab === item.key
-                    ? "bg-[#6D28D9] text-white"
-                    : "bg-[#F1F5F9] text-[#334155] hover:bg-[#E2E8F0]"
-                )}
-              >
-                <Icon className="size-3.5" />
-                {item.label}
-              </button>
-            );
-          })}
-        </div>
+        <div className="flex-1 overflow-y-auto p-6 space-y-5 text-sm">
+          {/* 1. Edit Partner Profile */}
+          {tab === "overview" && (
+            <form onSubmit={handleSaveOverview} className="space-y-4">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div className="space-y-1">
+                  <label className="block text-xs font-semibold text-[#334155]">
+                    Partner Name
+                  </label>
+                  <Input
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    required
+                  />
+                </div>
+                <div className="space-y-1">
+                  <label className="block text-xs font-semibold text-[#334155]">
+                    Contact Person
+                  </label>
+                  <Input
+                    value={contactPerson}
+                    onChange={(e) => setContactPerson(e.target.value)}
+                  />
+                </div>
+                <div className="space-y-1">
+                  <label className="block text-xs font-semibold text-[#334155]">
+                    Email Address
+                  </label>
+                  <Input
+                    type="email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                  />
+                </div>
+                <div className="space-y-1">
+                  <label className="block text-xs font-semibold text-[#334155]">
+                    Phone Number
+                  </label>
+                  <Input
+                    value={contactNumber1}
+                    onChange={(e) => setContactNumber1(e.target.value)}
+                  />
+                </div>
+                <div className="space-y-1">
+                  <label className="block text-xs font-semibold text-[#334155]">
+                    City
+                  </label>
+                  <Input
+                    value={city}
+                    onChange={(e) => setCity(e.target.value)}
+                  />
+                </div>
+                <div className="space-y-1">
+                  <label className="block text-xs font-semibold text-[#334155]">
+                    State / Country
+                  </label>
+                  <div className="grid grid-cols-2 gap-2">
+                    <Input
+                      value={stateName}
+                      onChange={(e) => setStateName(e.target.value)}
+                    />
+                    <Input
+                      value={country}
+                      onChange={(e) => setCountry(e.target.value)}
+                    />
+                  </div>
+                </div>
+              </div>
+              <div className="flex justify-end">
+                <Button
+                  type="submit"
+                  className="h-9 rounded-lg bg-[#6D28D9] px-5 text-xs font-semibold text-white hover:bg-[#5B21B6] cursor-pointer"
+                >
+                  Save Partner Details
+                </Button>
+              </div>
+            </form>
+          )}
 
-        <div className="flex-1 overflow-y-auto p-6 text-xs">
+          {/* 2. Partner Applications & Students */}
+          {tab === "applications" && (
+            <div className="space-y-4">
+              {selectedApp ? (
+                <div className="space-y-4 rounded-xl border border-[#E5E7EB] bg-[#F8FAFC] p-5">
+                  <div className="flex items-center justify-between gap-2">
+                    <div>
+                      <span className="font-mono text-xs font-bold text-[#5B21B6]">
+                        {selectedApp.appRef}
+                      </span>
+                      <h3 className="text-base font-bold text-[#0F172A]">
+                        {selectedApp.firstName} {selectedApp.lastName}
+                      </h3>
+                    </div>
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      onClick={() => setSelectedApp(null)}
+                      className="h-8 rounded-lg text-xs cursor-pointer"
+                    >
+                      Back to List
+                    </Button>
+                  </div>
+                  <div className="grid grid-cols-2 gap-3 text-xs">
+                    <p>
+                      <span className="text-[#475569]">Passport:</span>{" "}
+                      <span className="font-semibold text-[#0F172A]">
+                        {selectedApp.passportNumber}
+                      </span>
+                    </p>
+                    <p>
+                      <span className="text-[#475569]">Email:</span>{" "}
+                      <span className="font-semibold text-[#0F172A]">
+                        {selectedApp.studentEmail}
+                      </span>
+                    </p>
+                    <p>
+                      <span className="text-[#475569]">University:</span>{" "}
+                      <span className="font-semibold text-[#0F172A]">
+                        {selectedApp.universityName}
+                      </span>
+                    </p>
+                    <p>
+                      <span className="text-[#475569]">Course:</span>{" "}
+                      <span className="font-semibold text-[#0F172A]">
+                        {selectedApp.programName} ({selectedApp.targetIntake})
+                      </span>
+                    </p>
+                  </div>
+                  <div className="space-y-2 border-t border-[#E5E7EB] pt-3">
+                    <p className="text-xs font-semibold text-[#334155]">
+                      Uploaded Documents ({selectedApp.documents.length})
+                    </p>
+                    {selectedApp.documents.map((doc) => (
+                      <div
+                        key={doc.id}
+                        className="flex items-center justify-between gap-2 rounded-lg border border-[#E5E7EB] bg-white px-3 py-2 text-xs"
+                      >
+                        <div>
+                          <p className="font-semibold text-[#0F172A]">
+                            {doc.label}
+                          </p>
+                          <p className="font-mono text-[#64748B]">
+                            {doc.fileName}
+                          </p>
+                        </div>
+                        <CrmDocumentPreviewButton
+                          doc={doc}
+                          studentName={`${selectedApp.firstName} ${selectedApp.lastName}`}
+                          appRef={selectedApp.appRef}
+                          driveFolderUrl={selectedApp.referenceLink}
+                        />
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              ) : applications.length === 0 ? (
+                <div className="rounded-xl border border-dashed border-[#E5E7EB] p-8 text-center text-sm text-[#475569]">
+                  No student applications submitted by {partner.name} yet.
+                </div>
+              ) : (
+                <div className="divide-y divide-[#F3F4F6] rounded-xl border border-[#E5E7EB] overflow-hidden">
+                  {applications.map((app) => (
+                    <div
+                      key={app.id}
+                      className="flex flex-wrap items-center justify-between gap-3 bg-white px-4 py-3.5"
+                    >
+                      <div>
+                        <div className="flex items-center gap-2">
+                          <span className="font-mono text-xs font-bold text-[#5B21B6]">
+                            {app.appRef}
+                          </span>
+                          <span className="font-semibold text-[#0F172A]">
+                            {app.firstName} {app.lastName}
+                          </span>
+                        </div>
+                        <p className="text-xs text-[#475569]">
+                          {app.universityName} · {app.programName} · Updated{" "}
+                          {formatDateShort(app.updatedAt)}
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <span className="rounded-full bg-[#EDE9FE] px-2.5 py-0.5 text-xs font-medium text-[#4C1D95]">
+                          {app.status}
+                        </span>
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="outline"
+                          onClick={() => setSelectedApp(app)}
+                          className="h-8 rounded-lg border-[#E5E7EB] px-2.5 text-xs cursor-pointer"
+                        >
+                          <Eye className="mr-1 size-3.5" />
+                          View Student
+                        </Button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* 3. Bank Details */}
           {tab === "bank" && (
             <form onSubmit={handleSaveBank} className="space-y-4">
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <div className="space-y-1">
-                  <label className="block font-semibold text-[#1E293B]">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div className="space-y-1 sm:col-span-2">
+                  <label className="block text-xs font-semibold text-[#334155]">
                     Bank Name
                   </label>
                   <Input
                     value={bankName}
                     onChange={(e) => setBankName(e.target.value)}
+                    required
                   />
                 </div>
-                <div className="space-y-1">
-                  <label className="block font-semibold text-[#1E293B]">
+                <div className="space-y-1 sm:col-span-2">
+                  <label className="block text-xs font-semibold text-[#334155]">
                     Account Holder
                   </label>
                   <Input
                     value={accountHolder}
                     onChange={(e) => setAccountHolder(e.target.value)}
+                    required
                   />
                 </div>
                 <div className="space-y-1">
-                  <label className="block font-semibold text-[#1E293B]">
-                    Account Number
+                  <label className="block text-xs font-semibold text-[#334155]">
+                    Account / IBAN Number
                   </label>
                   <Input
                     value={accountNumber}
                     onChange={(e) => setAccountNumber(e.target.value)}
-                    className="font-mono"
+                    required
                   />
                 </div>
                 <div className="space-y-1">
-                  <label className="block font-semibold text-[#1E293B]">
+                  <label className="block text-xs font-semibold text-[#334155]">
                     IFSC / SWIFT
                   </label>
                   <Input
                     value={ifscSwift}
                     onChange={(e) => setIfscSwift(e.target.value)}
-                    className="font-mono"
+                    required
                   />
                 </div>
                 <div className="space-y-1 sm:col-span-2">
-                  <label className="block font-semibold text-[#1E293B]">
+                  <label className="block text-xs font-semibold text-[#334155]">
                     Branch
                   </label>
                   <Input
@@ -686,152 +1016,173 @@ function PartnerConfigSheet({
                   />
                 </div>
               </div>
-              <Button
-                type="submit"
-                className="h-9 rounded-lg bg-[#6D28D9] px-4 text-xs font-semibold text-white hover:bg-[#5B21B6] cursor-pointer"
-              >
-                Save Bank Details (Sync to Vendor)
-              </Button>
+              <div className="flex justify-end">
+                <Button
+                  type="submit"
+                  className="h-9 rounded-lg bg-[#6D28D9] px-5 text-xs font-semibold text-white hover:bg-[#5B21B6] cursor-pointer"
+                >
+                  Save Bank Details
+                </Button>
+              </div>
             </form>
           )}
 
-          {tab === "agreement" && (
-            <form onSubmit={handleSaveAgreement} className="space-y-4">
-              <div className="space-y-1">
-                <label className="block font-semibold text-[#1E293B]">
-                  Agreement Title
-                </label>
-                <Input
-                  value={agreementTitle}
-                  onChange={(e) => setAgreementTitle(e.target.value)}
-                />
-              </div>
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <div className="space-y-1">
-                  <label className="block font-semibold text-[#1E293B]">
-                    Signed Date
-                  </label>
-                  <Input
-                    type="date"
-                    value={signedDate}
-                    onChange={(e) => setSignedDate(e.target.value)}
-                  />
+          {/* 4. Commission Rules & Agreement */}
+          {tab === "commission" && (
+            <div className="space-y-5">
+              <div className="rounded-xl border border-[#E5E7EB] bg-[#F8FAFC] p-4 flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <p className="text-xs font-semibold text-[#475569]">
+                    Signed Agreement ({partner.agreement.signedDate})
+                  </p>
+                  <p className="text-sm font-semibold text-[#0F172A]">
+                    {partner.agreement.title}
+                  </p>
                 </div>
-                <div className="space-y-1">
-                  <label className="block font-semibold text-[#1E293B]">
-                    Status
-                  </label>
-                  <select
-                    aria-label="Agreement status"
-                    value={agreementStatus}
-                    onChange={(e) =>
-                      setAgreementStatus(e.target.value as "Signed" | "Pending")
-                    }
-                    className="h-9 w-full rounded-lg border border-[#94A3B8] bg-[#F8FAFC] px-3 text-xs text-[#0F172A]"
-                  >
-                    <option value="Signed">Signed</option>
-                    <option value="Pending">Pending</option>
-                  </select>
-                </div>
+                <a
+                  href={partner.agreement.referenceLink}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-[#6D28D9] hover:underline"
+                >
+                  Open Drive Folder
+                  <ExternalLink className="size-3.5" />
+                </a>
               </div>
-              <div className="space-y-1">
-                <label className="block font-semibold text-[#1E293B]">
-                  Agreement PDF Filename
-                </label>
-                <Input
-                  value={fileName}
-                  onChange={(e) => setFileName(e.target.value)}
-                  className="font-mono"
-                />
-              </div>
-              <div className="space-y-1">
-                <label className="block font-semibold text-[#1E293B]">
-                  Google Drive Agreement Link
-                </label>
-                <div className="flex gap-2">
-                  <Input
-                    type="url"
-                    value={referenceLink}
-                    onChange={(e) => setReferenceLink(e.target.value)}
-                  />
-                  <a
-                    href={referenceLink}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex h-9 shrink-0 items-center gap-1 rounded-lg border border-[#CBD5E1] bg-[#F8FAFC] px-3 font-semibold text-[#5B21B6] hover:bg-[#F5F3FF]"
-                  >
-                    Drive
-                    <ExternalLink className="size-3.5" />
-                  </a>
-                </div>
-              </div>
-              <Button
-                type="submit"
-                className="h-9 rounded-lg bg-[#6D28D9] px-4 text-xs font-semibold text-white hover:bg-[#5B21B6] cursor-pointer"
-              >
-                Save Agreement (Sync to Vendor)
-              </Button>
-            </form>
-          )}
 
-          {tab === "payout" && (
-            <div className="space-y-4">
-              <div className="divide-y divide-[#E2E8F0] rounded-xl border border-[#CBD5E1]">
+              <div className="space-y-2">
+                <h3 className="text-xs font-semibold uppercase tracking-wide text-[#475569]">
+                  Partner Commission Payout Sheet
+                </h3>
                 {payoutRules.map((rule) => (
                   <div
                     key={rule.id}
-                    className="flex items-center justify-between gap-2 px-4 py-3"
+                    className="flex items-center justify-between gap-3 rounded-xl border border-[#E5E7EB] bg-white px-4 py-3"
                   >
                     <div>
                       <p className="font-semibold text-[#0F172A]">
                         {rule.levelOrProgram}
                       </p>
-                      <p className="text-xs font-bold text-[#16A34A]">
-                        {rule.amountOrRate} ({rule.currency})
+                      <p className="text-xs font-medium text-[#5B21B6]">
+                        {rule.amountOrRate} · {rule.currency}
                       </p>
                     </div>
-                    <button
+                    <Button
                       type="button"
+                      size="sm"
+                      variant="outline"
                       onClick={() => handleRemoveRule(rule.id)}
-                      className="text-[#DC2626] hover:underline cursor-pointer"
-                      aria-label="Remove payout rule"
+                      className="h-8 rounded-lg border-[#FCA5A5] text-xs text-[#991B1B] cursor-pointer"
                     >
-                      <Trash2 className="size-4" />
-                    </button>
+                      <Trash2 className="size-3.5" />
+                    </Button>
                   </div>
                 ))}
               </div>
 
-              <div className="rounded-xl border border-[#CBD5E1] bg-[#F8FAFC] p-4 space-y-3">
-                <p className="font-bold text-[#0F172A]">
-                  (+) Add Payout Rate Rule
+              <div className="rounded-xl border border-[#E5E7EB] bg-[#F8FAFC] p-4 space-y-3">
+                <p className="text-xs font-semibold text-[#0F172A]">
+                  Add Payout Rule
                 </p>
-                <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                   <Input
                     value={newProgram}
                     onChange={(e) => setNewProgram(e.target.value)}
-                    placeholder="Level / Program"
-                    className="sm:col-span-2"
-                  />
-                  <Input
-                    value={newCurrency}
-                    onChange={(e) => setNewCurrency(e.target.value)}
-                    placeholder="Currency"
+                    placeholder="Program level (e.g. MBA / Master's)"
                   />
                   <Input
                     value={newRate}
                     onChange={(e) => setNewRate(e.target.value)}
-                    placeholder="Rate (e.g. 15% of Tuition or ₹50,000)"
-                    className="sm:col-span-2"
+                    placeholder="Rate (e.g. 15% of Tuition)"
                   />
-                  <Button
-                    type="button"
-                    onClick={handleAddRule}
-                    className="h-9 rounded-lg bg-[#6D28D9] text-xs font-semibold text-white hover:bg-[#5B21B6] cursor-pointer"
-                  >
-                    Add Rule
-                  </Button>
                 </div>
+                <Button
+                  type="button"
+                  onClick={handleAddRule}
+                  className="h-8 rounded-lg bg-[#6D28D9] px-4 text-xs font-semibold text-white hover:bg-[#5B21B6] cursor-pointer"
+                >
+                  Add Rule
+                </Button>
+              </div>
+            </div>
+          )}
+
+          {/* 5. Partner Invoices & Commission Statements */}
+          {tab === "invoices" && (
+            <div className="space-y-5">
+              <div className="space-y-2">
+                <h3 className="text-xs font-semibold uppercase tracking-wide text-[#475569]">
+                  Invoices ({invoices.length})
+                </h3>
+                {invoices.length === 0 ? (
+                  <p className="rounded-xl border border-dashed border-[#E5E7EB] p-5 text-center text-xs text-[#475569]">
+                    No invoices recorded for this partner yet.
+                  </p>
+                ) : (
+                  <div className="divide-y divide-[#F3F4F6] rounded-xl border border-[#E5E7EB]">
+                    {invoices.map((inv) => (
+                      <div
+                        key={inv.id}
+                        className="flex items-center justify-between gap-3 px-4 py-3 text-xs"
+                      >
+                        <div>
+                          <p className="font-semibold text-[#0F172A]">
+                            {inv.invoiceNumber} · {inv.particular}
+                          </p>
+                          <p className="text-[#475569]">
+                            Date: {inv.invoiceDate}
+                            {inv.studentName ? ` · Student: ${inv.studentName}` : ""}
+                          </p>
+                        </div>
+                        <div className="text-right">
+                          <p className="font-mono font-bold text-[#0F172A]">
+                            ₹{inv.amountInvoiced.toLocaleString("en-IN")}
+                          </p>
+                          <span className="font-medium text-[#5B21B6]">
+                            {inv.paymentStatus}
+                          </span>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              <div className="space-y-2">
+                <h3 className="text-xs font-semibold uppercase tracking-wide text-[#475569]">
+                  Commission Statements ({commissions.length})
+                </h3>
+                {commissions.length === 0 ? (
+                  <p className="rounded-xl border border-dashed border-[#E5E7EB] p-5 text-center text-xs text-[#475569]">
+                    No commission statements generated for this partner yet.
+                  </p>
+                ) : (
+                  <div className="divide-y divide-[#F3F4F6] rounded-xl border border-[#E5E7EB]">
+                    {commissions.map((com) => (
+                      <div
+                        key={com.id}
+                        className="flex items-center justify-between gap-3 px-4 py-3 text-xs"
+                      >
+                        <div>
+                          <p className="font-semibold text-[#0F172A]">
+                            {com.statementNumber} · {com.studentName}
+                          </p>
+                          <p className="text-[#475569]">
+                            {com.universityName} · {com.appRef}
+                          </p>
+                        </div>
+                        <div className="text-right">
+                          <p className="font-mono font-bold text-[#166534]">
+                            ₹{com.commissionAmount.toLocaleString("en-IN")}
+                          </p>
+                          <span className="font-medium text-[#5B21B6]">
+                            {com.stage}
+                          </span>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
             </div>
           )}

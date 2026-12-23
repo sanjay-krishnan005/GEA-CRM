@@ -2,23 +2,9 @@
 
 import React from "react";
 import Link from "next/link";
-import {
-  Activity,
-  ArrowDownRight,
-  ArrowUpRight,
-  Building2,
-  CheckCircle2,
-  Clock,
-  CreditCard,
-  FileText,
-  GraduationCap,
-  Percent,
-  Plus,
-  Receipt,
-  Wallet,
-} from "lucide-react";
+import { ArrowRight, CreditCard, Plus } from "lucide-react";
 import { useCrmStore } from "@/features/crm-store/crm-store";
-import { formatDateShort, formatDateTime } from "@/lib/utils/format";
+import { formatDateShort } from "@/lib/utils/format";
 
 export function MasterDashboardPortal() {
   const {
@@ -28,49 +14,44 @@ export function MasterDashboardPortal() {
     incomes,
     expenses,
     invoices,
-    auditLogs,
   } = useCrmStore();
 
-  // Income breakdown (Central vs Local + Pending)
   const centralIncome = incomes
     .filter((i) => i.stream === "Central")
     .reduce((s, i) => s + i.amount, 0);
   const localIncomeSeed = incomes
     .filter((i) => i.stream === "Local")
     .reduce((s, i) => s + i.amount, 0);
-  const invoiceReconciledTotal = invoices
+  const invoicePaidTotal = invoices
     .filter((i) => i.paymentStatus === "Reconciled" || i.paymentStatus === "Paid")
     .reduce((s, i) => s + i.amountInvoiced, 0);
-  const localIncome = localIncomeSeed + invoiceReconciledTotal;
-  const outstandingPayments =
-    incomes
-      .filter((i) => i.status === "Pending")
-      .reduce((s, i) => s + i.amount, 0) +
-    invoices
-      .filter(
-        (i) =>
-          i.paymentStatus === "Pending Reconciliation" ||
-          i.paymentStatus === "Partially Paid"
-      )
-      .reduce((s, i) => s + i.amountInvoiced, 0);
+  const localIncome = localIncomeSeed + invoicePaidTotal;
   const totalRevenue = centralIncome + localIncome;
 
-  // Expenses breakdown
-  const pendingExpenses = expenses
+  const operatingExpensesList = expenses.filter(
+    (e) => e.category === "Operating Expense"
+  );
+  const totalOperatingExpenses = operatingExpensesList.reduce(
+    (s, e) => s + e.amount,
+    0
+  );
+  const pendingOperatingExpenses = operatingExpensesList
     .filter((e) => e.status === "Pending")
     .reduce((s, e) => s + e.amount, 0);
-  const institutionPayout = expenses
-    .filter((e) => e.category === "Institution Payout")
-    .reduce((s, e) => s + e.amount, 0);
-  const subVendorPayout = expenses
-    .filter((e) => e.category === "Sub Vendor Payout")
-    .reduce((s, e) => s + e.amount, 0);
-  const operatingExpenses = expenses
-    .filter((e) => e.category === "Operating Expense")
-    .reduce((s, e) => s + e.amount, 0);
-  const totalExpenses = institutionPayout + subVendorPayout + operatingExpenses;
 
-  // Commission totals
+  const institutionPayoutList = expenses.filter(
+    (e) => e.category === "Institution Payout"
+  );
+  const institutionPayout = institutionPayoutList.reduce(
+    (s, e) => s + e.amount,
+    0
+  );
+
+  const subVendorPayoutList = expenses.filter(
+    (e) => e.category === "Sub Vendor Payout"
+  );
+  const subVendorPayout = subVendorPayoutList.reduce((s, e) => s + e.amount, 0);
+
   const commissionPayable = commissions
     .filter((c) => c.stage !== "Settled")
     .reduce((s, c) => s + c.commissionAmount, 0);
@@ -82,97 +63,63 @@ export function MasterDashboardPortal() {
     (i) => i.paymentStatus === "Pending Reconciliation"
   ).length;
 
-  const kpiCards = [
+  const kpiStrip = [
     {
-      label: "Total applications",
+      label: "Applications",
       value: String(applications.length),
+      hint: "Across all partners",
       href: "/admin/applications",
-      icon: GraduationCap,
-      cardBg: "bg-gradient-to-br from-white to-[#F5F3FF] border-[#DDD6FE]",
-      iconBg: "bg-[#6D28D9] text-white",
-      valueColor: "text-[#4C1D95]",
     },
     {
-      label: "Active partners",
+      label: "Active Partners",
       value: String(partners.length),
+      hint: "Onboarded agencies",
       href: "/admin/vendors",
-      icon: Building2,
-      cardBg: "bg-gradient-to-br from-white to-[#F5F3FF] border-[#DDD6FE]",
-      iconBg: "bg-[#5B21B6] text-white",
-      valueColor: "text-[#4C1D95]",
     },
     {
-      label: "Total revenue",
+      label: "Total Revenue",
       value: `₹${totalRevenue.toLocaleString("en-IN")}`,
+      hint: "Central + Partner",
       href: "/admin/reports",
-      icon: Wallet,
-      cardBg: "bg-gradient-to-br from-white to-[#ECFDF5] border-[#A7F3D0]",
-      iconBg: "bg-[#16A34A] text-white",
-      valueColor: "text-[#14532D]",
     },
     {
-      label: "Commission payable",
+      label: "Commission Payable",
       value: `₹${commissionPayable.toLocaleString("en-IN")}`,
+      hint: "Open balance",
       href: "/admin/commissions",
-      icon: Percent,
-      cardBg: "bg-gradient-to-br from-white to-[#F5F3FF] border-[#C4B5FD]",
-      iconBg: "bg-[#6D28D9] text-white",
-      valueColor: "text-[#4C1D95]",
     },
     {
-      label: "Settlements completed",
+      label: "Settled Commissions",
       value: `₹${settlementsCompleted.toLocaleString("en-IN")}`,
+      hint: "Completed payouts",
       href: "/admin/commissions",
-      icon: CheckCircle2,
-      cardBg: "bg-gradient-to-br from-white to-[#ECFDF5] border-[#86EFAC]",
-      iconBg: "bg-[#15803D] text-white",
-      valueColor: "text-[#14532D]",
-    },
-    {
-      label: "Outstanding payments",
-      value: `₹${outstandingPayments.toLocaleString("en-IN")}`,
-      href: "/admin/payments",
-      icon: Clock,
-      cardBg: "bg-gradient-to-br from-white to-[#FFFBEB] border-[#FDE68A]",
-      iconBg: "bg-[#D97706] text-white",
-      valueColor: "text-[#92400E]",
     },
   ];
 
   return (
     <div className="space-y-6">
-      {/* Clean Header Banner */}
-      <div className="rounded-2xl border border-[#CBD5E1] bg-gradient-to-r from-white via-white to-[#F5F3FF]/90 px-6 py-5 shadow-[0_2px_6px_rgba(15,23,42,0.05)] flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      {/* Direct Workspace Title Row */}
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <span className="rounded-full border border-[#C4B5FD] bg-[#EDE9FE] px-3 py-0.5 text-xs font-semibold text-[#4C1D95]">
-            Super Admin Console
-          </span>
-          <h1 className="mt-1.5 text-2xl font-bold tracking-tight text-[#0F172A]">
+          <h1 className="text-xl font-semibold tracking-tight text-[#111827]">
             Platform Overview
           </h1>
-          <p className="mt-0.5 text-sm text-[#475569]">
-            Monitor partners, student applications, payments, commissions, and daily platform activity.
+          <p className="mt-0.5 text-sm text-[#6B7280]">
+            Partners, applications, fee invoices, commissions, and payouts.
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
           <Link
-            href="/admin/activity"
-            className="inline-flex h-10 items-center gap-2 rounded-xl border border-[#CBD5E1] bg-white px-4 text-sm font-medium text-[#1E293B] hover:bg-[#F8FAFC]"
-          >
-            <Activity className="size-4 text-[#6D28D9]" />
-            Activity Centre
-          </Link>
-          <Link
             href="/admin/payments"
-            className="inline-flex h-10 items-center gap-2 rounded-xl border border-[#CBD5E1] bg-white px-4 text-sm font-medium text-[#1E293B] hover:bg-[#F8FAFC]"
+            className="inline-flex h-9 items-center gap-2 rounded-lg border border-[#E5E7EB] bg-white px-3.5 text-sm font-medium text-[#374151] hover:bg-[#F9FAFB]"
           >
-            <CreditCard className="size-4 text-[#D97706]" />
-            Invoices ({pendingInvoiceCount})
+            <CreditCard className="size-4 text-[#6B7280]" />
+            Invoices ({pendingInvoiceCount} Pending)
           </Link>
           <Link
             href="/admin/vendors"
-            className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-[#6D28D9] px-4 text-sm font-semibold text-white shadow-xs hover:bg-[#5B21B6]"
+            className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#6D28D9] px-3.5 text-sm font-medium text-white hover:bg-[#5B21B6]"
           >
             <Plus className="size-4" />
             Add Partner
@@ -180,248 +127,227 @@ export function MasterDashboardPortal() {
         </div>
       </div>
 
-      {/* Exact 6 Dashboard Figures */}
-      <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {kpiCards.map((c) => {
-          const Icon = c.icon;
-          return (
+      {/* Grouped Core Metrics Strip */}
+      <section className="rounded-xl border border-[#E5E7EB] bg-white overflow-hidden">
+        <div className="grid grid-cols-1 divide-y divide-[#E5E7EB] sm:grid-cols-2 lg:grid-cols-5 lg:divide-y-0 lg:divide-x">
+          {kpiStrip.map((c) => (
             <Link
               key={c.label}
               href={c.href}
-              className={`rounded-2xl border p-5 shadow-[0_1px_3px_rgba(15,23,42,0.04)] transition-shadow hover:shadow-md space-y-3 ${c.cardBg}`}
+              className="block px-5 py-4 transition-colors hover:bg-[#F9FAFB]"
             >
-              <div className="flex items-center justify-between">
-                <span className="text-sm font-medium text-[#334155]">
-                  {c.label}
-                </span>
-                <span
-                  className={`inline-flex size-9 items-center justify-center rounded-xl ${c.iconBg}`}
-                >
-                  <Icon className="size-4" />
-                </span>
-              </div>
-              <p
-                className={`text-3xl font-bold tracking-tight tabular-nums ${c.valueColor}`}
-              >
+              <p className="text-xs font-medium text-[#6B7280]">{c.label}</p>
+              <p className="mt-1.5 text-2xl font-semibold tracking-tight text-[#111827] tabular-nums">
                 {c.value}
               </p>
+              <p className="mt-1 text-xs text-[#9CA3AF]">{c.hint}</p>
             </Link>
-          );
-        })}
+          ))}
+        </div>
       </section>
 
-      {/* Income vs Expenses Breakdown */}
-      <section className="grid grid-cols-1 gap-5 lg:grid-cols-2">
-        <div className="rounded-2xl border border-[#86EFAC] bg-white shadow-[0_2px_6px_rgba(15,23,42,0.05)] overflow-hidden">
-          <div className="flex items-center justify-between border-b border-[#BBF7D0] bg-[#ECFDF5] px-5 py-4">
-            <div className="flex items-center gap-2.5">
-              <span className="inline-flex size-9 items-center justify-center rounded-xl bg-[#16A34A] text-white">
-                <ArrowDownRight className="size-5" />
-              </span>
-              <div>
-                <h2 className="text-base font-semibold text-[#14532D]">
-                  Total Income
-                </h2>
-                <p className="text-xs text-[#166534]">
-                  Central &amp; Local Fee Streams
-                </p>
-              </div>
-            </div>
-            <p className="text-2xl font-bold text-[#14532D] tabular-nums">
+      {/* Grouped Financial Breakdown Strip */}
+      <section className="rounded-xl border border-[#E5E7EB] bg-white overflow-hidden">
+        <div className="grid grid-cols-1 divide-y divide-[#E5E7EB] sm:grid-cols-2 lg:grid-cols-4 lg:divide-y-0 lg:divide-x">
+          <Link
+            href="/admin/payments"
+            className="block p-5 transition-colors hover:bg-[#F9FAFB]"
+          >
+            <p className="text-xs font-medium text-[#6B7280]">Total Income</p>
+            <p className="mt-1.5 text-xl font-semibold tracking-tight text-[#111827] tabular-nums">
               ₹{totalRevenue.toLocaleString("en-IN")}
             </p>
-          </div>
-
-          <div className="p-5 grid grid-cols-1 gap-3 sm:grid-cols-3">
-            <div className="rounded-xl border border-[#CBD5E1] bg-[#F8FAFC] p-4">
-              <p className="text-xs font-semibold text-[#334155]">Central</p>
-              <p className="mt-1.5 text-xl font-bold text-[#4C1D95] tabular-nums">
-                ₹{centralIncome.toLocaleString("en-IN")}
-              </p>
-              <p className="mt-1 text-xs text-[#475569]">University fees</p>
-            </div>
-
-            <div className="rounded-xl border border-[#CBD5E1] bg-[#F8FAFC] p-4">
-              <p className="text-xs font-semibold text-[#334155]">Local</p>
-              <p className="mt-1.5 text-xl font-bold text-[#166534] tabular-nums">
-                ₹{localIncome.toLocaleString("en-IN")}
-              </p>
-              <p className="mt-1 text-xs text-[#475569]">Student &amp; partner</p>
-            </div>
-
-            <div className="rounded-xl border border-[#FCD34D] bg-[#FFFBEB] p-4">
-              <p className="text-xs font-semibold text-[#92400E]">Pending</p>
-              <p className="mt-1.5 text-xl font-bold text-[#92400E] tabular-nums">
-                ₹{outstandingPayments.toLocaleString("en-IN")}
-              </p>
-              <p className="mt-1 text-xs text-[#92400E]">Unpaid invoices</p>
-            </div>
-          </div>
-        </div>
-
-        <div className="rounded-2xl border border-[#FCA5A5] bg-white shadow-[0_2px_6px_rgba(15,23,42,0.05)] overflow-hidden">
-          <div className="flex items-center justify-between border-b border-[#FECACA] bg-[#FEF2F2] px-5 py-4">
-            <div className="flex items-center gap-2.5">
-              <span className="inline-flex size-9 items-center justify-center rounded-xl bg-[#DC2626] text-white">
-                <ArrowUpRight className="size-5" />
-              </span>
-              <div>
-                <h2 className="text-base font-semibold text-[#7F1D1D]">
-                  Total Expenses
-                </h2>
-                <p className="text-xs text-[#991B1B]">
-                  Pending Outflows &amp; Payouts
-                </p>
+            <div className="mt-3 space-y-1.5 border-t border-[#F3F4F6] pt-2.5 text-xs text-[#6B7280]">
+              <div className="flex justify-between">
+                <span>University / Central</span>
+                <span className="font-medium text-[#111827] tabular-nums">
+                  ₹{centralIncome.toLocaleString("en-IN")}
+                </span>
+              </div>
+              <div className="flex justify-between">
+                <span>Student &amp; Partner</span>
+                <span className="font-medium text-[#111827] tabular-nums">
+                  ₹{localIncome.toLocaleString("en-IN")}
+                </span>
               </div>
             </div>
-            <p className="text-2xl font-bold text-[#7F1D1D] tabular-nums">
-              ₹{totalExpenses.toLocaleString("en-IN")}
+          </Link>
+
+          <Link
+            href="/admin/expenses"
+            className="block p-5 transition-colors hover:bg-[#F9FAFB]"
+          >
+            <p className="text-xs font-medium text-[#6B7280]">
+              Operating Expenses
             </p>
-          </div>
-
-          <div className="p-5 grid grid-cols-1 gap-3 sm:grid-cols-3">
-            <div className="rounded-xl border border-[#FCD34D] bg-[#FFFBEB] p-4">
-              <p className="text-xs font-semibold text-[#92400E]">Pending</p>
-              <p className="mt-1.5 text-xl font-bold text-[#92400E] tabular-nums">
-                ₹{pendingExpenses.toLocaleString("en-IN")}
-              </p>
-              <p className="mt-1 text-xs text-[#92400E]">Unpaid items</p>
+            <p className="mt-1.5 text-xl font-semibold tracking-tight text-[#111827] tabular-nums">
+              ₹{totalOperatingExpenses.toLocaleString("en-IN")}
+            </p>
+            <div className="mt-3 space-y-1.5 border-t border-[#F3F4F6] pt-2.5 text-xs text-[#6B7280]">
+              <div className="flex justify-between">
+                <span>Office, Travel &amp; Events</span>
+                <span className="font-medium text-[#111827] tabular-nums">
+                  {operatingExpensesList.length} item
+                  {operatingExpensesList.length === 1 ? "" : "s"}
+                </span>
+              </div>
+              <div className="flex justify-between">
+                <span>Unpaid Operating</span>
+                <span className="font-medium text-[#9A6819] tabular-nums">
+                  ₹{pendingOperatingExpenses.toLocaleString("en-IN")}
+                </span>
+              </div>
             </div>
+          </Link>
 
-            <div className="rounded-xl border border-[#CBD5E1] bg-[#F8FAFC] p-4">
-              <p className="text-xs font-semibold text-[#334155]">
-                Institution Payout
-              </p>
-              <p className="mt-1.5 text-xl font-bold text-[#0F172A] tabular-nums">
-                ₹{institutionPayout.toLocaleString("en-IN")}
-              </p>
-              <p className="mt-1 text-xs text-[#475569]">Universities</p>
+          <Link
+            href="/admin/expenses"
+            className="block p-5 transition-colors hover:bg-[#F9FAFB]"
+          >
+            <p className="text-xs font-medium text-[#6B7280]">
+              Institution Payouts
+            </p>
+            <p className="mt-1.5 text-xl font-semibold tracking-tight text-[#111827] tabular-nums">
+              ₹{institutionPayout.toLocaleString("en-IN")}
+            </p>
+            <div className="mt-3 space-y-1.5 border-t border-[#F3F4F6] pt-2.5 text-xs text-[#6B7280]">
+              <div className="flex justify-between">
+                <span>Sent to Universities</span>
+                <span className="font-medium text-[#111827] tabular-nums">
+                  {institutionPayoutList.length} payout
+                  {institutionPayoutList.length === 1 ? "" : "s"}
+                </span>
+              </div>
+              <div className="flex justify-between">
+                <span>Category</span>
+                <span className="font-medium text-[#374151]">Institutional</span>
+              </div>
             </div>
+          </Link>
 
-            <div className="rounded-xl border border-[#CBD5E1] bg-[#F8FAFC] p-4">
-              <p className="text-xs font-semibold text-[#334155]">
-                Sub Vendor Payout
-              </p>
-              <p className="mt-1.5 text-xl font-bold text-[#0F172A] tabular-nums">
-                ₹{subVendorPayout.toLocaleString("en-IN")}
-              </p>
-              <p className="mt-1 text-xs text-[#475569]">Partner payouts</p>
+          <Link
+            href="/admin/expenses"
+            className="block p-5 transition-colors hover:bg-[#F9FAFB]"
+          >
+            <p className="text-xs font-medium text-[#6B7280]">
+              Sub-Vendor Payouts
+            </p>
+            <p className="mt-1.5 text-xl font-semibold tracking-tight text-[#111827] tabular-nums">
+              ₹{subVendorPayout.toLocaleString("en-IN")}
+            </p>
+            <div className="mt-3 space-y-1.5 border-t border-[#F3F4F6] pt-2.5 text-xs text-[#6B7280]">
+              <div className="flex justify-between">
+                <span>Partner Remittances</span>
+                <span className="font-medium text-[#111827] tabular-nums">
+                  {subVendorPayoutList.length} payout
+                  {subVendorPayoutList.length === 1 ? "" : "s"}
+                </span>
+              </div>
+              <div className="flex justify-between">
+                <span>Category</span>
+                <span className="font-medium text-[#374151]">Partner Share</span>
+              </div>
             </div>
-          </div>
+          </Link>
         </div>
       </section>
 
-      {/* Queues & Live Activity Feed */}
+      {/* Recent Applications & Recent Invoices */}
       <section className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-        <div className="rounded-2xl border border-[#CBD5E1] bg-white shadow-[0_2px_6px_rgba(15,23,42,0.05)] lg:col-span-5 overflow-hidden">
-          <div className="flex items-center justify-between border-b border-[#E2E8F0] bg-[#F8FAFC] px-5 py-3.5">
-            <h2 className="inline-flex items-center gap-2 text-sm font-semibold text-[#0F172A]">
-              <FileText className="size-4 text-[#6D28D9]" />
-              Recent Applications
+        <div className="rounded-xl border border-[#E5E7EB] bg-white lg:col-span-7 overflow-hidden">
+          <div className="flex items-center justify-between border-b border-[#E5E7EB] px-5 py-3.5">
+            <h2 className="text-sm font-semibold text-[#111827]">
+              Recent Student Applications
             </h2>
             <Link
               href="/admin/applications"
-              className="text-xs font-semibold text-[#6D28D9] hover:underline"
+              className="inline-flex items-center gap-1 text-xs font-medium text-[#6D28D9] hover:underline"
             >
-              View All
+              Open All
+              <ArrowRight className="size-3.5" />
             </Link>
           </div>
-          <div className="divide-y divide-[#E2E8F0]">
-            {applications.slice(0, 4).map((app) => (
-              <div
+          <div className="divide-y divide-[#F3F4F6]">
+            {applications.slice(0, 5).map((app) => (
+              <Link
                 key={app.id}
-                className="flex flex-wrap items-center justify-between gap-2 px-5 py-3.5 hover:bg-[#F5F3FF]/40"
+                href="/admin/applications"
+                className="flex flex-wrap items-center justify-between gap-2 px-5 py-3 hover:bg-[#F9FAFB]"
               >
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-mono text-xs font-bold text-[#5B21B6]">
+                    <span className="font-mono text-xs font-medium text-[#6D28D9] tabular-nums">
                       {app.appRef}
                     </span>
-                    <span className="text-sm font-semibold text-[#0F172A]">
+                    <span className="text-sm font-medium text-[#111827]">
                       {app.firstName} {app.lastName}
                     </span>
                   </div>
-                  <p className="text-xs text-[#475569] truncate">
-                    {app.vendorName} → {app.universityName}
+                  <p className="mt-0.5 text-xs text-[#6B7280] truncate">
+                    {app.vendorName} · {app.universityName}
                   </p>
                 </div>
-                <div className="flex items-center gap-2 shrink-0">
-                  <span className="rounded-full bg-[#EDE9FE] px-2.5 py-0.5 text-xs font-medium text-[#4C1D95]">
-                    {app.workflowStage}
+                <div className="flex items-center gap-3 shrink-0">
+                  <span className="rounded-md bg-[#F3F4F6] px-2 py-0.5 text-xs font-medium text-[#374151]">
+                    {app.status}
                   </span>
-                  <span className="text-xs text-[#475569]">
+                  <span className="text-xs text-[#9CA3AF] tabular-nums">
                     {formatDateShort(app.updatedAt)}
                   </span>
                 </div>
-              </div>
+              </Link>
             ))}
           </div>
         </div>
 
-        <div className="rounded-2xl border border-[#CBD5E1] bg-white shadow-[0_2px_6px_rgba(15,23,42,0.05)] lg:col-span-4 overflow-hidden">
-          <div className="flex items-center justify-between border-b border-[#E2E8F0] bg-[#F8FAFC] px-5 py-3.5">
-            <h2 className="inline-flex items-center gap-2 text-sm font-semibold text-[#0F172A]">
-              <Receipt className="size-4 text-[#D97706]" />
-              Invoices to Check
+        <div className="rounded-xl border border-[#E5E7EB] bg-white lg:col-span-5 overflow-hidden self-start">
+          <div className="flex items-center justify-between border-b border-[#E5E7EB] px-5 py-3.5">
+            <h2 className="text-sm font-semibold text-[#111827]">
+              Recent Invoices
             </h2>
             <Link
               href="/admin/payments"
-              className="text-xs font-semibold text-[#6D28D9] hover:underline"
+              className="inline-flex items-center gap-1 text-xs font-medium text-[#6D28D9] hover:underline"
             >
-              View All
+              Manage
+              <ArrowRight className="size-3.5" />
             </Link>
           </div>
-          <div className="divide-y divide-[#E2E8F0]">
-            {invoices.slice(0, 4).map((inv) => (
-              <div
+          <div className="divide-y divide-[#F3F4F6]">
+            {invoices.slice(0, 5).map((inv) => (
+              <Link
                 key={inv.id}
-                className="flex items-center justify-between gap-2 px-5 py-3.5 hover:bg-[#F5F3FF]/40"
+                href="/admin/payments"
+                className="flex items-center justify-between gap-2 px-5 py-3 hover:bg-[#F9FAFB]"
               >
                 <div className="min-w-0">
-                  <p className="text-sm font-semibold text-[#0F172A] truncate">
+                  <p className="text-sm font-medium text-[#111827] truncate">
                     {inv.particular}
                   </p>
-                  <p className="text-xs text-[#475569]">
-                    {inv.invoiceDate} · {inv.vendorName}
+                  <p className="mt-0.5 text-xs text-[#6B7280] truncate">
+                    {inv.vendorName}
+                    {inv.studentName ? ` · ${inv.studentName}` : ""} ·{" "}
+                    {inv.invoiceDate}
                   </p>
                 </div>
                 <div className="text-right shrink-0">
-                  <p className="font-mono text-sm font-bold text-[#0F172A]">
+                  <p className="font-mono text-sm font-semibold text-[#111827] tabular-nums">
                     ₹{inv.amountInvoiced.toLocaleString("en-IN")}
                   </p>
-                  <span className="text-xs font-medium text-[#92400E]">
-                    {inv.paymentStatus}
+                  <span
+                    className={`text-xs font-medium ${
+                      inv.paymentStatus === "Paid" ||
+                      inv.paymentStatus === "Reconciled"
+                        ? "text-[#137333]"
+                        : "text-[#9A6819]"
+                    }`}
+                  >
+                    {inv.paymentStatus === "Pending Reconciliation"
+                      ? "Pending"
+                      : inv.paymentStatus}
                   </span>
                 </div>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        <div className="rounded-2xl border border-[#CBD5E1] bg-white shadow-[0_2px_6px_rgba(15,23,42,0.05)] lg:col-span-3 overflow-hidden">
-          <div className="flex items-center justify-between border-b border-[#E2E8F0] bg-[#F8FAFC] px-5 py-3.5">
-            <h2 className="inline-flex items-center gap-2 text-sm font-semibold text-[#0F172A]">
-              <Activity className="size-4 text-[#6D28D9]" />
-              Recent Activity
-            </h2>
-            <Link
-              href="/admin/activity"
-              className="text-xs font-semibold text-[#6D28D9] hover:underline"
-            >
-              All
-            </Link>
-          </div>
-          <div className="divide-y divide-[#E2E8F0]">
-            {auditLogs.slice(0, 4).map((ev) => (
-              <div key={ev.id} className="px-5 py-3 space-y-0.5">
-                <p className="text-xs font-semibold text-[#0F172A]">
-                  {ev.action}
-                </p>
-                <p className="text-xs text-[#475569] truncate">{ev.summary}</p>
-                <p className="text-[11px] text-[#64748B]">
-                  {ev.actorName} · {formatDateTime(ev.timestamp)}
-                </p>
-              </div>
+              </Link>
             ))}
           </div>
         </div>

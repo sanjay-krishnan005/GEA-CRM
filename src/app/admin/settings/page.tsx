@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import { AdminSettingsWorkspace } from "@/features/users/admin-settings-workspace";
+import { MasterSettingsPortal } from "@/features/master-portal/master-settings";
 
-export const metadata: Metadata = { title: "Admin Profile & Commissions" };
+export const metadata: Metadata = { title: "Super Admin Settings" };
 
 export default function AdminSettingsPage() {
-  return <AdminSettingsWorkspace />;
+  return <MasterSettingsPortal />;
 }

@@ -23,12 +23,12 @@ export function NotificationsView({ role }: { role: UserRole }) {
     <div className="space-y-6">
       <PageHeader
         title="Notifications"
-        description="Role-scoped CRM alerts and workflow status updates. Email delivery via Resend will be wired in Phase 2."
+        description="Role-scoped CRM alerts and workflow status updates."
         actions={
           <Button
             variant="outline"
             onClick={markAllRead}
-            className="h-9 rounded-xl border-[#E8E8E6] bg-white text-xs cursor-pointer"
+            className="h-9 rounded-lg border-[#E5E7EB] bg-white text-xs cursor-pointer"
           >
             <CheckCheck className="mr-1.5 size-3.5" />
             Mark all as read
@@ -43,7 +43,7 @@ export function NotificationsView({ role }: { role: UserRole }) {
           icon={Bell}
         />
       ) : (
-        <div className="crm-card divide-y divide-[#E8E8E6]/80 rounded-2xl overflow-hidden">
+        <div className="rounded-xl border border-[#E5E7EB] bg-white divide-y divide-[#F3F4F6] overflow-hidden">
           {items.map((note) => (
             <div
               key={note.id}

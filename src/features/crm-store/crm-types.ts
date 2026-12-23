@@ -92,6 +92,7 @@ export interface CrmStudentApplication {
   partnerId: string;
   partnerCode: string;
   vendorName: string;
+  applyingAgentName?: string;
   createdAt: string;
   updatedAt: string;
   status: StudentAppStatus;
@@ -166,6 +167,7 @@ export interface StudentInvoiceRecord {
   partnerId: string;
   partnerCode: string;
   vendorName: string;
+  subVendorName?: string;
   particular: string;
   amountInvoiced: number;
   amountReceivedFromStudent: number;

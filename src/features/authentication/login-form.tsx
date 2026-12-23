@@ -58,16 +58,15 @@ export function LoginForm() {
     <div className="w-full max-w-[440px] space-y-6">
       <div className="crm-card rounded-3xl p-7 sm:p-8">
         <div className="space-y-1.5">
-          <div className="inline-flex items-center gap-1.5 rounded-full bg-[#F2F2F0] px-2.5 py-1 text-[11px] font-medium text-[#555553]">
+          <div className="inline-flex items-center gap-1.5 rounded-md border border-[#E5E7EB] bg-[#F8FAFC] px-2.5 py-1 text-[11px] font-medium text-[#4B5563]">
             <Lock className="size-3" />
-            B2B Vendor & Verification Portal
+            Global Education Alliance Platform
           </div>
-          <h1 className="pt-2 text-2xl font-semibold tracking-tight text-[#171717]">
+          <h1 className="pt-2 text-2xl font-semibold tracking-tight text-[#111827]">
             Sign in to GEA-SK CRM
           </h1>
-          <p className="text-xs leading-relaxed text-[#777777]">
-            Use credentials issued by your Master Admin or parent vendor. Phase 1
-            runs with mock preview workspaces.
+          <p className="text-xs leading-relaxed text-[#6B7280]">
+            Use credentials issued by your Super Admin or choose a preview workspace below.
           </p>
         </div>
 
@@ -81,7 +80,7 @@ export function LoginForm() {
               type="email"
               autoComplete="email"
               placeholder="name@company.com"
-              className="h-10 rounded-xl border-[#E8E8E6] bg-[#FAFAFA] text-sm focus-visible:bg-white"
+              className="h-10 rounded-xl border-[#E5E7EB] bg-[#FAFAFA] text-sm focus-visible:bg-white"
               {...register("email")}
             />
             {errors.email && (
@@ -109,7 +108,7 @@ export function LoginForm() {
                 id="password"
                 type={showPassword ? "text" : "password"}
                 autoComplete="current-password"
-                className="h-10 rounded-xl border-[#E8E8E6] bg-[#FAFAFA] pr-10 text-sm focus-visible:bg-white"
+                className="h-10 rounded-xl border-[#E5E7EB] bg-[#FAFAFA] pr-10 text-sm focus-visible:bg-white"
                 {...register("password")}
               />
               <button
@@ -140,7 +139,7 @@ export function LoginForm() {
           </Button>
         </form>
 
-        <div className="mt-6 border-t border-[#E8E8E6] pt-5">
+        <div className="mt-6 border-t border-[#E5E7EB] pt-5">
           <div className="flex items-center justify-between">
             <p className="text-[11px] font-semibold uppercase tracking-wider text-[#777777]">
               Development Role Preview
@@ -164,7 +163,7 @@ export function LoginForm() {
                     "flex flex-col items-start rounded-xl border px-3 py-2 text-left transition-all cursor-pointer",
                     active
                       ? "border-[#171717] bg-[#171717] text-white"
-                      : "border-[#E8E8E6] bg-[#FAFAFA] text-[#171717] hover:bg-white"
+                      : "border-[#E5E7EB] bg-[#FAFAFA] text-[#171717] hover:bg-white"
                   )}
                 >
                   <span className="text-xs font-semibold">{meta.label}</span>

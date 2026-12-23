@@ -34,11 +34,11 @@ export function FloatingGchatPopup() {
       ? "university"
       : pathname?.startsWith("/vendor")
         ? "vendor"
-        : pathname?.startsWith("/admin") || pathname?.startsWith("/read-master")
+        : pathname?.startsWith("/admin")
           ? "master_admin"
-          : activeRole === "master_admin" || activeRole === "read_master"
+          : activeRole === "master_admin"
             ? "master_admin"
-            : activeRole === "operation" || activeRole === "c_verification"
+            : activeRole === "operation"
               ? "operation"
               : activeRole === "university"
                 ? "university"
@@ -81,10 +81,10 @@ export function FloatingGchatPopup() {
   }
 
   function senderMeta() {
-    if (activeRole === "master_admin" || activeRole === "read_master") {
+    if (activeRole === "master_admin") {
       return { senderName: "Super Admin (Central)", senderRole: "admin" as const };
     }
-    if (activeRole === "operation" || activeRole === "c_verification") {
+    if (activeRole === "operation") {
       return { senderName: "Central Operations", senderRole: "operation" as const };
     }
     if (activeRole === "university") {

@@ -38,7 +38,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       className={`${roboto.variable} ${plusJakartaSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col bg-[#E5ECF4] text-[#0F172A] selection:bg-[#E8F0FE] selection:text-[#1A73E8]">
+      <body className="min-h-full flex flex-col bg-[#F8FAFC] text-[#111827] selection:bg-[#E8F0FE] selection:text-[#1A73E8]">
         <TooltipProvider>
           <RoleProvider>
             <CrmStoreProvider>

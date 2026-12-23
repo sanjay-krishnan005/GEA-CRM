@@ -54,7 +54,6 @@ const VENDOR_SECONDARY_ITEMS: WorkspaceNavItem[] = [
     label: "Resources",
     href: "/vendor/resources",
     icon: BookOpen,
-    matchPrefixes: ["/vendor/resources", "/vendor/universities"],
   },
   { label: "My Profile", href: "/vendor/profile", icon: User },
   { label: "Login History", href: "/vendor/login-history", icon: History },

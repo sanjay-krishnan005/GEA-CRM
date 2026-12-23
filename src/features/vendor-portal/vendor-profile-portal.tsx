@@ -92,7 +92,7 @@ export function VendorProfilePortal() {
   return (
     <div className="grid grid-cols-1 gap-5 lg:grid-cols-12 items-start">
       {/* Left Identity Summary Card */}
-      <aside className="rounded-2xl border border-[#CBD5E1] bg-white p-5 shadow-[0_2px_6px_rgba(15,23,42,0.05)] lg:col-span-3 space-y-5">
+      <aside className="rounded-xl border border-[#E5E7EB] bg-white p-5 lg:col-span-3 space-y-5">
         <div className="flex flex-col items-center text-center">
           <div className="relative flex size-20 items-center justify-center rounded-full bg-[#1A73E8] text-xl font-bold text-white">
             {profile.avatarInitials}
@@ -101,7 +101,7 @@ export function VendorProfilePortal() {
             </span>
           </div>
 
-          <label className="mt-3 inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg border border-[#CBD5E1] bg-white px-3 text-xs font-medium text-[#0F172A] hover:bg-[#F8FAFC]">
+          <label className="mt-3 inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg border border-[#E5E7EB] bg-white px-3 text-xs font-medium text-[#0F172A] hover:bg-[#F8FAFC]">
             Upload Photo
             <input type="file" accept="image/*" className="sr-only" />
           </label>
@@ -115,7 +115,7 @@ export function VendorProfilePortal() {
           </span>
         </div>
 
-        <div className="border-t border-[#E2E8F0] pt-4 space-y-2 text-xs text-[#475569]">
+        <div className="border-t border-[#E5E7EB] pt-4 space-y-2 text-xs text-[#475569]">
           <p className="flex items-center gap-2">
             <Clock className="size-3.5 text-[#64748B]" />
             Timezone: <span className="font-medium text-[#0F172A]">{profile.timezone}</span>
@@ -132,7 +132,7 @@ export function VendorProfilePortal() {
         {/* 1. Personal Information */}
         <form
           onSubmit={handleSavePersonal}
-          className="rounded-2xl border border-[#CBD5E1] bg-white p-6 space-y-4 shadow-[0_2px_6px_rgba(15,23,42,0.05)]"
+          className="rounded-xl border border-[#E5E7EB] bg-white p-6 space-y-4"
         >
           <h3 className="text-base font-semibold text-[#0F172A]">
             Personal Information
@@ -146,7 +146,7 @@ export function VendorProfilePortal() {
               <Input
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
-                className="h-10 rounded-lg border-[#94A3B8] bg-[#F8FAFC] text-sm"
+                className="h-10 rounded-lg border-[#E5E7EB] bg-[#F8FAFC] text-sm"
                 required
               />
             </div>
@@ -159,7 +159,7 @@ export function VendorProfilePortal() {
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="h-10 rounded-lg border-[#94A3B8] bg-[#F8FAFC] text-sm"
+                className="h-10 rounded-lg border-[#E5E7EB] bg-[#F8FAFC] text-sm"
                 required
               />
             </div>
@@ -195,7 +195,7 @@ export function VendorProfilePortal() {
         {/* 2. Change Password */}
         <form
           onSubmit={handleUpdatePassword}
-          className="rounded-2xl border border-[#CBD5E1] bg-white p-6 space-y-4 shadow-[0_2px_6px_rgba(15,23,42,0.05)]"
+          className="rounded-xl border border-[#E5E7EB] bg-white p-6 space-y-4"
         >
           <h3 className="text-base font-semibold text-[#0F172A]">
             Change Password
@@ -211,7 +211,7 @@ export function VendorProfilePortal() {
                 value={currentPassword}
                 onChange={(e) => setCurrentPassword(e.target.value)}
                 placeholder="••••••••"
-                className="h-10 rounded-lg border-[#94A3B8] bg-[#F8FAFC] text-sm"
+                className="h-10 rounded-lg border-[#E5E7EB] bg-[#F8FAFC] text-sm"
               />
             </div>
 
@@ -224,7 +224,7 @@ export function VendorProfilePortal() {
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
                 placeholder="Min. 8 characters"
-                className="h-10 rounded-lg border-[#94A3B8] bg-[#F8FAFC] text-sm"
+                className="h-10 rounded-lg border-[#E5E7EB] bg-[#F8FAFC] text-sm"
               />
             </div>
 
@@ -237,7 +237,7 @@ export function VendorProfilePortal() {
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 placeholder="Repeat new password"
-                className="h-10 rounded-lg border-[#94A3B8] bg-[#F8FAFC] text-sm"
+                className="h-10 rounded-lg border-[#E5E7EB] bg-[#F8FAFC] text-sm"
               />
             </div>
           </div>
@@ -265,7 +265,7 @@ export function VendorProfilePortal() {
         {/* 3. Partner Profile */}
         <form
           onSubmit={handleSaveVendorProfile}
-          className="rounded-2xl border border-[#CBD5E1] bg-white p-6 space-y-4 shadow-[0_2px_6px_rgba(15,23,42,0.05)]"
+          className="rounded-xl border border-[#E5E7EB] bg-white p-6 space-y-4"
         >
           <h3 className="text-base font-semibold text-[#0F172A]">
             Partner Organization Details
@@ -275,7 +275,7 @@ export function VendorProfilePortal() {
             <label className="block text-sm font-medium text-[#1E293B]">
               Organization Logo
             </label>
-            <label className="flex flex-col items-center justify-center rounded-xl border border-dashed border-[#CBD5E1] bg-[#F9FAFB] px-4 py-6 text-center cursor-pointer hover:bg-[#F3F4F6]">
+            <label className="flex flex-col items-center justify-center rounded-xl border border-dashed border-[#E5E7EB] bg-[#F9FAFB] px-4 py-6 text-center cursor-pointer hover:bg-[#F3F4F6]">
               <UploadCloud className="size-6 text-[#64748B]" />
               <p className="mt-1.5 text-sm text-[#475569]">
                 {logoFileName
@@ -302,7 +302,7 @@ export function VendorProfilePortal() {
               <Input
                 value={vendorName}
                 onChange={(e) => setVendorName(e.target.value)}
-                className="h-10 rounded-lg border-[#94A3B8] bg-[#F8FAFC] text-sm"
+                className="h-10 rounded-lg border-[#E5E7EB] bg-[#F8FAFC] text-sm"
                 required
               />
             </div>
@@ -314,7 +314,7 @@ export function VendorProfilePortal() {
               <Input
                 value={contactPerson}
                 onChange={(e) => setContactPerson(e.target.value)}
-                className="h-10 rounded-lg border-[#94A3B8] bg-[#F8FAFC] text-sm"
+                className="h-10 rounded-lg border-[#E5E7EB] bg-[#F8FAFC] text-sm"
                 required
               />
             </div>
@@ -326,7 +326,7 @@ export function VendorProfilePortal() {
               <Input
                 value={contactNumber1}
                 onChange={(e) => setContactNumber1(e.target.value)}
-                className="h-10 rounded-lg border-[#94A3B8] bg-[#F8FAFC] text-sm"
+                className="h-10 rounded-lg border-[#E5E7EB] bg-[#F8FAFC] text-sm"
                 required
               />
             </div>
@@ -338,7 +338,7 @@ export function VendorProfilePortal() {
               <Input
                 value={contactNumber2}
                 onChange={(e) => setContactNumber2(e.target.value)}
-                className="h-10 rounded-lg border-[#94A3B8] bg-[#F8FAFC] text-sm"
+                className="h-10 rounded-lg border-[#E5E7EB] bg-[#F8FAFC] text-sm"
               />
             </div>
 
@@ -350,7 +350,7 @@ export function VendorProfilePortal() {
                 type="email"
                 value={vendorEmail}
                 onChange={(e) => setVendorEmail(e.target.value)}
-                className="h-10 rounded-lg border-[#94A3B8] bg-[#F8FAFC] text-sm"
+                className="h-10 rounded-lg border-[#E5E7EB] bg-[#F8FAFC] text-sm"
                 required
               />
             </div>
@@ -362,7 +362,7 @@ export function VendorProfilePortal() {
               <Input
                 value={website}
                 onChange={(e) => setWebsite(e.target.value)}
-                className="h-10 rounded-lg border-[#94A3B8] bg-[#F8FAFC] text-sm"
+                className="h-10 rounded-lg border-[#E5E7EB] bg-[#F8FAFC] text-sm"
               />
             </div>
           </div>
@@ -375,7 +375,7 @@ export function VendorProfilePortal() {
               value={address}
               onChange={(e) => setAddress(e.target.value)}
               placeholder="Street, Building..."
-              className="min-h-16 rounded-lg border-[#94A3B8] bg-[#F8FAFC] text-sm"
+              className="min-h-16 rounded-lg border-[#E5E7EB] bg-[#F8FAFC] text-sm"
             />
           </div>
 
@@ -387,7 +387,7 @@ export function VendorProfilePortal() {
               <Input
                 value={city}
                 onChange={(e) => setCity(e.target.value)}
-                className="h-10 rounded-lg border-[#94A3B8] bg-[#F8FAFC] text-sm"
+                className="h-10 rounded-lg border-[#E5E7EB] bg-[#F8FAFC] text-sm"
                 required
               />
             </div>
@@ -399,7 +399,7 @@ export function VendorProfilePortal() {
               <Input
                 value={stateProvince}
                 onChange={(e) => setStateProvince(e.target.value)}
-                className="h-10 rounded-lg border-[#94A3B8] bg-[#F8FAFC] text-sm"
+                className="h-10 rounded-lg border-[#E5E7EB] bg-[#F8FAFC] text-sm"
               />
             </div>
 
@@ -410,7 +410,7 @@ export function VendorProfilePortal() {
               <Input
                 value={country}
                 onChange={(e) => setCountry(e.target.value)}
-                className="h-10 rounded-lg border-[#94A3B8] bg-[#F8FAFC] text-sm"
+                className="h-10 rounded-lg border-[#E5E7EB] bg-[#F8FAFC] text-sm"
                 required
               />
             </div>

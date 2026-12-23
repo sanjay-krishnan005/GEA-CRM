@@ -2,20 +2,27 @@
 
 import React from "react";
 import Link from "next/link";
-import {
-  Award,
-  Calendar,
-  Clock,
-  CreditCard,
-  FileText,
-  FolderOpen,
-  GraduationCap,
-  Percent,
-  Plus,
-  Wallet,
-} from "lucide-react";
+import { ArrowRight, CreditCard, FolderOpen, Plus } from "lucide-react";
 import { useVendorPortal } from "@/features/vendor-portal/vendor-store";
+import type { StudentAppStatus } from "@/features/crm-store/crm-types";
 import { formatDateShort } from "@/lib/utils/format";
+
+function getPlainVendorStatus(status: StudentAppStatus) {
+  switch (status) {
+    case "Pending Verification":
+      return { label: "Submitted", cls: "bg-[#E8F0FE] text-[#174EA6]" };
+    case "Resubmit Requested":
+      return { label: "Needs Your Fix", cls: "bg-[#FEF7E0] text-[#9A6819]" };
+    case "Verified by GEA-SK":
+      return { label: "Verified · At Uni", cls: "bg-[#E6F4EA] text-[#137333]" };
+    case "Approved Offers":
+      return { label: "Offer Issued", cls: "bg-[#E6F4EA] text-[#137333]" };
+    case "Rejected":
+      return { label: "Rejected", cls: "bg-[#FCE8E6] text-[#C5221F]" };
+    default:
+      return { label: "Draft", cls: "bg-[#F3F4F6] text-[#374151]" };
+  }
+}
 
 export function VendorDashboardPortal() {
   const { profile, activePartner, applications, commissions, loginHistory } =
@@ -46,97 +53,74 @@ export function VendorDashboardPortal() {
     .filter((c) => c.stage !== "Settled")
     .reduce((sum, c) => sum + c.commissionAmount, 0);
 
-  const statCards = [
+  const metrics = [
     {
-      label: "My applications",
+      label: "My Applications",
       value: String(totalCount),
+      hint: "All student records",
       href: "/vendor/applications",
-      icon: FileText,
-      cardBg: "bg-gradient-to-br from-white to-[#E8F0FE]/70 border-[#BFDBFE]",
-      iconStyle: "bg-[#1A73E8] text-white",
-      valueColor: "text-[#1967D2]",
     },
     {
-      label: "Applications in process",
+      label: "In Process",
       value: String(inProcessCount),
+      hint: "Review or university check",
       href: "/vendor/applications",
-      icon: Clock,
-      cardBg: "bg-gradient-to-br from-white to-[#FFFBEB]/80 border-[#FDE68A]",
-      iconStyle: "bg-[#D97706] text-white",
-      valueColor: "text-[#92400E]",
     },
     {
-      label: "Offers received",
+      label: "Offers Received",
       value: String(offersReceivedCount),
+      hint: "Conditional or unconditional",
       href: "/vendor/applications",
-      icon: Award,
-      cardBg: "bg-gradient-to-br from-white to-[#ECFDF5]/80 border-[#A7F3D0]",
-      iconStyle: "bg-[#16A34A] text-white",
-      valueColor: "text-[#14532D]",
     },
     {
-      label: "Students enrolled",
+      label: "Students Enrolled",
       value: String(enrolledCount),
+      hint: "Confirmed intake",
       href: "/vendor/applications",
-      icon: GraduationCap,
-      cardBg: "bg-gradient-to-br from-white to-[#F0FDFA]/80 border-[#99F6E4]",
-      iconStyle: "bg-[#0F766E] text-white",
-      valueColor: "text-[#134E4A]",
     },
     {
-      label: "Commission earned",
+      label: "Commission Earned",
       value: `₹${commissionEarned.toLocaleString("en-IN")}`,
+      hint: "Your total statements",
       href: "/vendor/commission",
-      icon: Percent,
-      cardBg: "bg-gradient-to-br from-white to-[#ECFDF5]/80 border-[#86EFAC]",
-      iconStyle: "bg-[#15803D] text-white",
-      valueColor: "text-[#14532D]",
     },
     {
-      label: "Commission pending",
+      label: "Commission Pending",
       value: `₹${commissionPending.toLocaleString("en-IN")}`,
+      hint: "Awaiting settlement",
       href: "/vendor/commission",
-      icon: Wallet,
-      cardBg: "bg-gradient-to-br from-white to-[#EFF6FF]/80 border-[#BFDBFE]",
-      iconStyle: "bg-[#1A73E8] text-white",
-      valueColor: "text-[#1967D2]",
     },
   ];
 
   return (
     <div className="space-y-6">
-      {/* Clean Welcome Header */}
-      <div className="rounded-2xl border border-[#CBD5E1] bg-gradient-to-r from-white via-white to-[#E8F0FE]/75 px-6 py-5 shadow-[0_1px_3px_rgba(15,23,42,0.05)] flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      {/* Direct Workspace Header Row */}
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <div className="flex flex-wrap items-center gap-2">
-            <p className="text-sm font-medium text-[#475569]">Welcome back,</p>
-            <span className="rounded-full border border-[#BFDBFE] bg-[#E8F0FE] px-2.5 py-0.5 font-mono text-xs font-semibold text-[#1967D2]">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <h1 className="text-xl font-semibold tracking-tight text-[#111827]">
+              {profile.vendorName}
+            </h1>
+            <span className="rounded-md border border-[#E5E7EB] bg-white px-2 py-0.5 font-mono text-xs font-medium text-[#374151]">
               {activePartner.partnerCode}
             </span>
           </div>
-          <h1 className="mt-1 text-2xl font-bold tracking-tight text-[#0F172A]">
-            {profile.vendorName}
-          </h1>
-          <p className="mt-0.5 text-sm text-[#475569]">
-            {profile.fullName} · Partner Console
+          <p className="mt-0.5 text-sm text-[#6B7280]">
+            {profile.fullName} · Student applications, fee invoices, and commission statements.
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
-          <div className="inline-flex h-10 items-center gap-2 rounded-xl border border-[#CBD5E1] bg-white px-3.5 text-xs font-medium text-[#334155]">
-            <Calendar className="size-4 text-[#64748B]" />
-            <span>22 Dec 2026</span>
-          </div>
           <Link
             href="/vendor/payments"
-            className="inline-flex h-10 items-center gap-2 rounded-xl border border-[#CBD5E1] bg-white px-4 text-sm font-medium text-[#1E293B] hover:bg-[#F8FAFC]"
+            className="inline-flex h-9 items-center gap-2 rounded-lg border border-[#E5E7EB] bg-white px-3.5 text-sm font-medium text-[#374151] hover:bg-[#F9FAFB]"
           >
-            <CreditCard className="size-4 text-[#1A73E8]" />
+            <CreditCard className="size-4 text-[#6B7280]" />
             Payments &amp; Invoices
           </Link>
           <Link
             href="/vendor/applications/new"
-            className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-[#1A73E8] px-4 text-sm font-semibold text-white shadow-xs hover:bg-[#1557B0]"
+            className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#1A73E8] px-3.5 text-sm font-medium text-white hover:bg-[#1557B0]"
           >
             <Plus className="size-4" />
             New Application
@@ -144,143 +128,126 @@ export function VendorDashboardPortal() {
         </div>
       </div>
 
-      {/* Exact 6 Partner KPI Figures */}
-      <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {statCards.map((card) => {
-          const Icon = card.icon;
-          return (
+      {/* Grouped Partner KPI Strip */}
+      <section className="rounded-xl border border-[#E5E7EB] bg-white overflow-hidden">
+        <div className="grid grid-cols-1 divide-y divide-[#E5E7EB] sm:grid-cols-2 lg:grid-cols-3">
+          {metrics.map((card, idx) => (
             <Link
               key={card.label}
               href={card.href}
-              className={`rounded-2xl border p-5 shadow-[0_1px_3px_rgba(15,23,42,0.04)] transition-shadow hover:shadow-md space-y-3 ${card.cardBg}`}
+              className={`block px-5 py-4 transition-colors hover:bg-[#F9FAFB] ${
+                idx >= 3 ? "lg:border-t lg:border-[#E5E7EB]" : ""
+              } ${idx % 3 !== 0 ? "lg:border-l lg:border-[#E5E7EB]" : ""}`}
             >
-              <div className="flex items-center justify-between">
-                <p className="text-sm font-medium text-[#334155]">
-                  {card.label}
-                </p>
-                <div
-                  className={`inline-flex size-9 items-center justify-center rounded-xl ${card.iconStyle}`}
-                >
-                  <Icon className="size-4" />
-                </div>
-              </div>
-              <p
-                className={`text-3xl font-bold tracking-tight tabular-nums ${card.valueColor}`}
-              >
+              <p className="text-xs font-medium text-[#6B7280]">{card.label}</p>
+              <p className="mt-1.5 text-2xl font-semibold tracking-tight text-[#111827] tabular-nums">
                 {card.value}
               </p>
+              <p className="mt-1 text-xs text-[#9CA3AF]">{card.hint}</p>
             </Link>
-          );
-        })}
+          ))}
+        </div>
       </section>
 
-      {/* Bottom 2-Column Section: Recent Applications + Recent Logins */}
+      {/* Recent Applications + Recent Logins */}
       <section className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-        <div className="rounded-2xl border border-[#CBD5E1] bg-white shadow-[0_2px_6px_rgba(15,23,42,0.05)] lg:col-span-8 overflow-hidden">
-          <div className="flex items-center justify-between border-b border-[#E2E8F0] bg-[#F8FAFC] px-5 py-3.5">
-            <h2 className="text-base font-semibold text-[#0F172A]">
+        <div className="rounded-xl border border-[#E5E7EB] bg-white lg:col-span-8 overflow-hidden">
+          <div className="flex items-center justify-between border-b border-[#E5E7EB] px-5 py-3.5">
+            <h2 className="text-sm font-semibold text-[#111827]">
               Recent Applications
             </h2>
             <Link
               href="/vendor/applications"
-              className="text-sm font-semibold text-[#1A73E8] hover:underline"
+              className="inline-flex items-center gap-1 text-xs font-medium text-[#1A73E8] hover:underline"
             >
               View All ({totalCount})
+              <ArrowRight className="size-3.5" />
             </Link>
           </div>
 
           {applications.length === 0 ? (
             <div className="flex flex-col items-center justify-center gap-3 py-12 text-center">
-              <FolderOpen className="size-9 text-[#94A3B8]" strokeWidth={1.5} />
-              <p className="text-sm text-[#475569]">
-                No applications added yet.
-              </p>
+              <FolderOpen className="size-8 text-[#9CA3AF]" strokeWidth={1.5} />
+              <p className="text-sm text-[#6B7280]">No applications added yet.</p>
               <Link
                 href="/vendor/applications/new"
-                className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-[#1A73E8] px-4 text-sm font-medium text-white hover:bg-[#1557B0]"
+                className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#1A73E8] px-4 text-sm font-medium text-white hover:bg-[#1557B0]"
               >
                 <Plus className="size-4" />
-                Add First Application
+                New Application
               </Link>
             </div>
           ) : (
-            <div className="divide-y divide-[#F1F5F9]">
-              {applications.slice(0, 5).map((app) => (
-                <div
-                  key={app.id}
-                  className="flex flex-col gap-2 px-5 py-4 sm:flex-row sm:items-center sm:justify-between hover:bg-[#F8FAFC]"
-                >
-                  <div className="min-w-0 space-y-0.5">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="font-mono text-xs font-semibold text-[#1A73E8]">
-                        {app.appRef}
+            <div className="divide-y divide-[#F3F4F6]">
+              {applications.slice(0, 5).map((app) => {
+                const badge = getPlainVendorStatus(app.status);
+                return (
+                  <Link
+                    key={app.id}
+                    href="/vendor/applications"
+                    className="flex flex-wrap items-center justify-between gap-2 px-5 py-3 hover:bg-[#F9FAFB]"
+                  >
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="font-mono text-xs font-medium text-[#1A73E8] tabular-nums">
+                          {app.appRef}
+                        </span>
+                        <span className="text-sm font-medium text-[#111827]">
+                          {app.firstName} {app.lastName}
+                        </span>
+                      </div>
+                      <p className="mt-0.5 text-xs text-[#6B7280] truncate">
+                        {app.universityName} · {app.programName}
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-3 shrink-0">
+                      <span
+                        className={`rounded-md px-2 py-0.5 text-xs font-medium ${badge.cls}`}
+                      >
+                        {badge.label}
                       </span>
-                      <span className="text-sm font-semibold text-[#0F172A]">
-                        {app.firstName} {app.lastName}
+                      <span className="text-xs text-[#9CA3AF] tabular-nums">
+                        {formatDateShort(app.updatedAt)}
                       </span>
                     </div>
-                    <p className="truncate text-sm text-[#475569]">
-                      {app.universityName} · {app.programName}
-                    </p>
-                  </div>
-                  <div className="flex items-center gap-3 shrink-0">
-                    <span className="rounded-full bg-[#E8F0FE] px-3 py-1 text-xs font-medium text-[#1967D2]">
-                      {app.status}
-                    </span>
-                    <span className="text-xs text-[#64748B]">
-                      {formatDateShort(app.updatedAt)}
-                    </span>
-                    <Link
-                      href="/vendor/applications"
-                      className="text-sm font-semibold text-[#1A73E8] hover:underline"
-                    >
-                      Open
-                    </Link>
-                  </div>
-                </div>
-              ))}
+                  </Link>
+                );
+              })}
             </div>
           )}
         </div>
 
-        <div className="rounded-2xl border border-[#CBD5E1] bg-white shadow-[0_2px_6px_rgba(15,23,42,0.05)] lg:col-span-4 self-start overflow-hidden">
-          <div className="flex items-center justify-between border-b border-[#E2E8F0] bg-[#F8FAFC] px-5 py-3.5">
-            <h2 className="text-base font-semibold text-[#0F172A]">
+        <div className="rounded-xl border border-[#E5E7EB] bg-white lg:col-span-4 overflow-hidden self-start">
+          <div className="flex items-center justify-between border-b border-[#E5E7EB] px-5 py-3.5">
+            <h2 className="text-sm font-semibold text-[#111827]">
               Recent Logins
             </h2>
             <Link
               href="/vendor/login-history"
-              className="text-sm font-semibold text-[#1A73E8] hover:underline"
+              className="text-xs font-medium text-[#1A73E8] hover:underline"
             >
               View All
             </Link>
           </div>
-
-          <div className="px-5 py-2">
-            <div className="grid grid-cols-3 border-b border-[#E2E8F0] py-2.5 text-xs font-semibold text-[#475569]">
-              <span className="col-span-2">Date &amp; Time</span>
-              <span className="text-right">Status</span>
-            </div>
-            <div className="divide-y divide-[#F1F5F9]">
-              {loginHistory.slice(0, 4).map((entry) => (
-                <div
-                  key={entry.id}
-                  className="grid grid-cols-3 items-center py-3 text-xs"
-                >
-                  <div className="col-span-2">
-                    <p className="text-sm font-medium text-[#0F172A]">
-                      {entry.dateLabel}
-                    </p>
-                    <p className="text-xs text-[#64748B]">{entry.timeAndIp}</p>
-                  </div>
-                  <div className="text-right">
-                    <span className="inline-block rounded-full bg-[#DCFCE7] px-2.5 py-0.5 text-xs font-medium text-[#166534]">
-                      {entry.status}
-                    </span>
-                  </div>
+          <div className="divide-y divide-[#F3F4F6]">
+            {loginHistory.slice(0, 4).map((entry) => (
+              <div
+                key={entry.id}
+                className="flex items-center justify-between gap-2 px-5 py-3"
+              >
+                <div className="min-w-0">
+                  <p className="text-sm font-medium text-[#111827] tabular-nums">
+                    {entry.dateLabel}
+                  </p>
+                  <p className="text-xs text-[#6B7280] truncate tabular-nums">
+                    {entry.timeAndIp}
+                  </p>
                 </div>
-              ))}
-            </div>
+                <span className="rounded-md bg-[#E6F4EA] px-2 py-0.5 text-xs font-medium text-[#137333]">
+                  {entry.status}
+                </span>
+              </div>
+            ))}
           </div>
         </div>
       </section>

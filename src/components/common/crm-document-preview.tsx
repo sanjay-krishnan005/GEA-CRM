@@ -30,9 +30,9 @@ export function CrmDocumentPreviewButton({
   const [open, setOpen] = useState(false);
   const { activeRole } = useRoleContext();
   const roleKey: ConsoleRoleKey =
-    activeRole === "master_admin" || activeRole === "read_master"
+    activeRole === "master_admin"
       ? "master_admin"
-      : activeRole === "operation" || activeRole === "c_verification"
+      : activeRole === "operation"
         ? "operation"
         : activeRole === "university"
           ? "university"

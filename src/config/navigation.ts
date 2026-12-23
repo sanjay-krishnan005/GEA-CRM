@@ -21,7 +21,6 @@ export const ROLE_NAVIGATION: Record<UserRole, NavItem[]> = {
   operation: [
     { label: "Dashboard", href: "/operation/dashboard", icon: "LayoutDashboard", primary: true },
     { label: "Application Management", href: "/operation/applications", icon: "FileCheck2", primary: true },
-    { label: "Document Verification", href: "/operation/documents", icon: "ShieldCheck", primary: true },
     { label: "Notes and Follow-up", href: "/operation/follow-ups", icon: "ClipboardList", primary: true },
     { label: "Operational Report", href: "/operation/reports", icon: "BarChart3", primary: true },
   ],
@@ -31,9 +30,6 @@ export const ROLE_NAVIGATION: Record<UserRole, NavItem[]> = {
     { label: "Offers and Admission", href: "/university/offers", icon: "Award", primary: true },
     { label: "Students Enrolment", href: "/university/enrolment", icon: "GraduationCap", primary: true },
     { label: "Report", href: "/university/reports", icon: "BarChart3", primary: true },
-  ],
-  read_master: [
-    { label: "Dashboard", href: "/read-master/dashboard", icon: "LayoutDashboard", primary: true },
   ],
   vendor: [
     { label: "Dashboard", href: "/vendor/dashboard", icon: "LayoutDashboard", primary: true },
@@ -45,25 +41,12 @@ export const ROLE_NAVIGATION: Record<UserRole, NavItem[]> = {
     { label: "My Profile", href: "/vendor/profile", icon: "UserCircle" },
     { label: "Login History", href: "/vendor/login-history", icon: "History" },
   ],
-  c_verification: [
-    { label: "Dashboard", href: "/verification/dashboard", icon: "LayoutDashboard", primary: true },
-    { label: "Applications to Review", href: "/verification/pending-reviews", icon: "Clock", primary: true },
-    { label: "Completed Reviews", href: "/verification/approved", icon: "CheckCircle2", primary: true },
-    { label: "Help & Support", href: "/verification/support", icon: "LifeBuoy", primary: true },
-    { label: "All Assigned", href: "/verification/assigned-applications", icon: "Inbox" },
-    { label: "Clarifications", href: "/verification/clarifications", icon: "MessageSquareQuestion" },
-    { label: "Rejected", href: "/verification/rejected", icon: "XCircle" },
-    { label: "Notifications", href: "/verification/notifications", icon: "Bell" },
-    { label: "Profile", href: "/verification/profile", icon: "UserCircle" },
-  ],
 };
 
 export function inferRoleFromPathname(pathname: string): UserRole | null {
   if (pathname.startsWith("/admin")) return "master_admin";
   if (pathname.startsWith("/operation")) return "operation";
   if (pathname.startsWith("/university")) return "university";
-  if (pathname.startsWith("/read-master")) return "read_master";
   if (pathname.startsWith("/vendor")) return "vendor";
-  if (pathname.startsWith("/verification")) return "c_verification";
   return null;
 }

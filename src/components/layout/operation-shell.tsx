@@ -26,11 +26,6 @@ const OPERATION_NAV_ITEMS: WorkspaceNavItem[] = [
     icon: FileCheck2,
   },
   {
-    label: "Document Verification",
-    href: "/operation/documents",
-    icon: ShieldCheck,
-  },
-  {
     label: "Notes & Follow-up",
     href: "/operation/follow-ups",
     icon: ClipboardList,

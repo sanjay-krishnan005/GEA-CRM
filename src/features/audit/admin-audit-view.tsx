@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
-import { History, Search } from "lucide-react";
+import { Search } from "lucide-react";
 import { useCrmStore } from "@/features/crm-store/crm-store";
 import { Input } from "@/components/ui/input";
 import { formatDateTime } from "@/lib/utils/format";
@@ -33,31 +33,30 @@ export function AdminAuditLogsView() {
 
   return (
     <div className="space-y-6">
-      <div className="rounded-2xl border border-[#CBD5E1] bg-white px-6 py-5 shadow-[0_2px_6px_rgba(15,23,42,0.05)] flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="inline-flex items-center gap-2 text-xl font-bold text-[#0F172A]">
-            <History className="size-5 text-[#6D28D9]" />
+          <h1 className="text-xl font-semibold tracking-tight text-[#111827]">
             Audit Trail
           </h1>
-          <p className="mt-1 text-sm text-[#475569]">
-            Live record of who changed each student application, document check, invoice, commission, or master rule.
+          <p className="mt-0.5 text-sm text-[#6B7280]">
+            Activity log of changes across applications, documents, invoices, commissions, and master data.
           </p>
         </div>
 
         <div className="relative w-full sm:max-w-xs">
-          <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-[#64748B]" />
+          <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-[#6B7280]" />
           <Input
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search person, action, or ID..."
-            className="h-10 rounded-xl pl-9 text-sm"
+            className="h-9 rounded-lg border-[#E5E7EB] bg-white pl-9 text-sm"
           />
         </div>
       </div>
 
-      <div className="rounded-2xl border border-[#CBD5E1] bg-white shadow-[0_2px_6px_rgba(15,23,42,0.05)] overflow-hidden">
-        <div className="border-b border-[#E2E8F0] bg-[#F8FAFC] px-5 py-3.5">
-          <p className="text-sm font-semibold text-[#0F172A]">
+      <div className="rounded-xl border border-[#E5E7EB] bg-white overflow-hidden">
+        <div className="border-b border-[#E5E7EB] bg-[#F9FAFB] px-5 py-3.5">
+          <p className="text-sm font-semibold text-[#111827]">
             Audit Events ({filteredLogs.length})
           </p>
         </div>
@@ -65,16 +64,16 @@ export function AdminAuditLogsView() {
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse text-sm">
             <thead>
-              <tr className="border-b border-[#E2E8F0] bg-[#F8FAFC] text-xs font-semibold text-[#475569]">
-                <th className="px-5 py-3.5">When</th>
-                <th className="px-5 py-3.5">Person</th>
-                <th className="px-5 py-3.5">Action</th>
-                <th className="px-5 py-3.5">Reference</th>
-                <th className="px-5 py-3.5">Area</th>
-                <th className="px-5 py-3.5">Details</th>
+              <tr className="border-b border-[#E5E7EB] bg-[#F9FAFB] text-xs font-medium text-[#6B7280]">
+                <th className="px-5 py-3">When</th>
+                <th className="px-5 py-3">Person</th>
+                <th className="px-5 py-3">Action</th>
+                <th className="px-5 py-3">Reference</th>
+                <th className="px-5 py-3">Area</th>
+                <th className="px-5 py-3">Details</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#E2E8F0]">
+            <tbody className="divide-y divide-[#F3F4F6]">
               {filteredLogs.map((entry) => (
                 <tr key={entry.id} className="hover:bg-[#F5F3FF]/35">
                   <td className="px-5 py-3.5 text-xs text-[#475569] whitespace-nowrap">
