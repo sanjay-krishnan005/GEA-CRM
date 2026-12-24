@@ -1,6 +1,8 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
+import { useCrmStore } from "@/features/crm-store/crm-store";
+import { formatChatTime } from "@/lib/utils/format";
 import {
   MessageSquare,
   Paperclip,
@@ -22,8 +24,16 @@ import { Textarea } from "@/components/ui/textarea";
 import { cn } from "cn";
 
 export function VendorMessagesPortal() {
+  const { refreshChatThreads } = useCrmStore();
   const { conversations, startConversation, replyToConversation } =
     useVendorPortal();
+
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      void refreshChatThreads();
+    }, 4000);
+    return () => window.clearInterval(timer);
+  }, [refreshChatThreads]);
   const [selectedId, setSelectedId] = useState<string | null>(
     conversations[0]?.id ?? null
   );
@@ -129,7 +139,7 @@ export function VendorMessagesPortal() {
                     {conv.recipient}
                   </span>
                   <span className="text-xs text-[#475569] shrink-0">
-                    {conv.updatedAt}
+                    {formatChatTime(conv.updatedAt)}
                   </span>
                 </div>
                 <p className="mt-0.5 truncate text-xs text-[#475569]">
@@ -193,7 +203,7 @@ export function VendorMessagesPortal() {
                 >
                   <div className="mb-1 flex items-center justify-between gap-4 text-xs opacity-80">
                     <span className="font-semibold">{msg.senderName}</span>
-                    <span>{msg.sentAt}</span>
+                    <span>{formatChatTime(msg.sentAt)}</span>
                   </div>
                   <p className="leading-relaxed">{msg.body}</p>
                   {msg.attachmentName && (

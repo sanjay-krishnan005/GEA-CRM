@@ -1,4 +1,16 @@
-import { format, formatDistanceToNow, parseISO } from "date-fns";
+import { format, formatDistanceToNow, isToday, isValid, parseISO } from "date-fns";
+
+export function formatChatTime(value?: string): string {
+  if (!value) return "Just now";
+  if (!value.includes("T") && !value.includes("-")) return value;
+  try {
+    const parsed = parseISO(value);
+    if (!isValid(parsed)) return value;
+    return isToday(parsed) ? format(parsed, "h:mm a") : format(parsed, "MMM d, h:mm a");
+  } catch {
+    return value;
+  }
+}
 
 export function formatDateShort(isoDate?: string): string {
   if (!isoDate) return "—";

@@ -16,6 +16,8 @@ export function MasterDashboardPortal() {
     invoices,
   } = useCrmStore();
 
+  const submittedApps = applications.filter((a) => a.status !== "Draft");
+
   const centralIncome = incomes
     .filter((i) => i.stream === "Central")
     .reduce((s, i) => s + i.amount, 0);
@@ -66,7 +68,7 @@ export function MasterDashboardPortal() {
   const kpiStrip = [
     {
       label: "Applications",
-      value: String(applications.length),
+      value: String(submittedApps.length),
       hint: "Across all partners",
       href: "/admin/applications",
     },
@@ -268,7 +270,7 @@ export function MasterDashboardPortal() {
             </Link>
           </div>
           <div className="divide-y divide-[#F3F4F6]">
-            {applications.slice(0, 5).map((app) => (
+            {submittedApps.slice(0, 5).map((app) => (
               <Link
                 key={app.id}
                 href="/admin/applications"

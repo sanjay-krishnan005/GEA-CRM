@@ -1,6 +1,8 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
+import { useRoleContext } from "@/features/authentication/role-context";
+import { formatChatTime } from "@/lib/utils/format";
 import {
   CheckCircle2,
   Mail,
@@ -15,6 +17,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { cn } from "cn";
 
 export function OperationCommunicationPortal() {
+  const { activeUser } = useRoleContext();
   const {
     applications,
     partners,
@@ -22,6 +25,7 @@ export function OperationCommunicationPortal() {
     mailLogs,
     startChatThread,
     replyChatThread,
+    refreshChatThreads,
     markThreadRead,
     sendMailWithCopy,
   } = useCrmStore();
@@ -39,6 +43,14 @@ export function OperationCommunicationPortal() {
   const [body, setBody] = useState("");
   const [notice, setNotice] = useState<string | null>(null);
 
+  useEffect(() => {
+    if (tab !== "chat") return;
+    const timer = window.setInterval(() => {
+      void refreshChatThreads();
+    }, 4000);
+    return () => window.clearInterval(timer);
+  }, [tab, refreshChatThreads]);
+
   const activeThread = useMemo(
     () => chatThreads.find((t) => t.id === selectedId) ?? chatThreads[0] ?? null,
     [chatThreads, selectedId]
@@ -48,7 +60,7 @@ export function OperationCommunicationPortal() {
     e.preventDefault();
     if (!activeThread || !replyText.trim()) return;
     replyChatThread(activeThread.id, replyText, {
-      senderName: "Kavya Menon (Operations)",
+      senderName: (activeUser.fullName || "Operations"),
       senderRole: "operation",
     });
     setReplyText("");
@@ -60,7 +72,7 @@ export function OperationCommunicationPortal() {
       recipient: partner ? `${partner.name} (${partner.partnerCode})` : "Partner",
       subject: "Verification Follow-up",
       message: "Hello, please check the updated document checklist.",
-      senderName: "Kavya Menon (Operations)",
+      senderName: (activeUser.fullName || "Operations"),
       senderRole: "operation",
       linkToGchat: true,
     });
@@ -80,10 +92,9 @@ export function OperationCommunicationPortal() {
       applicationId: app?.id,
       appRef: app?.appRef,
       fromRole: "Operation",
-      fromEmail: "operations@gea-sk.com",
+      fromEmail: activeUser.email || "operations@gea-sk.com",
       toRole,
-      toEmail:
-        toRole === "University" ? "admissions@kth.se" : partnerEmail,
+      toEmail: toRole === "Vendor" ? partnerEmail : "",
       subject: subject.trim(),
       bodyPreview: body.trim(),
       ccCentral: true,
@@ -206,7 +217,7 @@ export function OperationCommunicationPortal() {
                     >
                       <div className="mb-1 flex items-center justify-between gap-4 text-xs opacity-80">
                         <span className="font-semibold">{m.senderName}</span>
-                        <span>{m.sentAt}</span>
+                        <span>{formatChatTime(m.sentAt)}</span>
                       </div>
                       <p className="leading-relaxed">{m.body}</p>
                     </div>

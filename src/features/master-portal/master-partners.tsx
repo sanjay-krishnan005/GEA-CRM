@@ -9,6 +9,7 @@ import {
   Eye,
   GraduationCap,
   Landmark,
+  Mail,
   Pencil,
   Percent,
   Plus,
@@ -171,6 +172,39 @@ export function MasterPartnersPortal({
     setAddOpen(false);
   }
 
+  const [invitingPartnerId, setInvitingPartnerId] = useState<string | null>(null);
+
+  async function handleInvitePartnerLogin(partner: PartnerRecord) {
+    setInvitingPartnerId(partner.id);
+    try {
+      const res = await fetch("/api/admin/users", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email: partner.email,
+          fullName: partner.contactPerson || partner.name,
+          role: "vendor",
+          partnerId: partner.id,
+          organizationName: partner.name,
+        }),
+      });
+      const data = (await res.json()) as { mode?: string; error?: string };
+      if (!res.ok) {
+        setNotice(data.error || `Unable to invite ${partner.email}.`);
+      } else if (data.mode === "preview") {
+        setNotice(
+          `Invite setup queued for ${partner.email} (connect Supabase + Resend keys to send live activation links).`
+        );
+      } else {
+        setNotice(
+          `Activation invite sent via Resend to ${partner.email} (${partner.partnerCode}).`
+        );
+      }
+    } finally {
+      setInvitingPartnerId(null);
+    }
+  }
+
   function confirmDeletePartner() {
     if (!deleteTarget) return;
     if (partners.length <= 1) {
@@ -308,6 +342,17 @@ export function MasterPartnersPortal({
                               );
                             }}
                           />
+                          <Button
+                            type="button"
+                            size="sm"
+                            variant="outline"
+                            disabled={invitingPartnerId === partner.id}
+                            onClick={() => void handleInvitePartnerLogin(partner)}
+                            className="h-8 rounded-lg border-[#E5E7EB] bg-white px-2.5 text-xs font-medium text-[#5B21B6] hover:bg-[#F5F3FF] cursor-pointer"
+                          >
+                            <Mail className="mr-1 size-3.5" />
+                            {invitingPartnerId === partner.id ? "Sending..." : "Invite Login"}
+                          </Button>
                           <Button
                             type="button"
                             size="sm"

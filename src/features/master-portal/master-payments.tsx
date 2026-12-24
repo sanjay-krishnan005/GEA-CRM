@@ -9,6 +9,7 @@ import {
   Plus,
 } from "lucide-react";
 import { useCrmStore } from "@/features/crm-store/crm-store";
+import { uploadCrmFile } from "@/lib/supabase/upload-file";
 import type { StudentInvoiceRecord } from "@/features/crm-store/crm-types";
 import { Button } from "@/components/ui/button";
 import {
@@ -60,6 +61,7 @@ export function MasterPaymentsPortal() {
   const [amount, setAmount] = useState("");
   const [pdfName, setPdfName] = useState("");
   const [pdfUrl, setPdfUrl] = useState<string | undefined>(undefined);
+  const [pdfStorageKey, setPdfStorageKey] = useState<string | undefined>(undefined);
   const [subVendorName, setSubVendorName] = useState("");
 
   const partnerApps = useMemo(
@@ -114,6 +116,7 @@ export function MasterPaymentsPortal() {
       amountInvoiced: amt,
       invoicePdfName: pdfName || `${particular.trim().replace(/\s+/g, "_")}.pdf`,
       invoicePdfUrl: pdfUrl,
+      invoicePdfStorageKey: pdfStorageKey,
       partnerId: selectedPartnerId || undefined,
       applicationId: selectedAppId || undefined,
       amountReceivedFromStudent: 0,
@@ -131,6 +134,7 @@ export function MasterPaymentsPortal() {
     setSelectedAppId("");
     setPdfName("");
     setPdfUrl(undefined);
+    setPdfStorageKey(undefined);
     setSubVendorName("");
     setAddOpen(false);
   }
@@ -467,11 +471,13 @@ export function MasterPaymentsPortal() {
                 <input
                   type="file"
                   accept=".pdf,.jpg,.jpeg,.png"
-                  onChange={(e) => {
+                  onChange={async (e) => {
                     const f = e.target.files?.[0];
                     if (f) {
-                      setPdfName(f.name);
-                      setPdfUrl(URL.createObjectURL(f));
+                      const up = await uploadCrmFile(f, "invoices", selectedAppId || undefined);
+                      setPdfName(up.fileName);
+                      setPdfUrl(up.previewUrl);
+                      setPdfStorageKey(up.storageKey);
                     }
                   }}
                   className="sr-only"

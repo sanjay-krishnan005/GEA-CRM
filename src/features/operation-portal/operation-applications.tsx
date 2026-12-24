@@ -19,7 +19,9 @@ import {
   Send,
   UserCheck,
 } from "lucide-react";
+import { useRoleContext } from "@/features/authentication/role-context";
 import { useCrmStore } from "@/features/crm-store/crm-store";
+import { isSupabaseConfigured } from "@/lib/supabase/client";
 import type {
   CrmStudentApplication,
   StudentAppStatus,
@@ -62,6 +64,7 @@ function getPlainStatusBadge(status: StudentAppStatus) {
 }
 
 export function OperationApplicationsPortal() {
+  const { activeUser } = useRoleContext();
   const {
     applications,
     partners,
@@ -128,17 +131,19 @@ export function OperationApplicationsPortal() {
       status: "Verified by GEA-SK",
       workflowStage: "University",
     });
-    sendMailWithCopy({
-      applicationId: app.id,
-      appRef: app.appRef,
-      fromRole: "Operation",
-      fromEmail: "operations@gea-sk.com",
-      toRole: "University",
-      toEmail: "admissions@kth.se",
-      subject: `[${app.appRef}] Verified Application — ${app.firstName} ${app.lastName}`,
-      bodyPreview: `All student details and documents checked and forwarded to ${app.universityName}.`,
-      ccCentral: true,
-    });
+    if (!isSupabaseConfigured()) {
+      sendMailWithCopy({
+        applicationId: app.id,
+        appRef: app.appRef,
+        fromRole: "Operation",
+        fromEmail: activeUser.email || "operations@gea-sk.com",
+        toRole: "University",
+        toEmail: "",
+        subject: `[${app.appRef}] Verified Application — ${app.firstName} ${app.lastName}`,
+        bodyPreview: `All student details and documents checked and forwarded to ${app.universityName}.`,
+        ccCentral: true,
+      });
+    }
     setNotice(
       `${app.appRef} (${app.firstName} ${app.lastName}) approved and sent to ${app.universityName}.`
     );
@@ -165,17 +170,19 @@ export function OperationApplicationsPortal() {
       note: docLabel ? `${docLabel}: ${cleanReason}` : cleanReason,
       followUpDate: new Date().toISOString().slice(0, 10),
     });
-    sendMailWithCopy({
-      applicationId: app.id,
-      appRef: app.appRef,
-      fromRole: "Operation",
-      fromEmail: "operations@gea-sk.com",
-      toRole: "Vendor",
-      toEmail: getPartnerEmail(app),
-      subject: `[${app.appRef}] Action Needed — ${app.firstName} ${app.lastName}`,
-      bodyPreview: docLabel ? `${docLabel}: ${cleanReason}` : cleanReason,
-      ccCentral: true,
-    });
+    if (!isSupabaseConfigured()) {
+      sendMailWithCopy({
+        applicationId: app.id,
+        appRef: app.appRef,
+        fromRole: "Operation",
+        fromEmail: activeUser.email || "operations@gea-sk.com",
+        toRole: "Vendor",
+        toEmail: getPartnerEmail(app),
+        subject: `[${app.appRef}] Action Needed — ${app.firstName} ${app.lastName}`,
+        bodyPreview: docLabel ? `${docLabel}: ${cleanReason}` : cleanReason,
+        ccCentral: true,
+      });
+    }
     setNotice(
       `Sent fix request for ${app.appRef} to ${app.vendorName} and logged in Follow-ups.`
     );
@@ -199,9 +206,9 @@ export function OperationApplicationsPortal() {
       applicationId: reminderApp.id,
       appRef: reminderApp.appRef,
       fromRole: "Operation",
-      fromEmail: "operations@gea-sk.com",
+      fromEmail: activeUser.email || "operations@gea-sk.com",
       toRole: isVendor ? "Vendor" : "University",
-      toEmail: isVendor ? getPartnerEmail(reminderApp) : "admissions@kth.se",
+      toEmail: isVendor ? getPartnerEmail(reminderApp) : "",
       subject: `[Reminder] ${reminderApp.appRef} — ${reminderApp.firstName} ${reminderApp.lastName}`,
       bodyPreview: reminderNote.trim(),
       ccCentral: true,

@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { useRoleContext } from "@/features/authentication/role-context";
 import { useCrmStore } from "@/features/crm-store/crm-store";
+import { isSupabaseConfigured } from "@/lib/supabase/client";
 import { RoleSwitcher } from "@/components/layout/role-switcher";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import {
@@ -311,9 +312,16 @@ export function WorkspaceShell({
   children: React.ReactNode;
 }) {
   const router = useRouter();
-  const { activeRole, setActiveRole } = useRoleContext();
-  const { notifications, markNotificationRead, markAllNotificationsRead } =
-    useCrmStore();
+  const { activeRole, isLiveAuth, isAuthLoading, setActiveRole, signOut } =
+    useRoleContext();
+  const {
+    notifications,
+    isStoreLoading,
+    markNotificationRead,
+    markAllNotificationsRead,
+  } = useCrmStore();
+  const isInitialLiveLoad =
+    isSupabaseConfigured() && (isAuthLoading || isStoreLoading);
 
   const [mobileOpen, setMobileOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
@@ -322,10 +330,10 @@ export function WorkspaceShell({
   const theme = CONSOLE_THEMES[role];
 
   useEffect(() => {
-    if (activeRole !== role) {
+    if (!isLiveAuth && activeRole !== role) {
       setActiveRole(role);
     }
-  }, [activeRole, role, setActiveRole]);
+  }, [activeRole, isLiveAuth, role, setActiveRole]);
 
   const roleNotifications = useMemo(
     () => notifications.filter((n) => n.targetRoles.includes(role)),
@@ -533,7 +541,9 @@ export function WorkspaceShell({
                 </Avatar>
                 <div className="hidden md:flex flex-col items-start text-left leading-tight">
                   <span className="text-xs font-semibold text-[#0F172A]">
-                    {userDisplayName}
+                    {isInitialLiveLoad && !userDisplayName
+                      ? "Loading..."
+                      : userDisplayName}
                   </span>
                   <span className="text-[11px] text-[#475569]">
                     {userSubtitle}
@@ -551,7 +561,10 @@ export function WorkspaceShell({
                 </div>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem
-                  onClick={() => router.push("/login")}
+                  onClick={async () => {
+                    await signOut();
+                    router.push("/login");
+                  }}
                   className="flex items-center gap-2 rounded-xl px-3 py-2 text-xs text-[#DC2626] cursor-pointer"
                 >
                   <LogOut className="size-3.5" />
@@ -563,7 +576,54 @@ export function WorkspaceShell({
         </header>
 
         <main className="flex-1 p-4 sm:p-6">
-          <div className="mx-auto w-full max-w-[1320px]">{children}</div>
+          <div className="relative mx-auto w-full max-w-[1320px]">
+            {isInitialLiveLoad && (
+              <div
+                aria-busy="true"
+                className={cn(
+                  "absolute inset-0 z-10 space-y-5 animate-pulse",
+                  theme.canvasBg
+                )}
+              >
+                <div className="flex items-center justify-between">
+                  <div className="space-y-2">
+                    <div className="h-6 w-48 rounded-md bg-[#E2E8F0]" />
+                    <div className="h-4 w-72 rounded-md bg-[#E2E8F0]/70" />
+                  </div>
+                  <div className="h-9 w-36 rounded-lg bg-[#E2E8F0]" />
+                </div>
+                <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                  {[0, 1, 2, 3].map((k) => (
+                    <div
+                      key={k}
+                      className="h-20 rounded-xl border border-[#E5E7EB] bg-white p-4"
+                    >
+                      <div className="h-3 w-20 rounded bg-[#E2E8F0]" />
+                      <div className="mt-3 h-6 w-12 rounded bg-[#E2E8F0]" />
+                    </div>
+                  ))}
+                </div>
+                <div className="rounded-xl border border-[#E5E7EB] bg-white p-5 space-y-3">
+                  <div className="h-4 w-36 rounded bg-[#E2E8F0]" />
+                  {[0, 1, 2, 3].map((row) => (
+                    <div
+                      key={row}
+                      className="h-12 w-full rounded-lg bg-[#F1F5F9]"
+                    />
+                  ))}
+                </div>
+              </div>
+            )}
+            <div
+              className={
+                isInitialLiveLoad
+                  ? "opacity-0 pointer-events-none select-none"
+                  : undefined
+              }
+            >
+              {children}
+            </div>
+          </div>
         </main>
       </div>
     </div>

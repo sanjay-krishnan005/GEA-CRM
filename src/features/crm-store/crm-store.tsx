@@ -1,6 +1,8 @@
 "use client";
 
-import React, { createContext, useContext, useEffect, useState } from "react";
+import React, { createContext, useCallback, useContext, useEffect, useState } from "react";
+import { useRoleContext } from "@/features/authentication/role-context";
+import { createSupabaseBrowserClient, isSupabaseConfigured } from "@/lib/supabase/client";
 import {
   INITIAL_AUDIT_TRAIL,
   INITIAL_CHAT_THREADS,
@@ -31,6 +33,7 @@ import type {
   MasterIncomeRecord,
   OperationFollowUpNote,
   PartnerRecord,
+  StudentAppStatus,
   SingleEntryDocument,
   StudentInvoiceRecord,
   VendorLoginEntry,
@@ -98,6 +101,10 @@ export interface CreateApplicationInput {
     fileName: string;
     sizeLabel: string;
     previewUrl?: string;
+    storageKey?: string;
+    sha256Hash?: string;
+    driveFileId?: string | null;
+    driveWebUrl?: string | null;
   }>;
 }
 
@@ -112,7 +119,19 @@ interface CrmStoreContextValue {
   vendorProfile: VendorPortalProfile;
   updateVendorProfile: (patch: Partial<VendorPortalProfile>) => void;
   applications: CrmStudentApplication[];
+  isStoreLoading: boolean;
   addApplication: (input: CreateApplicationInput) => CrmStudentApplication;
+  submitApplicationAsync: (
+    input: CreateApplicationInput
+  ) => Promise<{ ok: boolean; application?: CrmStudentApplication; error?: string }>;
+  updateDraftApplicationAsync: (
+    applicationId: string,
+    input: CreateApplicationInput
+  ) => Promise<{ ok: boolean; application?: CrmStudentApplication; error?: string }>;
+  deleteDraftApplicationAsync: (
+    applicationId: string
+  ) => Promise<{ ok: boolean; error?: string }>;
+  refreshChatThreads: () => Promise<void>;
   resubmitPartnerApplication: (
     applicationId: string,
     extraDocs?: Array<{
@@ -121,6 +140,8 @@ interface CrmStoreContextValue {
       fileName: string;
       sizeLabel: string;
       previewUrl?: string;
+      storageKey?: string;
+      sha256Hash?: string;
     }>
   ) => void;
   updateApplicationStage: (
@@ -139,6 +160,7 @@ interface CrmStoreContextValue {
     amountInvoiced: number;
     invoicePdfName: string;
     invoicePdfUrl?: string;
+    invoicePdfStorageKey?: string;
     applicationId?: string;
     partnerId?: string;
     subVendorName?: string;
@@ -180,6 +202,7 @@ interface CrmStoreContextValue {
   }) => MailTrackEntry;
   chatThreads: CrmChatThread[];
   startChatThread: (input: {
+    partnerId?: string;
     recipient: string;
     subject: string;
     message: string;
@@ -245,46 +268,225 @@ interface CrmStoreContextValue {
 
 const CrmStoreContext = createContext<CrmStoreContextValue | null>(null);
 
+const EMPTY_LIVE_VENDOR_PROFILE: VendorPortalProfile = {
+  fullName: "",
+  email: "",
+  roleLabel: "Partner Agent",
+  timezone: "IST (Asia/Kolkata)",
+  avatarInitials: "GE",
+  partnerCode: "",
+  vendorName: "",
+  contactPerson: "",
+  contactNumber1: "",
+  contactNumber2: "",
+  vendorEmail: "",
+  website: "",
+  address: "",
+  district: "",
+  city: "",
+  stateProvince: "",
+  country: "",
+};
+
 export function CrmStoreProvider({ children }: { children: React.ReactNode }) {
-  const [partners, setPartners] = useState<PartnerRecord[]>(INITIAL_PARTNERS);
-  const [vendorProfile, setVendorProfile] = useState<VendorPortalProfile>(
-    INITIAL_CRM_VENDOR_PROFILE
+  const {
+    isLiveAuth,
+    isAuthLoading,
+    partnerId: authPartnerId,
+    activeUser,
+  } = useRoleContext();
+  const liveMode = isSupabaseConfigured();
+  const [isStoreLoading, setIsStoreLoading] = useState<boolean>(liveMode);
+  const bootstrapInFlightRef = React.useRef<Promise<void> | null>(null);
+  const hasBootstrappedRef = React.useRef<boolean>(false);
+  const [partners, setPartners] = useState<PartnerRecord[]>(() =>
+    liveMode ? [] : INITIAL_PARTNERS
   );
-  const [applications, setApplications] = useState<CrmStudentApplication[]>(
-    INITIAL_CRM_APPLICATIONS
+  const [vendorProfile, setVendorProfile] = useState<VendorPortalProfile>(() =>
+    liveMode ? EMPTY_LIVE_VENDOR_PROFILE : INITIAL_CRM_VENDOR_PROFILE
   );
-  const [invoices, setInvoices] = useState<StudentInvoiceRecord[]>(
-    INITIAL_STUDENT_INVOICES
+  const [applications, setApplications] = useState<CrmStudentApplication[]>(() =>
+    liveMode ? [] : INITIAL_CRM_APPLICATIONS
   );
-  const [commissions, setCommissions] = useState<CommissionStatementRecord[]>(
-    INITIAL_COMMISSION_STATEMENTS
+  const [invoices, setInvoices] = useState<StudentInvoiceRecord[]>(() =>
+    liveMode ? [] : INITIAL_STUDENT_INVOICES
   );
-  const [expenses, setExpenses] = useState<MasterExpenseRecord[]>(
-    INITIAL_MASTER_EXPENSES
+  const [commissions, setCommissions] = useState<CommissionStatementRecord[]>(() =>
+    liveMode ? [] : INITIAL_COMMISSION_STATEMENTS
   );
-  const [incomes] = useState<MasterIncomeRecord[]>(INITIAL_MASTER_INCOME);
-  const [mailLogs, setMailLogs] = useState<MailTrackEntry[]>(INITIAL_MAIL_TRACK);
-  const [chatThreads, setChatThreads] = useState<CrmChatThread[]>(
-    INITIAL_CHAT_THREADS
+  const [expenses, setExpenses] = useState<MasterExpenseRecord[]>(() =>
+    liveMode ? [] : INITIAL_MASTER_EXPENSES
   );
-  const [operationNotes, setOperationNotes] = useState<OperationFollowUpNote[]>(
-    INITIAL_OPERATION_NOTES
+  const [incomes, setIncomes] = useState<MasterIncomeRecord[]>(() =>
+    liveMode ? [] : INITIAL_MASTER_INCOME
   );
-  const [notifications, setNotifications] = useState<CrmNotification[]>(
-    INITIAL_NOTIFICATIONS
+  const [mailLogs, setMailLogs] = useState<MailTrackEntry[]>(() =>
+    liveMode ? [] : INITIAL_MAIL_TRACK
   );
-  const [auditLogs, setAuditLogs] = useState<AuditTrailEntry[]>(
-    INITIAL_AUDIT_TRAIL
+  const [chatThreads, setChatThreads] = useState<CrmChatThread[]>(() =>
+    liveMode ? [] : INITIAL_CHAT_THREADS
   );
-  const [countries, setCountries] = useState<MasterCountry[]>(
-    INITIAL_MASTER_COUNTRIES
+  const [operationNotes, setOperationNotes] = useState<OperationFollowUpNote[]>(() =>
+    liveMode ? [] : INITIAL_OPERATION_NOTES
   );
-  const [masterCourses, setMasterCourses] = useState<MasterCourse[]>(
-    INITIAL_MASTER_COURSES
+  const [notifications, setNotifications] = useState<CrmNotification[]>(() =>
+    liveMode ? [] : INITIAL_NOTIFICATIONS
   );
-  const [loginHistory] = useState<VendorLoginEntry[]>(INITIAL_LOGIN_HISTORY);
+  const [auditLogs, setAuditLogs] = useState<AuditTrailEntry[]>(() =>
+    liveMode ? [] : INITIAL_AUDIT_TRAIL
+  );
+  const [countries, setCountries] = useState<MasterCountry[]>(() =>
+    liveMode ? [] : INITIAL_MASTER_COUNTRIES
+  );
+  const [masterCourses, setMasterCourses] = useState<MasterCourse[]>(() =>
+    liveMode ? [] : INITIAL_MASTER_COURSES
+  );
+  const [loginHistory, setLoginHistory] = useState<VendorLoginEntry[]>(() =>
+    liveMode ? [] : INITIAL_LOGIN_HISTORY
+  );
+
+  const refreshBootstrap = useCallback(async () => {
+    if (!isSupabaseConfigured()) return;
+    if (bootstrapInFlightRef.current) return bootstrapInFlightRef.current;
+
+    const req = (async () => {
+      try {
+        const res = await fetch("/api/crm/bootstrap", { cache: "no-store" });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (data?.mode !== "live") return;
+        hasBootstrappedRef.current = true;
+        if (Array.isArray(data.partners)) setPartners(data.partners);
+        if (data.vendorProfile) setVendorProfile(data.vendorProfile);
+        if (Array.isArray(data.applications)) setApplications(data.applications);
+        if (Array.isArray(data.invoices)) setInvoices(data.invoices);
+        if (Array.isArray(data.commissions)) setCommissions(data.commissions);
+        if (Array.isArray(data.expenses)) setExpenses(data.expenses);
+        if (Array.isArray(data.incomes)) setIncomes(data.incomes);
+        if (Array.isArray(data.operationNotes)) setOperationNotes(data.operationNotes);
+        if (Array.isArray(data.mailLogs)) setMailLogs(data.mailLogs);
+        if (Array.isArray(data.chatThreads)) setChatThreads(data.chatThreads);
+        if (Array.isArray(data.notifications)) setNotifications(data.notifications);
+        if (Array.isArray(data.auditLogs)) setAuditLogs(data.auditLogs);
+        if (Array.isArray(data.countries)) setCountries(data.countries);
+        if (Array.isArray(data.masterCourses)) setMasterCourses(data.masterCourses);
+        if (Array.isArray(data.loginHistory)) setLoginHistory(data.loginHistory);
+      } catch {
+        // Retain state on transient network hiccup
+      } finally {
+        bootstrapInFlightRef.current = null;
+        setIsStoreLoading(false);
+      }
+    })();
+
+    bootstrapInFlightRef.current = req;
+    return req;
+  }, []);
+
+  const refreshChatThreads = useCallback(async () => {
+    if (!isSupabaseConfigured() || !isLiveAuth) return;
+    try {
+      const res = await fetch("/api/crm/bootstrap?scope=chat", { cache: "no-store" });
+      if (!res.ok) return;
+      const data = await res.json();
+      if (data?.mode === "live" && Array.isArray(data.chatThreads)) {
+        setChatThreads(data.chatThreads);
+      }
+    } catch {
+      // Ignore transient network hiccup
+    }
+  }, [isLiveAuth]);
+
+  const syncBackend = useCallback(
+    async (
+      url: string,
+      method: "POST" | "PATCH" | "DELETE",
+      payload?: unknown
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    ): Promise<{ ok: boolean; data?: any; error?: string }> => {
+      if (!isSupabaseConfigured() || !isLiveAuth) {
+        return { ok: true, data: { mode: "preview" } };
+      }
+      try {
+        const res = await fetch(url, {
+          method,
+          headers: payload !== undefined ? { "Content-Type": "application/json" } : undefined,
+          body: payload !== undefined ? JSON.stringify(payload) : undefined,
+        });
+        const json = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          return {
+            ok: false,
+            error: typeof json?.error === "string" ? json.error : "Request failed",
+          };
+        }
+        return { ok: true, data: json };
+      } catch (err) {
+        return {
+          ok: false,
+          error: err instanceof Error ? err.message : "Network error",
+        };
+      }
+    },
+    [isLiveAuth]
+  );
 
   useEffect(() => {
+    if (isSupabaseConfigured()) {
+      const path =
+        typeof window !== "undefined" ? window.location.pathname : "";
+      const isPublicAuthPage =
+        path.startsWith("/login") ||
+        path.startsWith("/forgot-password") ||
+        path.startsWith("/set-password");
+
+      if (!isLiveAuth && !isAuthLoading && hasBootstrappedRef.current) {
+        hasBootstrappedRef.current = false;
+        setApplications([]);
+        setPartners([]);
+        setNotifications([]);
+        return;
+      }
+
+      if (!isPublicAuthPage && (isLiveAuth || !hasBootstrappedRef.current)) {
+        const timer = window.setTimeout(() => {
+          void refreshBootstrap();
+        }, 0);
+        const client = isLiveAuth ? createSupabaseBrowserClient() : null;
+        if (!client) {
+          return () => window.clearTimeout(timer);
+        }
+        const channel = client
+          .channel("crm-realtime")
+          .on(
+            "postgres_changes",
+            { event: "*", schema: "public", table: "applications" },
+            () => void refreshBootstrap()
+          )
+          .on(
+            "postgres_changes",
+            { event: "*", schema: "public", table: "notifications" },
+            () => void refreshBootstrap()
+          )
+          .on(
+            "postgres_changes",
+            { event: "*", schema: "public", table: "chat_threads" },
+            () => void refreshChatThreads()
+          )
+          .on(
+            "postgres_changes",
+            { event: "*", schema: "public", table: "chat_messages" },
+            () => void refreshChatThreads()
+          )
+          .subscribe();
+        return () => {
+          window.clearTimeout(timer);
+          void client.removeChannel(channel);
+        };
+      }
+      return;
+    }
+
     const id = window.setTimeout(() => {
       try {
         const raw = window.localStorage.getItem(STORAGE_KEY);
@@ -364,9 +566,10 @@ export function CrmStoreProvider({ children }: { children: React.ReactNode }) {
       }
     }, 0);
     return () => window.clearTimeout(id);
-  }, []);
+  }, [isLiveAuth, isAuthLoading, refreshBootstrap, refreshChatThreads]);
 
   function persist(patch: PersistedCrmState) {
+    if (isSupabaseConfigured()) return;
     try {
       const raw = window.localStorage.getItem(STORAGE_KEY);
       const current = raw ? (JSON.parse(raw) as PersistedCrmState) : {};
@@ -444,8 +647,9 @@ export function CrmStoreProvider({ children }: { children: React.ReactNode }) {
       persist({ countries: next });
       return next;
     });
+    void syncBackend("/api/crm/mutate", "POST", { type: "add_country", payload: input });
     logAudit({
-      actorName: "Bhavesh Patel",
+      actorName: activeUser.fullName || "Super Admin",
       actorRole: "Super Admin",
       action: "Added destination country",
       targetType: "MasterData",
@@ -462,8 +666,9 @@ export function CrmStoreProvider({ children }: { children: React.ReactNode }) {
       persist({ masterCourses: next });
       return next;
     });
+    void syncBackend("/api/crm/mutate", "POST", { type: "add_course", payload: input });
     logAudit({
-      actorName: "Bhavesh Patel",
+      actorName: activeUser.fullName || "Super Admin",
       actorRole: "Super Admin",
       action: "Added course & commission rule",
       targetType: "MasterData",
@@ -474,6 +679,13 @@ export function CrmStoreProvider({ children }: { children: React.ReactNode }) {
   }
 
   function toggleCountryActive(countryId: string) {
+    const target = countries.find((c) => c.id === countryId);
+    if (target) {
+      void syncBackend("/api/crm/mutate", "POST", {
+        type: "toggle_country",
+        payload: { countryId, active: !target.active },
+      });
+    }
     setCountries((prev) => {
       const next = prev.map((c) =>
         c.id === countryId ? { ...c, active: !c.active } : c
@@ -484,6 +696,7 @@ export function CrmStoreProvider({ children }: { children: React.ReactNode }) {
   }
 
   function deleteCountry(countryId: string) {
+    void syncBackend("/api/crm/mutate", "POST", { type: "delete_country", payload: { countryId } });
     setCountries((prev) => {
       const next = prev.filter((c) => c.id !== countryId);
       persist({ countries: next });
@@ -492,6 +705,7 @@ export function CrmStoreProvider({ children }: { children: React.ReactNode }) {
   }
 
   function deleteMasterCourse(courseId: string) {
+    void syncBackend("/api/crm/mutate", "POST", { type: "delete_course", payload: { courseId } });
     setMasterCourses((prev) => {
       const next = prev.filter((c) => c.id !== courseId);
       persist({ masterCourses: next });
@@ -499,17 +713,51 @@ export function CrmStoreProvider({ children }: { children: React.ReactNode }) {
     });
   }
 
-  const activePartner =
+  const activePartner: PartnerRecord =
+    (authPartnerId ? partners.find((p) => p.id === authPartnerId) : undefined) ??
     partners.find((p) => p.partnerCode === vendorProfile.partnerCode) ??
-    partners[0];
+    partners[0] ??
+    (isSupabaseConfigured()
+      ? {
+          id: authPartnerId ?? "",
+          partnerCode: vendorProfile.partnerCode || "PENDING",
+          name:
+            vendorProfile.vendorName ||
+            activeUser.organizationName ||
+            activeUser.fullName,
+          contactPerson: activeUser.fullName,
+          email: activeUser.email,
+          contactNumber1: "",
+          district: "",
+          city: "",
+          state: "",
+          country: "India",
+          bankDetails: {
+            bankName: "",
+            accountHolder: "",
+            accountNumber: "",
+            ifscSwift: "",
+            branch: "",
+          },
+          agreement: {
+            title: "GEA-SK Partner Agreement",
+            signedDate: "",
+            fileName: "",
+            referenceLink: "",
+            status: "Pending",
+          },
+          payoutSheet: [],
+        }
+      : INITIAL_PARTNERS[0]);
 
   function addPartner(
     input: Omit<PartnerRecord, "id" | "partnerCode">
   ): PartnerRecord {
+    const tempId = `partner-${Date.now()}`;
     const partnerCode = generatePartnerCode(input.country, partners.length + 1);
     const created: PartnerRecord = {
       ...input,
-      id: `partner-${Date.now()}`,
+      id: tempId,
       partnerCode,
     };
     setPartners((prev) => {
@@ -517,8 +765,18 @@ export function CrmStoreProvider({ children }: { children: React.ReactNode }) {
       persist({ partners: next });
       return next;
     });
+    void syncBackend("/api/crm/mutate", "POST", {
+      type: "add_partner",
+      payload: input,
+    }).then((res) => {
+      if (res.ok && res.data?.partner) {
+        setPartners((prev) =>
+          prev.map((item) => (item.id === tempId ? res.data.partner : item))
+        );
+      }
+    });
     logAudit({
-      actorName: "Bhavesh Patel",
+      actorName: activeUser.fullName || "Super Admin",
       actorRole: "Super Admin",
       action: "Created education partner",
       targetType: "Partner",
@@ -535,6 +793,7 @@ export function CrmStoreProvider({ children }: { children: React.ReactNode }) {
   }
 
   function updatePartner(partnerId: string, patch: Partial<PartnerRecord>) {
+    void syncBackend("/api/crm/mutate", "POST", { type: "update_partner", payload: { partnerId, patch } });
     const existing = partners.find((p) => p.id === partnerId);
     setPartners((prev) => {
       const next = prev.map((p) => (p.id === partnerId ? { ...p, ...patch } : p));
@@ -543,7 +802,7 @@ export function CrmStoreProvider({ children }: { children: React.ReactNode }) {
     });
     if (existing) {
       logAudit({
-        actorName: "Bhavesh Patel",
+        actorName: activeUser.fullName || "Super Admin",
         actorRole: "Super Admin",
         action: "Updated partner profile",
         targetType: "Partner",
@@ -554,6 +813,7 @@ export function CrmStoreProvider({ children }: { children: React.ReactNode }) {
   }
 
   function deletePartner(partnerId: string) {
+    void syncBackend("/api/crm/mutate", "POST", { type: "delete_partner", payload: { partnerId } });
     const existing = partners.find((p) => p.id === partnerId);
     setPartners((prev) => {
       if (prev.length <= 1) return prev;
@@ -563,7 +823,7 @@ export function CrmStoreProvider({ children }: { children: React.ReactNode }) {
     });
     if (existing) {
       logAudit({
-        actorName: "Bhavesh Patel",
+        actorName: activeUser.fullName || "Super Admin",
         actorRole: "Super Admin",
         action: "Removed education partner",
         targetType: "Partner",
@@ -581,8 +841,8 @@ export function CrmStoreProvider({ children }: { children: React.ReactNode }) {
     });
   }
 
-  function addApplication(input: CreateApplicationInput): CrmStudentApplication {
-    const partnerCode = activePartner.partnerCode;
+  function buildOptimisticApplication(input: CreateApplicationInput): CrmStudentApplication {
+    const partnerCode = activePartner.partnerCode || "GEA-IN-26-P001";
     const appRef = generateGstStudentAppId({
       partnerCode,
       destinationCountry: input.destinationCountry || "Global",
@@ -596,9 +856,9 @@ export function CrmStoreProvider({ children }: { children: React.ReactNode }) {
       label: doc.label,
       fileName: doc.fileName,
       sizeLabel: doc.sizeLabel,
-      previewUrl: doc.previewUrl,
-      sha256Hash: generateSimulatedSha256(doc.fileName, doc.sizeLabel),
-      storageKey: `vault/${appRef}/${doc.slotKey}_${doc.fileName}`,
+      previewUrl: doc.previewUrl || doc.driveWebUrl || undefined,
+      sha256Hash: doc.sha256Hash || generateSimulatedSha256(doc.fileName, doc.sizeLabel),
+      storageKey: doc.storageKey || `vault/${appRef}/${doc.slotKey}_${doc.fileName}`,
       uploadedByRole: "vendor",
       uploadedAt: nowIso,
       verifiedByOps: false,
@@ -608,12 +868,12 @@ export function CrmStoreProvider({ children }: { children: React.ReactNode }) {
     const initialStage: WorkflowStage =
       input.status === "Draft" ? "Vendor" : "Super Admin & Operation";
 
-    const created: CrmStudentApplication = {
+    return {
       id: `app-${Date.now()}`,
       appRef,
       partnerId: activePartner.id,
       partnerCode,
-      vendorName: vendorProfile.vendorName,
+      vendorName: (vendorProfile.vendorName || activePartner.name || activeUser.organizationName || activeUser.fullName),
       applyingAgentName: input.applyingAgentName?.trim() || undefined,
       createdAt: nowIso,
       updatedAt: nowIso,
@@ -651,15 +911,20 @@ export function CrmStoreProvider({ children }: { children: React.ReactNode }) {
       specialRequests: input.specialRequests,
       documents: singleEntryDocs,
     };
+  }
 
+  function applyLocalNewApplicationEffects(
+    created: CrmStudentApplication,
+    input: CreateApplicationInput
+  ) {
     setApplications((prev) => {
-      const next = [created, ...prev];
+      const next = [created, ...prev.filter((a) => a.id !== created.id)];
       persist({ applications: next });
       return next;
     });
 
     logAudit({
-      actorName: vendorProfile.fullName,
+      actorName: (activeUser.fullName || vendorProfile.fullName || "Partner"),
       actorRole: "Vendor",
       action:
         input.status === "Draft"
@@ -676,13 +941,13 @@ export function CrmStoreProvider({ children }: { children: React.ReactNode }) {
         applicationId: created.id,
         appRef: created.appRef,
         fromRole: "Vendor",
-        fromEmail: vendorProfile.vendorEmail,
+        fromEmail: (activeUser.email || vendorProfile.vendorEmail),
         toRole: "Central (Super Admin & Operation)",
         toEmail: "operations@gea-sk.com",
         ccCentral: true,
         ccEmail: "central-audit@gea-sk.com",
         subject: `[${created.appRef}] Application Submitted — ${created.firstName} ${created.lastName}`,
-        bodyPreview: `Submitted for ${created.universityName} (${created.programName}). ${singleEntryDocs.length} single-entry document(s) attached.`,
+        bodyPreview: `Submitted for ${created.universityName} (${created.programName}). ${created.documents.length} single-entry document(s) attached.`,
         status: "Delivered",
         sentAt: "Just now",
       };
@@ -699,8 +964,124 @@ export function CrmStoreProvider({ children }: { children: React.ReactNode }) {
         href: "/operation/applications",
       });
     }
+  }
 
+  function addApplication(input: CreateApplicationInput): CrmStudentApplication {
+    const created = buildOptimisticApplication(input);
+    applyLocalNewApplicationEffects(created, input);
+    void syncBackend("/api/applications", "POST", input).then((res) => {
+      if (res.ok && res.data?.application) {
+        setApplications((prev) =>
+          prev.map((a) => (a.id === created.id ? res.data.application : a))
+        );
+      }
+    });
     return created;
+  }
+
+  async function submitApplicationAsync(
+    input: CreateApplicationInput
+  ): Promise<{ ok: boolean; application?: CrmStudentApplication; error?: string }> {
+    if (!isSupabaseConfigured() || !isLiveAuth) {
+      const created = buildOptimisticApplication(input);
+      applyLocalNewApplicationEffects(created, input);
+      return { ok: true, application: created };
+    }
+
+    const res = await syncBackend("/api/applications", "POST", input);
+    if (!res.ok || !res.data?.application) {
+      return {
+        ok: false,
+        error: res.error || "Could not submit application. Please check all required fields.",
+      };
+    }
+    const saved = res.data.application as CrmStudentApplication;
+    setApplications((prev) => [saved, ...prev.filter((a) => a.id !== saved.id)]);
+    return { ok: true, application: saved };
+  }
+
+  async function updateDraftApplicationAsync(
+    applicationId: string,
+    input: CreateApplicationInput
+  ): Promise<{ ok: boolean; application?: CrmStudentApplication; error?: string }> {
+    if (!isSupabaseConfigured() || !isLiveAuth) {
+      const existing = applications.find((a) => a.id === applicationId);
+      if (!existing) {
+        return { ok: false, error: "Draft not found." };
+      }
+      const nowIso = new Date().toISOString();
+      const nextStatus: StudentAppStatus =
+        input.status === "Draft" ? "Draft" : "Pending Verification";
+      const nextStage: WorkflowStage =
+        nextStatus === "Draft" ? "Vendor" : "Super Admin & Operation";
+      const docs: SingleEntryDocument[] = input.documents.map((doc, i) => ({
+        id: `doc-${Date.now()}-${i}`,
+        slotKey: doc.slotKey,
+        label: doc.label,
+        fileName: doc.fileName,
+        sizeLabel: doc.sizeLabel,
+        previewUrl: doc.previewUrl || doc.driveWebUrl || undefined,
+        sha256Hash:
+          doc.sha256Hash || generateSimulatedSha256(doc.fileName, doc.sizeLabel),
+        storageKey:
+          doc.storageKey || `vault/${existing.appRef}/${doc.slotKey}_${doc.fileName}`,
+        uploadedByRole: "vendor",
+        uploadedAt: nowIso,
+        verifiedByOps: false,
+        sharedWithUniversity: false,
+      }));
+      const updated: CrmStudentApplication = {
+        ...existing,
+        ...input,
+        status: nextStatus,
+        workflowStage: nextStage,
+        referenceLink: input.referenceLink?.trim() || existing.referenceLink,
+        documents: docs,
+        updatedAt: nowIso,
+      };
+      setApplications((prev) => {
+        const next = prev.map((a) => (a.id === applicationId ? updated : a));
+        persist({ applications: next });
+        return next;
+      });
+      return { ok: true, application: updated };
+    }
+
+    const res = await syncBackend(`/api/applications/${applicationId}`, "PATCH", {
+      action: "update_draft",
+      draftInput: input,
+    });
+    if (!res.ok || !res.data?.application) {
+      return {
+        ok: false,
+        error: res.error || "Could not update draft. Please retry.",
+      };
+    }
+    const saved = res.data.application as CrmStudentApplication;
+    setApplications((prev) =>
+      prev.map((a) => (a.id === applicationId ? saved : a))
+    );
+    return { ok: true, application: saved };
+  }
+
+  async function deleteDraftApplicationAsync(
+    applicationId: string
+  ): Promise<{ ok: boolean; error?: string }> {
+    if (!isSupabaseConfigured() || !isLiveAuth) {
+      setApplications((prev) => {
+        const next = prev.filter((a) => a.id !== applicationId);
+        persist({ applications: next });
+        return next;
+      });
+      return { ok: true };
+    }
+
+    const res = await syncBackend(`/api/applications/${applicationId}`, "DELETE");
+    if (!res.ok) {
+      return { ok: false, error: res.error || "Could not delete draft." };
+    }
+    setApplications((prev) => prev.filter((a) => a.id !== applicationId));
+    return { ok: true };
   }
 
   function updateApplicationStage(
@@ -712,6 +1093,10 @@ export function CrmStoreProvider({ children }: { children: React.ReactNode }) {
       >
     >
   ) {
+    void syncBackend(`/api/applications/${applicationId}`, "PATCH", {
+      action: "update_stage",
+      patch,
+    });
     const targetApp = applications.find((a) => a.id === applicationId);
     setApplications((prev) => {
       const next = prev.map((app) =>
@@ -726,7 +1111,7 @@ export function CrmStoreProvider({ children }: { children: React.ReactNode }) {
       const nextStageLabel = patch.workflowStage ?? targetApp.workflowStage;
       const nextStatusLabel = patch.status ?? targetApp.status;
       logAudit({
-        actorName: "Kavya Menon",
+        actorName: activeUser.fullName || "Operations",
         actorRole: "Operation",
         action: "Updated application stage",
         targetType: "Application",
@@ -751,8 +1136,14 @@ export function CrmStoreProvider({ children }: { children: React.ReactNode }) {
       fileName: string;
       sizeLabel: string;
       previewUrl?: string;
+      storageKey?: string;
+      sha256Hash?: string;
     }> = []
   ) {
+    void syncBackend(`/api/applications/${applicationId}`, "PATCH", {
+      action: "resubmit_partner",
+      extraDocs,
+    });
     const targetApp = applications.find((a) => a.id === applicationId);
     if (!targetApp) return;
 
@@ -764,8 +1155,8 @@ export function CrmStoreProvider({ children }: { children: React.ReactNode }) {
       fileName: doc.fileName,
       sizeLabel: doc.sizeLabel,
       previewUrl: doc.previewUrl,
-      sha256Hash: generateSimulatedSha256(doc.fileName, doc.sizeLabel),
-      storageKey: `vault/${targetApp.appRef}/${doc.slotKey}_${doc.fileName}`,
+      sha256Hash: doc.sha256Hash || generateSimulatedSha256(doc.fileName, doc.sizeLabel),
+      storageKey: doc.storageKey || `vault/${targetApp.appRef}/${doc.slotKey}_${doc.fileName}`,
       uploadedByRole: "vendor",
       uploadedAt: nowIso,
       verifiedByOps: false,
@@ -789,7 +1180,7 @@ export function CrmStoreProvider({ children }: { children: React.ReactNode }) {
     });
 
     logAudit({
-      actorName: vendorProfile.fullName,
+      actorName: (activeUser.fullName || vendorProfile.fullName || "Partner"),
       actorRole: "Vendor",
       action: targetApp.status === "Draft" ? "Submitted draft application" : "Resubmitted corrected application",
       targetType: "Application",
@@ -805,17 +1196,19 @@ export function CrmStoreProvider({ children }: { children: React.ReactNode }) {
       href: "/operation/applications",
     });
 
-    sendMailWithCopy({
-      applicationId: targetApp.id,
-      appRef: targetApp.appRef,
-      fromRole: "Vendor",
-      fromEmail: vendorProfile.vendorEmail,
-      toRole: "Central (Super Admin & Operation)",
-      toEmail: "operations@gea-sk.com",
-      subject: `[${targetApp.appRef}] Partner Submitted Update — ${targetApp.firstName} ${targetApp.lastName}`,
-      bodyPreview: `${targetApp.vendorName} submitted the application for Operations verification.`,
-      ccCentral: true,
-    });
+    if (!isSupabaseConfigured()) {
+      sendMailWithCopy({
+        applicationId: targetApp.id,
+        appRef: targetApp.appRef,
+        fromRole: "Vendor",
+        fromEmail: activeUser.email || vendorProfile.vendorEmail,
+        toRole: "Central (Super Admin & Operation)",
+        toEmail: "operations@gea-sk.com",
+        subject: `[${targetApp.appRef}] Partner Submitted Update — ${targetApp.firstName} ${targetApp.lastName}`,
+        bodyPreview: `${targetApp.vendorName} submitted the application for Operations verification.`,
+        ccCentral: true,
+      });
+    }
   }
 
   function addStudentInvoice(input: {
@@ -824,6 +1217,7 @@ export function CrmStoreProvider({ children }: { children: React.ReactNode }) {
     amountInvoiced: number;
     invoicePdfName: string;
     invoicePdfUrl?: string;
+    invoicePdfStorageKey?: string;
     applicationId?: string;
     partnerId?: string;
     subVendorName?: string;
@@ -832,6 +1226,7 @@ export function CrmStoreProvider({ children }: { children: React.ReactNode }) {
     receiptFileName?: string;
     createdByRole?: "vendor" | "master";
   }): StudentInvoiceRecord {
+    void syncBackend("/api/crm/mutate", "POST", { type: "add_invoice", payload: input });
     const app = input.applicationId
       ? applications.find((a) => a.id === input.applicationId)
       : undefined;
@@ -853,7 +1248,7 @@ export function CrmStoreProvider({ children }: { children: React.ReactNode }) {
       studentName: app ? `${app.firstName} ${app.lastName}` : undefined,
       partnerId: chosenPartner?.id ?? app?.partnerId ?? activePartner.id,
       partnerCode: chosenPartner?.partnerCode ?? app?.partnerCode ?? activePartner.partnerCode,
-      vendorName: chosenPartner?.name ?? app?.vendorName ?? vendorProfile.vendorName,
+      vendorName: chosenPartner?.name ?? app?.vendorName ?? (vendorProfile.vendorName || activePartner.name || activeUser.organizationName || activeUser.fullName),
       subVendorName: input.subVendorName?.trim() || undefined,
       particular: input.particular,
       amountInvoiced: input.amountInvoiced,
@@ -880,7 +1275,7 @@ export function CrmStoreProvider({ children }: { children: React.ReactNode }) {
       actorName:
         created.createdByRole === "master"
           ? "Bhavesh Patel"
-          : vendorProfile.fullName,
+          : (activeUser.fullName || vendorProfile.fullName || "Partner"),
       actorRole: created.createdByRole === "master" ? "Super Admin" : "Vendor",
       action: "Uploaded PDF invoice",
       targetType: "Invoice",
@@ -905,6 +1300,10 @@ export function CrmStoreProvider({ children }: { children: React.ReactNode }) {
       reconciliationNote?: string;
     }
   ) {
+    void syncBackend("/api/crm/mutate", "POST", {
+      type: "reconcile_invoice",
+      payload: { invoiceId, ...patch },
+    });
     const existing = invoices.find((i) => i.id === invoiceId);
     setInvoices((prev) => {
       const next = prev.map((inv) =>
@@ -917,7 +1316,7 @@ export function CrmStoreProvider({ children }: { children: React.ReactNode }) {
     });
     if (existing) {
       logAudit({
-        actorName: "Bhavesh Patel",
+        actorName: activeUser.fullName || "Super Admin",
         actorRole: "Super Admin",
         action: "Reconciled invoice payment",
         targetType: "Invoice",
@@ -939,6 +1338,10 @@ export function CrmStoreProvider({ children }: { children: React.ReactNode }) {
     stage: CommissionStatementRecord["stage"],
     settlementRef?: string
   ) {
+    void syncBackend("/api/crm/mutate", "POST", {
+      type: "update_commission_stage",
+      payload: { commissionId, stage, settlementRef },
+    });
     const existing = commissions.find((c) => c.id === commissionId);
     setCommissions((prev) => {
       const next = prev.map((c) =>
@@ -956,7 +1359,7 @@ export function CrmStoreProvider({ children }: { children: React.ReactNode }) {
     });
     if (existing) {
       logAudit({
-        actorName: "Bhavesh Patel",
+        actorName: activeUser.fullName || "Super Admin",
         actorRole: "Super Admin",
         action: "Updated commission stage",
         targetType: "Commission",
@@ -976,6 +1379,7 @@ export function CrmStoreProvider({ children }: { children: React.ReactNode }) {
   function addExpense(
     input: Omit<MasterExpenseRecord, "id">
   ): MasterExpenseRecord {
+    void syncBackend("/api/crm/mutate", "POST", { type: "add_expense", payload: input });
     const created: MasterExpenseRecord = { ...input, id: `exp-${Date.now()}` };
     setExpenses((prev) => {
       const next = [created, ...prev];
@@ -983,7 +1387,7 @@ export function CrmStoreProvider({ children }: { children: React.ReactNode }) {
       return next;
     });
     logAudit({
-      actorName: "Bhavesh Patel",
+      actorName: activeUser.fullName || "Super Admin",
       actorRole: "Super Admin",
       action: "Recorded expense",
       targetType: "MasterData",
@@ -994,6 +1398,10 @@ export function CrmStoreProvider({ children }: { children: React.ReactNode }) {
   }
 
   function updateExpenseStatus(expenseId: string, status: "Pending" | "Paid") {
+    void syncBackend("/api/crm/mutate", "POST", {
+      type: "update_expense_status",
+      payload: { expenseId, status },
+    });
     const existing = expenses.find((e) => e.id === expenseId);
     setExpenses((prev) => {
       const next = prev.map((e) => (e.id === expenseId ? { ...e, status } : e));
@@ -1002,7 +1410,7 @@ export function CrmStoreProvider({ children }: { children: React.ReactNode }) {
     });
     if (existing) {
       logAudit({
-        actorName: "Bhavesh Patel",
+        actorName: activeUser.fullName || "Super Admin",
         actorRole: "Super Admin",
         action: `Marked expense ${status}`,
         targetType: "MasterData",
@@ -1013,6 +1421,10 @@ export function CrmStoreProvider({ children }: { children: React.ReactNode }) {
   }
 
   function deleteExpense(expenseId: string) {
+    void syncBackend("/api/crm/mutate", "POST", {
+      type: "delete_expense",
+      payload: { expenseId },
+    });
     setExpenses((prev) => {
       const next = prev.filter((e) => e.id !== expenseId);
       persist({ expenses: next });
@@ -1031,31 +1443,43 @@ export function CrmStoreProvider({ children }: { children: React.ReactNode }) {
     bodyPreview: string;
     ccCentral?: boolean;
   }): MailTrackEntry {
+    const tempId = `mail-${Date.now()}`;
     const ccCentral = input.ccCentral ?? true;
     const entry: MailTrackEntry = {
-      id: `mail-${Date.now()}`,
+      id: tempId,
       applicationId: input.applicationId,
       appRef: input.appRef,
       fromRole: input.fromRole,
-      fromEmail: input.fromEmail,
+      fromEmail: input.fromEmail || activeUser.email,
       toRole: input.toRole,
-      toEmail: input.toEmail,
+      toEmail: input.toEmail || (input.toRole === "Vendor" ? "Partner" : input.toRole),
       ccCentral,
-      ccEmail: ccCentral ? "central-audit@gea-sk.com" : undefined,
+      ccEmail: ccCentral ? "Master Admin CC" : undefined,
       subject: input.subject,
       bodyPreview: input.bodyPreview,
-      status: "Delivered",
-      sentAt: "Just now",
+      status: "Sent",
+      sentAt: new Date().toISOString(),
     };
     setMailLogs((prev) => {
       const next = [entry, ...prev];
       persist({ mailLogs: next });
       return next;
     });
+    void syncBackend("/api/crm/mutate", "POST", {
+      type: "send_mail",
+      payload: input,
+    }).then((res) => {
+      if (res.ok && res.data?.mailLog) {
+        setMailLogs((prev) =>
+          prev.map((m) => (m.id === tempId ? res.data.mailLog : m))
+        );
+      }
+    });
     return entry;
   }
 
   function startChatThread(input: {
+    partnerId?: string;
     recipient: string;
     subject: string;
     message: string;
@@ -1064,22 +1488,28 @@ export function CrmStoreProvider({ children }: { children: React.ReactNode }) {
     senderRole?: "vendor" | "admin" | "operation" | "university";
     linkToGchat?: boolean;
   }): CrmChatThread {
-    const nowLabel = "Just now";
+    const tempThreadId = `conv-${Date.now()}`;
+    const nowIso = new Date().toISOString();
+    const resolvedSenderName =
+      input.senderName?.trim() ||
+      activeUser.fullName ||
+      (vendorProfile.vendorName || activePartner.name || activeUser.organizationName || activeUser.fullName) ||
+      "Partner";
     const thread: CrmChatThread = {
-      id: `conv-${Date.now()}`,
-      partnerId: activePartner.id,
+      id: tempThreadId,
+      partnerId: input.partnerId ?? (activePartner.id || undefined),
       recipient: input.recipient,
       subject: input.subject,
       channel: input.linkToGchat ? "CRM + Google Chat" : "Internal CRM",
-      updatedAt: nowLabel,
+      updatedAt: nowIso,
       unread: false,
       messages: [
         {
           id: `msg-${Date.now()}`,
-          senderName: input.senderName ?? vendorProfile.vendorName,
+          senderName: resolvedSenderName,
           senderRole: input.senderRole ?? "vendor",
           body: input.message,
-          sentAt: nowLabel,
+          sentAt: nowIso,
           attachmentName: input.attachmentName,
           gchatSynced: input.linkToGchat ?? true,
         },
@@ -1089,6 +1519,16 @@ export function CrmStoreProvider({ children }: { children: React.ReactNode }) {
       const next = [thread, ...prev];
       persist({ chatThreads: next });
       return next;
+    });
+    void syncBackend("/api/crm/mutate", "POST", {
+      type: "start_chat",
+      payload: { ...input, senderName: resolvedSenderName },
+    }).then((res) => {
+      if (res.ok && res.data?.thread) {
+        setChatThreads((prev) =>
+          prev.map((t) => (t.id === tempThreadId ? res.data.thread : t))
+        );
+      }
     });
     return thread;
   }
@@ -1101,22 +1541,30 @@ export function CrmStoreProvider({ children }: { children: React.ReactNode }) {
       senderRole: "vendor" | "admin" | "operation" | "university";
     }
   ) {
-    if (!body.trim()) return;
+    const trimmed = body.trim();
+    if (!trimmed) return;
+    const nowIso = new Date().toISOString();
+    const tempMsgId = `msg-${Date.now()}`;
+    const resolvedSenderName =
+      sender?.senderName?.trim() ||
+      activeUser.fullName ||
+      (vendorProfile.vendorName || activePartner.name || activeUser.organizationName || activeUser.fullName) ||
+      "User";
     setChatThreads((prev) => {
       const next = prev.map((t) =>
         t.id === threadId
           ? {
               ...t,
-              updatedAt: "Just now",
+              updatedAt: nowIso,
               unread: false,
               messages: [
                 ...t.messages,
                 {
-                  id: `msg-${Date.now()}`,
-                  senderName: sender?.senderName ?? vendorProfile.vendorName,
+                  id: tempMsgId,
+                  senderName: resolvedSenderName,
                   senderRole: sender?.senderRole ?? "vendor",
-                  body: body.trim(),
-                  sentAt: "Just now",
+                  body: trimmed,
+                  sentAt: nowIso,
                   gchatSynced: t.channel === "CRM + Google Chat",
                 },
               ],
@@ -1125,6 +1573,32 @@ export function CrmStoreProvider({ children }: { children: React.ReactNode }) {
       );
       persist({ chatThreads: next });
       return next;
+    });
+    void syncBackend("/api/crm/mutate", "POST", {
+      type: "reply_chat",
+      payload: {
+        threadId,
+        body: trimmed,
+        senderName: resolvedSenderName,
+        senderRole: sender?.senderRole ?? "vendor",
+      },
+    }).then((res) => {
+      if (res.ok && res.data?.message) {
+        setChatThreads((prev) =>
+          prev.map((t) =>
+            t.id === threadId
+              ? {
+                  ...t,
+                  messages: t.messages.map((m) =>
+                    m.id === tempMsgId ? res.data.message : m
+                  ),
+                }
+              : t
+          )
+        );
+      } else if (!res.ok) {
+        void refreshChatThreads();
+      }
     });
   }
 
@@ -1146,6 +1620,14 @@ export function CrmStoreProvider({ children }: { children: React.ReactNode }) {
   }): OperationFollowUpNote | null {
     const app = applications.find((a) => a.id === input.applicationId);
     if (!app || !input.note.trim()) return null;
+    void syncBackend("/api/crm/mutate", "POST", {
+      type: "add_note",
+      payload: {
+        ...input,
+        appRef: app.appRef,
+        studentName: `${app.firstName} ${app.lastName}`,
+      },
+    });
 
     const created: OperationFollowUpNote = {
       id: `note-${Date.now()}`,
@@ -1156,7 +1638,7 @@ export function CrmStoreProvider({ children }: { children: React.ReactNode }) {
       note: input.note.trim(),
       followUpDate: input.followUpDate,
       status: "Open",
-      createdBy: "Kavya Menon (Operation)",
+      createdBy: activeUser.fullName || "Operations",
       createdAt: new Date().toISOString(),
     };
     setOperationNotes((prev) => {
@@ -1165,7 +1647,7 @@ export function CrmStoreProvider({ children }: { children: React.ReactNode }) {
       return next;
     });
     logAudit({
-      actorName: "Kavya Menon",
+      actorName: activeUser.fullName || "Operations",
       actorRole: "Operation",
       action: "Added follow-up note",
       targetType: "Application",
@@ -1176,6 +1658,16 @@ export function CrmStoreProvider({ children }: { children: React.ReactNode }) {
   }
 
   function toggleOperationNoteStatus(noteId: string) {
+    const targetNote = operationNotes.find((n) => n.id === noteId);
+    if (targetNote) {
+      void syncBackend("/api/crm/mutate", "POST", {
+        type: "toggle_note",
+        payload: {
+          noteId,
+          nextStatus: targetNote.status === "Open" ? "Done" : "Open",
+        },
+      });
+    }
     setOperationNotes((prev) => {
       const next = prev.map((n) =>
         n.id === noteId
@@ -1191,6 +1683,10 @@ export function CrmStoreProvider({ children }: { children: React.ReactNode }) {
   }
 
   function deleteOperationNote(noteId: string) {
+    void syncBackend("/api/crm/mutate", "POST", {
+      type: "delete_note",
+      payload: { noteId },
+    });
     setOperationNotes((prev) => {
       const next = prev.filter((n) => n.id !== noteId);
       persist({ operationNotes: next });
@@ -1203,6 +1699,11 @@ export function CrmStoreProvider({ children }: { children: React.ReactNode }) {
     documentId: string,
     patch: { verifiedByOps?: boolean; sharedWithUniversity?: boolean }
   ) {
+    void syncBackend(`/api/applications/${applicationId}`, "PATCH", {
+      action: "toggle_document",
+      documentId,
+      docPatch: patch,
+    });
     const targetApp = applications.find((a) => a.id === applicationId);
     const targetDoc = targetApp?.documents.find((d) => d.id === documentId);
     setApplications((prev) => {
@@ -1222,7 +1723,7 @@ export function CrmStoreProvider({ children }: { children: React.ReactNode }) {
     });
     if (targetApp && targetDoc) {
       logAudit({
-        actorName: "Kavya Menon",
+        actorName: activeUser.fullName || "Operations",
         actorRole: "Operation",
         action: "Updated document check",
         targetType: "Document",
@@ -1244,6 +1745,13 @@ export function CrmStoreProvider({ children }: { children: React.ReactNode }) {
     offerLetterName?: string;
     offerLetterUrl?: string;
   }) {
+    void syncBackend(`/api/applications/${input.applicationId}`, "PATCH", {
+      action: "university_decision",
+      decision: input.decision,
+      notes: input.notes,
+      conditions: input.conditions,
+      offerLetterName: input.offerLetterName,
+    });
     const targetApp = applications.find((a) => a.id === input.applicationId);
     if (!targetApp) return;
 
@@ -1348,7 +1856,7 @@ export function CrmStoreProvider({ children }: { children: React.ReactNode }) {
     }
 
     logAudit({
-      actorName: "Dr. Henrik Lindholm",
+      actorName: activeUser.fullName || "University",
       actorRole: "University",
       action: `Issued ${input.decision}`,
       targetType: "Application",
@@ -1364,23 +1872,28 @@ export function CrmStoreProvider({ children }: { children: React.ReactNode }) {
       href: isOffer ? "/vendor/commission" : "/vendor/applications",
     });
 
-    sendMailWithCopy({
-      applicationId: targetApp.id,
-      appRef: targetApp.appRef,
-      fromRole: "University",
-      fromEmail: "admissions@kth.se",
-      toRole: "Central (Super Admin & Operation)",
-      toEmail: "operations@gea-sk.com",
-      subject: `[${targetApp.appRef}] University Decision: ${input.decision}`,
-      bodyPreview:
-        input.notes?.trim() ||
-        input.conditions?.trim() ||
-        `${targetApp.universityName} issued "${input.decision}" for ${targetApp.firstName} ${targetApp.lastName}.`,
-      ccCentral: true,
-    });
+    if (!isSupabaseConfigured()) {
+      sendMailWithCopy({
+        applicationId: targetApp.id,
+        appRef: targetApp.appRef,
+        fromRole: "University",
+        fromEmail: activeUser.email || "admissions@university.edu",
+        toRole: "Central (Super Admin & Operation)",
+        toEmail: "operations@gea-sk.com",
+        subject: `[${targetApp.appRef}] University Decision: ${input.decision}`,
+        bodyPreview:
+          input.notes?.trim() ||
+          input.conditions?.trim() ||
+          `${targetApp.universityName} issued "${input.decision}" for ${targetApp.firstName} ${targetApp.lastName}.`,
+        ccCentral: true,
+      });
+    }
   }
 
   function confirmStudentEnrolment(applicationId: string) {
+    void syncBackend(`/api/applications/${applicationId}`, "PATCH", {
+      action: "confirm_enrolment",
+    });
     const targetApp = applications.find((a) => a.id === applicationId);
     if (!targetApp) return;
 
@@ -1415,7 +1928,7 @@ export function CrmStoreProvider({ children }: { children: React.ReactNode }) {
     });
 
     logAudit({
-      actorName: "Dr. Henrik Lindholm",
+      actorName: activeUser.fullName || "University",
       actorRole: "University",
       action: "Confirmed student enrolment",
       targetType: "Application",
@@ -1440,10 +1953,14 @@ export function CrmStoreProvider({ children }: { children: React.ReactNode }) {
         addPartner,
         updatePartner,
         deletePartner,
+        isStoreLoading,
         vendorProfile,
         updateVendorProfile,
         applications,
         addApplication,
+        submitApplicationAsync,
+        updateDraftApplicationAsync,
+        deleteDraftApplicationAsync,
         resubmitPartnerApplication,
         updateApplicationStage,
         invoices,
@@ -1461,6 +1978,7 @@ export function CrmStoreProvider({ children }: { children: React.ReactNode }) {
         chatThreads,
         startChatThread,
         replyChatThread,
+        refreshChatThreads,
         markThreadRead,
         operationNotes,
         addOperationNote,

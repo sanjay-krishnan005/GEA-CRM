@@ -11,9 +11,11 @@ import {
   FileUp,
   FolderOpen,
   Mail,
+  Pencil,
   Plus,
   Search,
   Send,
+  Trash2,
 } from "lucide-react";
 import type {
   CrmStudentApplication,
@@ -21,6 +23,7 @@ import type {
   WorkflowStage,
 } from "@/features/crm-store/crm-types";
 import { useVendorPortal } from "@/features/vendor-portal/vendor-store";
+import { uploadCrmFile } from "@/lib/supabase/upload-file";
 import { CrmDocumentPreviewButton } from "@/components/common/crm-document-preview";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -63,7 +66,25 @@ const STATUS_LABEL: Record<StudentAppStatus, string> = {
 };
 
 export function VendorApplicationsPortal() {
-  const { applications } = useVendorPortal();
+  const { applications, deleteDraftApplicationAsync } = useVendorPortal();
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
+
+  async function handleConfirmDeleteDraft(appId: string) {
+    setDeleteError(null);
+    setDeletingId(appId);
+    try {
+      const res = await deleteDraftApplicationAsync(appId);
+      if (!res.ok) {
+        setDeleteError(res.error || "Could not delete draft.");
+      } else {
+        setConfirmDeleteId(null);
+      }
+    } finally {
+      setDeletingId(null);
+    }
+  }
   const [selectedCard, setSelectedCard] = useState<string>("all");
   const [searchInput, setSearchInput] = useState("");
   const [statusSelect, setStatusSelect] = useState("all");
@@ -279,6 +300,12 @@ export function VendorApplicationsPortal() {
         </div>
       </form>
 
+      {deleteError && (
+        <div className="rounded-xl border border-[#FECACA] bg-[#FEF2F2] px-4 py-3 text-xs font-medium text-[#B91C1C]">
+          {deleteError}
+        </div>
+      )}
+
       {/* Applications Table / Empty State */}
       <div className="rounded-xl border border-[#E5E7EB] bg-white overflow-hidden">
         <div className="border-b border-[#E5E7EB] bg-[#F8FAFC] px-5 py-3.5">
@@ -356,7 +383,49 @@ export function VendorApplicationsPortal() {
                       </p>
                     </td>
                     <td className="px-5 py-3.5 text-right">
-                      <StudentDossierSheet application={app} />
+                      <div className="inline-flex flex-wrap items-center justify-end gap-1.5">
+                        {app.status === "Draft" && (
+                          <>
+                            <Link
+                              href={`/vendor/applications/new?draftId=${app.id}`}
+                              className="inline-flex h-9 items-center gap-1 rounded-xl border border-[#E5E7EB] bg-white px-3 text-xs font-semibold text-[#334155] hover:border-[#1A73E8] hover:bg-[#E8F0FE] hover:text-[#1A73E8]"
+                            >
+                              <Pencil className="size-3.5" />
+                              Edit
+                            </Link>
+                            {confirmDeleteId === app.id ? (
+                              <div className="inline-flex items-center gap-1 rounded-xl border border-[#FECACA] bg-[#FEF2F2] px-2 py-1">
+                                <button
+                                  type="button"
+                                  disabled={deletingId === app.id}
+                                  onClick={() => void handleConfirmDeleteDraft(app.id)}
+                                  className="rounded-lg bg-[#DC2626] px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-[#B91C1C] disabled:opacity-60 cursor-pointer"
+                                >
+                                  {deletingId === app.id ? "Deleting..." : "Confirm"}
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => setConfirmDeleteId(null)}
+                                  className="rounded-lg px-2 py-1 text-[11px] font-medium text-[#475569] hover:bg-white cursor-pointer"
+                                >
+                                  Cancel
+                                </button>
+                              </div>
+                            ) : (
+                              <button
+                                type="button"
+                                onClick={() => setConfirmDeleteId(app.id)}
+                                aria-label="Delete draft"
+                                className="inline-flex h-9 items-center gap-1 rounded-xl border border-[#FECACA] bg-white px-3 text-xs font-semibold text-[#DC2626] hover:bg-[#FEF2F2] cursor-pointer"
+                              >
+                                <Trash2 className="size-3.5" />
+                                Delete
+                              </button>
+                            )}
+                          </>
+                        )}
+                        <StudentDossierSheet application={app} />
+                      </div>
                     </td>
                   </tr>
                 ))}
@@ -374,8 +443,14 @@ function StudentDossierSheet({
 }: {
   application: CrmStudentApplication;
 }) {
-  const { mailLogs, sendMailWithCopy, resubmitPartnerApplication } =
-    useVendorPortal();
+  const {
+    mailLogs,
+    sendMailWithCopy,
+    resubmitPartnerApplication,
+    deleteDraftApplicationAsync,
+  } = useVendorPortal();
+  const [confirmSheetDelete, setConfirmSheetDelete] = useState(false);
+  const [isDeletingSheet, setIsDeletingSheet] = useState(false);
   const [activeTab, setActiveTab] = useState<
     "overview" | "academics" | "documents" | "mail"
   >("overview");
@@ -388,6 +463,8 @@ function StudentDossierSheet({
   const [fixFileName, setFixFileName] = useState("");
   const [fixFileSize, setFixFileSize] = useState("");
   const [fixFileUrl, setFixFileUrl] = useState<string | undefined>(undefined);
+  const [fixStorageKey, setFixStorageKey] = useState<string | undefined>(undefined);
+  const [fixSha256, setFixSha256] = useState<string | undefined>(undefined);
   const [resubmitNotice, setResubmitNotice] = useState<string | null>(null);
 
   const appMailLogs = useMemo(
@@ -427,6 +504,8 @@ function StudentDossierSheet({
             fileName: fixFileName,
             sizeLabel: fixFileSize || "Attached",
             previewUrl: fixFileUrl,
+            storageKey: fixStorageKey,
+            sha256Hash: fixSha256,
           },
         ]
       : undefined;
@@ -434,6 +513,8 @@ function StudentDossierSheet({
     setFixFileName("");
     setFixFileSize("");
     setFixFileUrl(undefined);
+    setFixStorageKey(undefined);
+    setFixSha256(undefined);
     setResubmitNotice(
       "Submitted to GEA-SK Operations for verification. An update email has been logged."
     );
@@ -557,12 +638,15 @@ function StudentDossierSheet({
                         <input
                           type="file"
                           accept=".pdf,.jpg,.jpeg,.png"
-                          onChange={(e) => {
+                          onChange={async (e) => {
                             const f = e.target.files?.[0];
                             if (f) {
-                              setFixFileName(f.name);
-                              setFixFileSize(`${Math.max(1, Math.round(f.size / 1024))} KB`);
-                              setFixFileUrl(URL.createObjectURL(f));
+                              const up = await uploadCrmFile(f, "application-docs", application.appRef);
+                              setFixFileName(up.fileName);
+                              setFixFileSize(up.sizeLabel);
+                              setFixFileUrl(up.previewUrl);
+                              setFixStorageKey(up.storageKey);
+                              setFixSha256(up.sha256Hash);
                             }
                           }}
                           className="sr-only"
@@ -582,17 +666,56 @@ function StudentDossierSheet({
                         Submitting sends this file directly to GEA-SK Operations.
                       </span>
                     )}
-                    <Button
-                      type="button"
-                      size="sm"
-                      onClick={handlePartnerSubmitOrResubmit}
-                      className="h-9 rounded-xl bg-[#1A73E8] px-4 text-xs font-semibold text-white hover:bg-[#1557B0] cursor-pointer"
-                    >
-                      <Send className="mr-1.5 size-3.5" />
-                      {application.status === "Draft"
-                        ? "Submit Application"
-                        : "Resubmit Updated File"}
-                    </Button>
+                    <div className="flex flex-wrap items-center gap-2">
+                      {application.status === "Draft" && (
+                        <>
+                          <Link
+                            href={`/vendor/applications/new?draftId=${application.id}`}
+                            className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-[#E5E7EB] bg-white px-3.5 text-xs font-semibold text-[#1E293B] hover:bg-[#F8FAFC]"
+                          >
+                            <Pencil className="size-3.5" />
+                            Edit Draft
+                          </Link>
+                          {confirmSheetDelete ? (
+                            <Button
+                              type="button"
+                              size="sm"
+                              disabled={isDeletingSheet}
+                              onClick={async () => {
+                                setIsDeletingSheet(true);
+                                await deleteDraftApplicationAsync(application.id);
+                                setIsDeletingSheet(false);
+                              }}
+                              className="h-9 rounded-xl bg-[#DC2626] px-3.5 text-xs font-semibold text-white hover:bg-[#B91C1C] cursor-pointer"
+                            >
+                              {isDeletingSheet ? "Deleting..." : "Confirm Delete"}
+                            </Button>
+                          ) : (
+                            <Button
+                              type="button"
+                              size="sm"
+                              variant="outline"
+                              onClick={() => setConfirmSheetDelete(true)}
+                              className="h-9 rounded-xl border-[#FECACA] bg-white px-3.5 text-xs font-semibold text-[#DC2626] hover:bg-[#FEF2F2] cursor-pointer"
+                            >
+                              <Trash2 className="mr-1.5 size-3.5" />
+                              Delete
+                            </Button>
+                          )}
+                        </>
+                      )}
+                      <Button
+                        type="button"
+                        size="sm"
+                        onClick={handlePartnerSubmitOrResubmit}
+                        className="h-9 rounded-xl bg-[#1A73E8] px-4 text-xs font-semibold text-white hover:bg-[#1557B0] cursor-pointer"
+                      >
+                        <Send className="mr-1.5 size-3.5" />
+                        {application.status === "Draft"
+                          ? "Submit Application"
+                          : "Resubmit Updated File"}
+                      </Button>
+                    </div>
                   </div>
                 </section>
               )}

@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import type { StudentInvoiceRecord } from "@/features/crm-store/crm-types";
 import { useVendorPortal } from "@/features/vendor-portal/vendor-store";
+import { uploadCrmFile } from "@/lib/supabase/upload-file";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -42,6 +43,7 @@ export function VendorPaymentsPortal() {
   const [invoicePdfUrl, setInvoicePdfUrl] = useState<string | undefined>(
     undefined
   );
+  const [invoicePdfStorageKey, setInvoicePdfStorageKey] = useState<string | undefined>(undefined);
   const [subVendorName, setSubVendorName] = useState("");
   const [formError, setFormError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -51,11 +53,13 @@ export function VendorPaymentsPortal() {
     (i) => i.paymentStatus === "Reconciled" || i.paymentStatus === "Paid"
   ).length;
 
-  function handlePdfSelect(e: React.ChangeEvent<HTMLInputElement>) {
+  async function handlePdfSelect(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     if (!file) return;
-    setInvoicePdfName(file.name);
-    setInvoicePdfUrl(URL.createObjectURL(file));
+    const up = await uploadCrmFile(file, "invoices", applicationId || undefined);
+    setInvoicePdfName(up.fileName);
+    setInvoicePdfUrl(up.previewUrl);
+    setInvoicePdfStorageKey(up.storageKey);
     setFormError(null);
   }
 
@@ -79,6 +83,7 @@ export function VendorPaymentsPortal() {
       amountInvoiced: parsedAmount,
       invoicePdfName: invoicePdfName.trim(),
       invoicePdfUrl,
+      invoicePdfStorageKey,
       applicationId: applicationId || undefined,
       subVendorName: subVendorName.trim() || undefined,
     });
@@ -91,6 +96,7 @@ export function VendorPaymentsPortal() {
     setAmount("");
     setInvoicePdfName("");
     setInvoicePdfUrl(undefined);
+    setInvoicePdfStorageKey(undefined);
     setSubVendorName("");
     setAddOpen(false);
   }

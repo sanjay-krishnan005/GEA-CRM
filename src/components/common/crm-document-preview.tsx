@@ -1,9 +1,10 @@
 "use client";
 
-import React, { useState } from "react";
-import { ExternalLink, Eye, FileText, FolderOpen } from "lucide-react";
+import React, { useEffect, useState } from "react";
+import { ExternalLink, Eye, FileText, FolderOpen, Loader2 } from "lucide-react";
 import { useRoleContext } from "@/features/authentication/role-context";
 import type { SingleEntryDocument } from "@/features/crm-store/crm-types";
+import { isSupabaseConfigured } from "@/lib/supabase/client";
 import {
   CONSOLE_THEMES,
   type ConsoleRoleKey,
@@ -28,7 +29,10 @@ export function CrmDocumentPreviewButton({
   driveFolderUrl: string;
 }) {
   const [open, setOpen] = useState(false);
+  const [signedUrl, setSignedUrl] = useState<string | null>(null);
+  const [loadingUrl, setLoadingUrl] = useState(false);
   const { activeRole } = useRoleContext();
+
   const roleKey: ConsoleRoleKey =
     activeRole === "master_admin"
       ? "master_admin"
@@ -41,6 +45,32 @@ export function CrmDocumentPreviewButton({
   const isImage = /\.(png|jpe?g|webp|gif)$/i.test(doc.fileName);
   const isPdf = /\.pdf$/i.test(doc.fileName);
 
+  useEffect(() => {
+    if (!open || doc.previewUrl || !isSupabaseConfigured() || !doc.storageKey) {
+      return;
+    }
+
+    let cancelled = false;
+    const loadUrl = async () => {
+      setLoadingUrl(true);
+      try {
+        const res = await fetch(`/api/documents/${doc.id}/signed-url`);
+        if (res.ok) {
+          const json = (await res.json()) as { url?: string };
+          if (!cancelled && json.url) setSignedUrl(json.url);
+        }
+      } finally {
+        if (!cancelled) setLoadingUrl(false);
+      }
+    };
+    void loadUrl();
+    return () => {
+      cancelled = true;
+    };
+  }, [open, doc.id, doc.previewUrl, doc.storageKey]);
+
+  const resolvedUrl = doc.previewUrl || signedUrl;
+
   return (
     <>
       <Button
@@ -49,7 +79,7 @@ export function CrmDocumentPreviewButton({
         variant="outline"
         onClick={() => setOpen(true)}
         className={cn(
-          "h-8 rounded-lg border-[#CBD5E1] bg-white px-3 text-xs font-medium text-[#1E293B] cursor-pointer hover:bg-[#F8FAFC]",
+          "h-8 rounded-lg border-[#E5E7EB] bg-white px-3 text-xs font-medium text-[#1E293B] cursor-pointer hover:bg-[#F8FAFC]",
           theme.accentText
         )}
       >
@@ -58,54 +88,61 @@ export function CrmDocumentPreviewButton({
       </Button>
 
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="sm:max-w-2xl rounded-2xl bg-white p-0 overflow-hidden border-[#E2E8F0]">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E2E8F0] bg-[#F8FAFC] px-5 py-3.5 pr-12">
+        <DialogContent className="sm:max-w-2xl rounded-xl bg-white p-0 overflow-hidden border-[#E5E7EB]">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E5E7EB] bg-[#F9FAFB] px-5 py-3.5 pr-12">
             <div className="min-w-0">
-              <DialogTitle className="text-sm font-semibold text-[#0F172A] truncate">
+              <DialogTitle className="text-sm font-semibold text-[#111827] truncate">
                 {doc.label}
               </DialogTitle>
-              <p className="text-xs text-[#64748B] truncate">
+              <p className="text-xs text-[#6B7280] truncate">
                 {studentName} · {appRef} · {doc.fileName} ({doc.sizeLabel})
               </p>
             </div>
-            <a
-              href={driveFolderUrl}
-              target="_blank"
-              rel="noreferrer"
-              className={cn(
-                "inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg border px-3 text-xs font-semibold hover:opacity-90",
-                theme.softBg,
-                theme.softBorder,
-                theme.softText
-              )}
-            >
-              <FolderOpen className="size-3.5" />
-              Open in Google Drive
-              <ExternalLink className="size-3" />
-            </a>
+            {driveFolderUrl && (
+              <a
+                href={driveFolderUrl}
+                target="_blank"
+                rel="noreferrer"
+                className={cn(
+                  "inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg border px-3 text-xs font-semibold hover:opacity-90",
+                  theme.softBg,
+                  theme.softBorder,
+                  theme.softText
+                )}
+              >
+                <FolderOpen className="size-3.5" />
+                Open in Google Drive
+                <ExternalLink className="size-3" />
+              </a>
+            )}
           </div>
 
-          <div className="p-5 bg-[#F1F5F9]">
-            {doc.previewUrl && isImage ? (
-              <div className="flex max-h-[65vh] items-center justify-center overflow-auto rounded-xl border border-[#E2E8F0] bg-white p-3">
+          <div className="p-5 bg-[#F8FAFC]">
+            {loadingUrl ? (
+              <div className="flex flex-col items-center justify-center gap-2 rounded-xl border border-[#E5E7EB] bg-white py-16 text-xs text-[#6B7280]">
+                <Loader2 className="size-6 animate-spin text-[#6B7280]" />
+                Generating secure preview link...
+              </div>
+            ) : resolvedUrl && isImage ? (
+              <div className="flex max-h-[65vh] items-center justify-center overflow-auto rounded-xl border border-[#E5E7EB] bg-white p-3">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src={doc.previewUrl}
+                  src={resolvedUrl}
                   alt={doc.label}
                   className="max-h-[58vh] w-auto rounded-lg object-contain"
                 />
               </div>
-            ) : doc.previewUrl && isPdf ? (
+            ) : resolvedUrl && isPdf ? (
               <iframe
                 title={doc.fileName}
-                src={doc.previewUrl}
-                className="h-[62vh] w-full rounded-xl border border-[#E2E8F0] bg-white"
+                src={resolvedUrl}
+                className="h-[62vh] w-full rounded-xl border border-[#E5E7EB] bg-white"
               />
             ) : (
-              <div className="flex flex-col items-center justify-center gap-3 rounded-xl border border-[#E2E8F0] bg-white px-6 py-14 text-center">
+              <div className="flex flex-col items-center justify-center gap-3 rounded-xl border border-[#E5E7EB] bg-white px-6 py-14 text-center">
                 <div
                   className={cn(
-                    "flex size-14 items-center justify-center rounded-2xl",
+                    "flex size-14 items-center justify-center rounded-xl",
                     theme.softBg,
                     theme.accentText
                   )}
@@ -113,30 +150,32 @@ export function CrmDocumentPreviewButton({
                   <FileText className="size-7" />
                 </div>
                 <div className="space-y-1 max-w-md">
-                  <p className="text-sm font-semibold text-[#0F172A]">
+                  <p className="text-sm font-semibold text-[#111827]">
                     {doc.fileName}
                   </p>
-                  <p className="text-xs text-[#475569] leading-relaxed">
-                    Uploaded once by Vendor ({doc.sizeLabel}). Once connected to cloud storage, the full PDF/image renders directly in this viewer and opens in Google Drive.
+                  <p className="text-xs text-[#4B5563] leading-relaxed">
+                    Uploaded once ({doc.sizeLabel}). Once connected to cloud storage, the full PDF/image renders directly in this viewer and opens in Google Drive.
                   </p>
                 </div>
                 <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
-                  <span className="rounded-full bg-[#DCFCE7] px-3 py-1 text-xs font-medium text-[#166534]">
+                  <span className="rounded-md bg-[#E6F4EA] px-3 py-1 text-xs font-medium text-[#137333]">
                     {doc.verifiedByOps ? "Verified by Operations" : "Ready for Review"}
                   </span>
-                  <a
-                    href={driveFolderUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    className={cn(
-                      "inline-flex h-8 items-center gap-1.5 rounded-lg px-3.5 text-xs font-semibold text-white",
-                      theme.accentBg,
-                      theme.accentHover
-                    )}
-                  >
-                    View in Google Drive
-                    <ExternalLink className="size-3.5" />
-                  </a>
+                  {driveFolderUrl && (
+                    <a
+                      href={driveFolderUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className={cn(
+                        "inline-flex h-8 items-center gap-1.5 rounded-lg px-3.5 text-xs font-semibold text-white",
+                        theme.accentBg,
+                        theme.accentHover
+                      )}
+                    >
+                      View in Google Drive
+                      <ExternalLink className="size-3.5" />
+                    </a>
+                  )}
                 </div>
               </div>
             )}

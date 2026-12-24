@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import type { CrmStudentApplication } from "@/features/crm-store/crm-types";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -11,6 +12,7 @@ import {
   FileCheck,
   FolderOpen,
   GraduationCap,
+  Loader2,
   Paperclip,
   Save,
   Send,
@@ -18,15 +20,25 @@ import {
   Trash2,
   Upload,
   User,
+  X,
 } from "lucide-react";
 import { PARTNER_UNIVERSITIES } from "@/features/vendor-portal/mock-vendor-data";
 import { useVendorPortal } from "@/features/vendor-portal/vendor-store";
+import { uploadCrmFile } from "@/lib/supabase/upload-file";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 
 interface SlotFileMap {
   [slotKey: string]:
-    | { fileName: string; sizeLabel: string; previewUrl?: string }
+    | {
+        fileName: string;
+        sizeLabel: string;
+        previewUrl?: string;
+        storageKey?: string;
+        sha256Hash?: string;
+        driveFileId?: string | null;
+        driveWebUrl?: string | null;
+      }
     | undefined;
 }
 
@@ -58,83 +70,251 @@ const SUPPORTING_DOC_SLOTS = [
   },
 ] as const;
 
+interface UrlPrefill {
+  uni?: string;
+  level?: string;
+  course?: string;
+  intake?: string;
+}
+
+function cleanDraftField(val?: string | null): string {
+  if (!val || val === "—" || val === "PENDING") return "";
+  return val;
+}
+
 export function VendorNewApplicationPortal() {
+  const { applications } = useVendorPortal();
+  const [queryState, setQueryState] = useState<{
+    draftId: string | null;
+    prefill: UrlPrefill;
+  }>({ draftId: null, prefill: {} });
+
+  useEffect(() => {
+    const id = window.setTimeout(() => {
+      const params = new URLSearchParams(window.location.search);
+      const qDraftId = params.get("draftId");
+      const uni = params.get("universityId") ?? params.get("uni") ?? undefined;
+      const level = params.get("level") ?? undefined;
+      const course = params.get("course") ?? undefined;
+      const intake = params.get("intake") ?? undefined;
+      setQueryState({
+        draftId: qDraftId,
+        prefill: { uni, level, course, intake },
+      });
+    }, 0);
+    return () => window.clearTimeout(id);
+  }, []);
+
+  const editingDraft = queryState.draftId
+    ? applications.find(
+        (a) => a.id === queryState.draftId && a.status === "Draft"
+      )
+    : undefined;
+  const prefillKey = queryState.prefill.uni
+    ? `prefill-${queryState.prefill.uni}-${queryState.prefill.course ?? ""}`
+    : "new";
+
+  return (
+    <VendorNewApplicationForm
+      key={editingDraft?.id ?? prefillKey}
+      editingDraft={editingDraft}
+      prefill={queryState.prefill}
+    />
+  );
+}
+
+function VendorNewApplicationForm({
+  editingDraft,
+  prefill,
+}: {
+  editingDraft?: CrmStudentApplication;
+  prefill: UrlPrefill;
+}) {
   const router = useRouter();
-  const { addApplication } = useVendorPortal();
+  const {
+    submitApplicationAsync,
+    updateDraftApplicationAsync,
+    deleteDraftApplicationAsync,
+  } = useVendorPortal();
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isDeletingDraft, setIsDeletingDraft] = useState(false);
+  const [confirmDeleteDraft, setConfirmDeleteDraft] = useState(false);
+
+  const initialUniId = editingDraft
+    ? (
+        PARTNER_UNIVERSITIES.find(
+          (u) =>
+            u.id === editingDraft.universityId ||
+            u.name === editingDraft.universityName
+        ) ?? PARTNER_UNIVERSITIES[0]
+      ).id
+    : prefill.uni ?? "";
 
   // Applying Agent
-  const [applyingAgentName, setApplyingAgentName] = useState("");
+  const [applyingAgentName, setApplyingAgentName] = useState(() =>
+    cleanDraftField(editingDraft?.applyingAgentName)
+  );
 
   // 1. Student Details
-  const [firstName, setFirstName] = useState("");
-  const [lastName, setLastName] = useState("");
-  const [passportNumber, setPassportNumber] = useState("");
-  const [dateOfBirth, setDateOfBirth] = useState("");
-  const [gender, setGender] = useState("Male");
-  const [nationality, setNationality] = useState("");
-  const [studentEmail, setStudentEmail] = useState("");
-  const [primaryContactNo, setPrimaryContactNo] = useState("");
-  const [secondaryContactNo, setSecondaryContactNo] = useState("");
-  const [permanentAddress, setPermanentAddress] = useState("");
+  const [firstName, setFirstName] = useState(() =>
+    editingDraft?.firstName === "Draft Student"
+      ? ""
+      : cleanDraftField(editingDraft?.firstName)
+  );
+  const [lastName, setLastName] = useState(() =>
+    editingDraft?.lastName === "Entry"
+      ? ""
+      : cleanDraftField(editingDraft?.lastName)
+  );
+  const [passportNumber, setPassportNumber] = useState(() =>
+    cleanDraftField(editingDraft?.passportNumber)
+  );
+  const [dateOfBirth, setDateOfBirth] = useState(() =>
+    cleanDraftField(editingDraft?.dateOfBirth)
+  );
+  const [gender, setGender] = useState(() => editingDraft?.gender || "Male");
+  const [nationality, setNationality] = useState(() =>
+    cleanDraftField(editingDraft?.nationality)
+  );
+  const [studentEmail, setStudentEmail] = useState(() =>
+    cleanDraftField(editingDraft?.studentEmail)
+  );
+  const [primaryContactNo, setPrimaryContactNo] = useState(() =>
+    cleanDraftField(editingDraft?.primaryContactNo)
+  );
+  const [secondaryContactNo, setSecondaryContactNo] = useState(() =>
+    cleanDraftField(editingDraft?.secondaryContactNo)
+  );
+  const [permanentAddress, setPermanentAddress] = useState(() =>
+    cleanDraftField(editingDraft?.permanentAddress)
+  );
 
   // 2. Academic Background
-  const [highestQualification, setHighestQualification] = useState("");
-  const [institutionName, setInstitutionName] = useState("");
-  const [fieldMajor, setFieldMajor] = useState("");
-  const [yearOfPassing, setYearOfPassing] = useState("");
-  const [marksScore, setMarksScore] = useState("");
+  const [highestQualification, setHighestQualification] = useState(() =>
+    cleanDraftField(editingDraft?.highestQualification)
+  );
+  const [institutionName, setInstitutionName] = useState(() =>
+    cleanDraftField(editingDraft?.institutionName)
+  );
+  const [fieldMajor, setFieldMajor] = useState(() =>
+    cleanDraftField(editingDraft?.fieldMajor)
+  );
+  const [yearOfPassing, setYearOfPassing] = useState(() =>
+    cleanDraftField(editingDraft?.yearOfPassing)
+  );
+  const [marksScore, setMarksScore] = useState(() =>
+    cleanDraftField(editingDraft?.marksScore)
+  );
   const [englishTestType, setEnglishTestType] = useState<
     "IELTS" | "TOEFL" | "PTE" | "Duolingo" | "MOI" | "Not Taken Yet" | ""
-  >("");
-  const [englishTestScore, setEnglishTestScore] = useState("");
+  >(
+    () =>
+      (editingDraft?.englishTestType as
+        | "IELTS"
+        | "TOEFL"
+        | "PTE"
+        | "Duolingo"
+        | "MOI"
+        | "Not Taken Yet"
+        | "") || ""
+  );
+  const [englishTestScore, setEnglishTestScore] = useState(() =>
+    cleanDraftField(editingDraft?.englishTestScore)
+  );
   const [ieltsVariant, setIeltsVariant] = useState<
     "Academic" | "UKVI" | "General Training"
-  >("Academic");
-  const [ieltsOverall, setIeltsOverall] = useState("");
-  const [ieltsListening, setIeltsListening] = useState("");
-  const [ieltsReading, setIeltsReading] = useState("");
-  const [ieltsWriting, setIeltsWriting] = useState("");
-  const [ieltsSpeaking, setIeltsSpeaking] = useState("");
-  const [ieltsTrfNumber, setIeltsTrfNumber] = useState("");
-  const [ieltsTestDate, setIeltsTestDate] = useState("");
-  const [academicNotes, setAcademicNotes] = useState("");
+  >(() => editingDraft?.ieltsDetails?.testVariant || "Academic");
+  const [ieltsOverall, setIeltsOverall] = useState(
+    () => editingDraft?.ieltsDetails?.overallBand || ""
+  );
+  const [ieltsListening, setIeltsListening] = useState(
+    () => editingDraft?.ieltsDetails?.listening || ""
+  );
+  const [ieltsReading, setIeltsReading] = useState(
+    () => editingDraft?.ieltsDetails?.reading || ""
+  );
+  const [ieltsWriting, setIeltsWriting] = useState(
+    () => editingDraft?.ieltsDetails?.writing || ""
+  );
+  const [ieltsSpeaking, setIeltsSpeaking] = useState(
+    () => editingDraft?.ieltsDetails?.speaking || ""
+  );
+  const [ieltsTrfNumber, setIeltsTrfNumber] = useState(
+    () => editingDraft?.ieltsDetails?.trfNumber || ""
+  );
+  const [ieltsTestDate, setIeltsTestDate] = useState(
+    () => editingDraft?.ieltsDetails?.testDate || ""
+  );
+  const [academicNotes, setAcademicNotes] = useState(() =>
+    cleanDraftField(editingDraft?.academicNotes)
+  );
 
-  // 3. University &amp; Course
-  const [universityId, setUniversityId] = useState("");
-  const [studyLevel, setStudyLevel] = useState("");
-  const [catalogCourse, setCatalogCourse] = useState("");
-  const [customCourseTitle, setCustomCourseTitle] = useState("");
-  const [targetIntake, setTargetIntake] = useState("");
-  const [specialRequests, setSpecialRequests] = useState("");
-  const [referenceLink, setReferenceLink] = useState("");
+  // 3. University & Course
+  const [universityId, setUniversityId] = useState(initialUniId);
+  const [studyLevel, setStudyLevel] = useState(
+    () => editingDraft?.studyLevel || prefill.level || ""
+  );
+  const [catalogCourse, setCatalogCourse] = useState(
+    () => editingDraft?.programName || prefill.course || ""
+  );
+  const [customCourseTitle, setCustomCourseTitle] = useState(
+    () => editingDraft?.programName || prefill.course || ""
+  );
+  const [targetIntake, setTargetIntake] = useState(
+    () => editingDraft?.targetIntake || prefill.intake || ""
+  );
+  const [specialRequests, setSpecialRequests] = useState(() =>
+    cleanDraftField(editingDraft?.specialRequests)
+  );
+  const [referenceLink, setReferenceLink] = useState(() =>
+    cleanDraftField(editingDraft?.referenceLink)
+  );
 
   // 4. Upload Documents
-  const [slotFiles, setSlotFiles] = useState<SlotFileMap>({});
+  const [slotFiles, setSlotFiles] = useState<SlotFileMap>(() => {
+    const map: SlotFileMap = {};
+    for (const doc of editingDraft?.documents ?? []) {
+      if (doc.slotKey !== "other") {
+        map[doc.slotKey] = {
+          fileName: doc.fileName,
+          sizeLabel: doc.sizeLabel,
+          previewUrl: doc.previewUrl,
+          storageKey: doc.storageKey,
+          sha256Hash: doc.sha256Hash,
+        };
+      }
+    }
+    return map;
+  });
   const [extraSupportingDocs, setExtraSupportingDocs] = useState<
-    Array<{ id: string; fileName: string; sizeLabel: string; previewUrl?: string }>
-  >([]);
+    Array<{
+      id: string;
+      fileName: string;
+      sizeLabel: string;
+      previewUrl?: string;
+      storageKey?: string;
+      sha256Hash?: string;
+      driveFileId?: string | null;
+      driveWebUrl?: string | null;
+    }>
+  >(() =>
+    (editingDraft?.documents ?? [])
+      .filter((doc) => doc.slotKey === "other")
+      .map((doc) => ({
+        id: doc.id,
+        fileName: doc.fileName,
+        sizeLabel: doc.sizeLabel,
+        previewUrl: doc.previewUrl,
+        storageKey: doc.storageKey,
+        sha256Hash: doc.sha256Hash,
+      }))
+  );
 
+  const [uploadingSlots, setUploadingSlots] = useState<Record<string, boolean>>({});
+  const [isUploadingExtra, setIsUploadingExtra] = useState(false);
+  const [uploadError, setUploadError] = useState<string | null>(null);
   const [aiMessage, setAiMessage] = useState<string | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
-
-  // Read optional pre-fill query params safely on client
-  useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    const uni = params.get("universityId") ?? params.get("uni");
-    const level = params.get("level");
-    const course = params.get("course");
-    const intake = params.get("intake");
-    if (uni) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      setUniversityId(uni);
-      if (level) setStudyLevel(level);
-      if (course) {
-        setCatalogCourse(course);
-        setCustomCourseTitle(course);
-      }
-      if (intake) setTargetIntake(intake);
-    }
-  }, []);
 
   const selectedUniversity = PARTNER_UNIVERSITIES.find(
     (u) => u.id === universityId
@@ -153,61 +333,93 @@ export function VendorNewApplicationPortal() {
     setTargetIntake("");
   }
 
-  function handlePassportAiScan(e: React.ChangeEvent<HTMLInputElement>) {
+  async function handlePassportAiScan(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     if (!file) return;
-
-    const previewUrl = URL.createObjectURL(file);
-    const sizeMb = Math.max(0.1, file.size / (1024 * 1024)).toFixed(1);
-    setFirstName("Rohan");
-    setLastName("Verma");
-    setPassportNumber("P8492014");
-    setDateOfBirth("2002-08-14");
-    setGender("Male");
-    setNationality("India");
-    setPermanentAddress("14 Indiranagar, Bengaluru, Karnataka, India");
-    setSlotFiles((prev) => ({
-      ...prev,
-      passport: { fileName: file.name, sizeLabel: `${sizeMb} MB`, previewUrl },
-    }));
-    setAiMessage(
-      `Extracted details from ${file.name} and auto-attached to Passport Copy.`
-    );
     e.target.value = "";
+    setUploadError(null);
+    setUploadingSlots((prev) => ({ ...prev, passport: true }));
+    try {
+      const uploaded = await uploadCrmFile(file, "application-docs");
+      if (!uploaded.ok) {
+        setUploadError(uploaded.error || "Failed to upload passport copy.");
+        return;
+      }
+      setFirstName("Rohan");
+      setLastName("Verma");
+      setPassportNumber("P8492014");
+      setDateOfBirth("2002-08-14");
+      setGender("Male");
+      setNationality("India");
+      setPermanentAddress("14 Indiranagar, Bengaluru, Karnataka, India");
+      setSlotFiles((prev) => ({
+        ...prev,
+        passport: uploaded,
+      }));
+      setAiMessage(
+        `Extracted details from ${file.name} and uploaded to Passport Copy.`
+      );
+    } finally {
+      setUploadingSlots((prev) => ({ ...prev, passport: false }));
+    }
   }
 
-  function handleSlotFileChange(
+  async function handleSlotFileChange(
     slotKey: string,
     e: React.ChangeEvent<HTMLInputElement>
   ) {
     const file = e.target.files?.[0];
     if (!file) return;
-    const previewUrl = URL.createObjectURL(file);
-    const sizeLabel =
-      file.size >= 1024 * 1024
-        ? `${(file.size / (1024 * 1024)).toFixed(1)} MB`
-        : `${Math.max(12, Math.round(file.size / 1024))} KB`;
-    setSlotFiles((prev) => ({
-      ...prev,
-      [slotKey]: { fileName: file.name, sizeLabel, previewUrl },
-    }));
     e.target.value = "";
+    setUploadError(null);
+    setUploadingSlots((prev) => ({ ...prev, [slotKey]: true }));
+    try {
+      const uploaded = await uploadCrmFile(file, "application-docs");
+      if (!uploaded.ok) {
+        setUploadError(uploaded.error || `Failed to upload ${file.name}.`);
+        return;
+      }
+      setSlotFiles((prev) => ({
+        ...prev,
+        [slotKey]: uploaded,
+      }));
+    } finally {
+      setUploadingSlots((prev) => ({ ...prev, [slotKey]: false }));
+    }
   }
 
-  function handleExtraMultiUpload(e: React.ChangeEvent<HTMLInputElement>) {
+  function clearSlotFile(slotKey: string) {
+    setSlotFiles((prev) => {
+      const copy = { ...prev };
+      delete copy[slotKey];
+      return copy;
+    });
+  }
+
+  async function handleExtraMultiUpload(e: React.ChangeEvent<HTMLInputElement>) {
     const files = Array.from(e.target.files ?? []);
-    if (files.length === 0) return;
-    const additions = files.map((file, idx) => ({
-      id: `extra-${Date.now()}-${idx}`,
-      fileName: file.name,
-      previewUrl: URL.createObjectURL(file),
-      sizeLabel:
-        file.size >= 1024 * 1024
-          ? `${(file.size / (1024 * 1024)).toFixed(1)} MB`
-          : `${Math.max(15, Math.round(file.size / 1024))} KB`,
-    }));
-    setExtraSupportingDocs((prev) => [...prev, ...additions]);
     e.target.value = "";
+    if (files.length === 0) return;
+    setUploadError(null);
+    setIsUploadingExtra(true);
+    try {
+      const results = await Promise.all(
+        files.map(async (file, idx) => ({
+          id: `extra-${Date.now()}-${idx}`,
+          ...(await uploadCrmFile(file, "application-docs")),
+        }))
+      );
+      const failed = results.find((r) => !r.ok);
+      if (failed) {
+        setUploadError(failed.error || `Failed to upload ${failed.fileName}.`);
+      }
+      const succeeded = results.filter((r) => r.ok);
+      if (succeeded.length > 0) {
+        setExtraSupportingDocs((prev) => [...prev, ...succeeded]);
+      }
+    } finally {
+      setIsUploadingExtra(false);
+    }
   }
 
   function collectDocuments() {
@@ -217,6 +429,10 @@ export function VendorNewApplicationPortal() {
       fileName: string;
       sizeLabel: string;
       previewUrl?: string;
+      storageKey?: string;
+      sha256Hash?: string;
+      driveFileId?: string | null;
+      driveWebUrl?: string | null;
     }> = [];
 
     if (slotFiles.passport) {
@@ -246,12 +462,22 @@ export function VendorNewApplicationPortal() {
         fileName: extra.fileName,
         sizeLabel: extra.sizeLabel,
         previewUrl: extra.previewUrl,
+        storageKey: extra.storageKey,
+        sha256Hash: extra.sha256Hash,
+        driveFileId: extra.driveFileId,
+        driveWebUrl: extra.driveWebUrl,
       });
     }
     return list;
   }
 
-  function handleSave(mode: "Draft" | "Submit") {
+  async function handleSave(mode: "Draft" | "Submit") {
+    if (isSubmitting) return;
+    if (Object.values(uploadingSlots).some(Boolean) || isUploadingExtra) {
+      setFormError("Please wait for document uploads to finish before saving.");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      return;
+    }
     setFormError(null);
 
     if (mode === "Submit") {
@@ -322,8 +548,10 @@ export function VendorNewApplicationPortal() {
           ? `${englishTestType}${englishTestScore.trim() ? ` ${englishTestScore.trim()}` : ""}`
           : englishTestScore.trim() || undefined;
 
-    addApplication({
-      status: mode === "Draft" ? "Draft" : "Pending Verification",
+    const payload = {
+      status: (mode === "Draft" ? "Draft" : "Pending Verification") as
+        | "Draft"
+        | "Pending Verification",
       applyingAgentName: applyingAgentName.trim() || undefined,
       firstName: firstName.trim() || "Draft Student",
       lastName: lastName.trim() || "Entry",
@@ -366,9 +594,24 @@ export function VendorNewApplicationPortal() {
       specialRequests: specialRequests.trim() || undefined,
       referenceLink: referenceLink.trim() || undefined,
       documents: collectDocuments(),
-    });
+    };
 
-    router.push("/vendor/applications");
+    setIsSubmitting(true);
+    try {
+      const result = editingDraft
+        ? await updateDraftApplicationAsync(editingDraft.id, payload)
+        : await submitApplicationAsync(payload);
+
+      if (!result.ok) {
+        setFormError(result.error || "Failed to save application. Please retry.");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        return;
+      }
+
+      router.push("/vendor/applications");
+    } finally {
+      setIsSubmitting(false);
+    }
   }
 
   return (
@@ -385,30 +628,76 @@ export function VendorNewApplicationPortal() {
           </Link>
           <div>
             <h1 className="text-sm font-bold text-[#0F172A]">
-              New Student Application
+              {editingDraft
+                ? `Edit Draft · ${editingDraft.appRef}`
+                : "New Student Application"}
             </h1>
             <p className="text-[11px] text-[#475569]">
-              Fill student details, choose course, and upload documents
+              {editingDraft
+                ? "Draft stays private in your Partner Console until submitted."
+                : "Fill student details, choose course, and upload documents"}
             </p>
           </div>
         </div>
 
         <div className="flex items-center gap-2">
+          {editingDraft && (
+            confirmDeleteDraft ? (
+              <div className="inline-flex items-center gap-1 rounded-lg border border-[#FECACA] bg-[#FEF2F2] px-2 py-1">
+                <button
+                  type="button"
+                  disabled={isDeletingDraft}
+                  onClick={async () => {
+                    setIsDeletingDraft(true);
+                    const res = await deleteDraftApplicationAsync(editingDraft.id);
+                    setIsDeletingDraft(false);
+                    if (res.ok) {
+                      router.push("/vendor/applications");
+                    } else {
+                      setFormError(res.error || "Could not delete draft.");
+                    }
+                  }}
+                  className="rounded bg-[#DC2626] px-2 py-0.5 text-[11px] font-semibold text-white hover:bg-[#B91C1C] cursor-pointer"
+                >
+                  {isDeletingDraft ? "Deleting..." : "Confirm Delete"}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setConfirmDeleteDraft(false)}
+                  className="rounded px-1.5 py-0.5 text-[11px] text-[#475569] hover:bg-white cursor-pointer"
+                >
+                  Cancel
+                </button>
+              </div>
+            ) : (
+              <button
+                type="button"
+                disabled={isSubmitting}
+                onClick={() => setConfirmDeleteDraft(true)}
+                className="inline-flex h-8 items-center rounded-lg border border-[#FECACA] bg-white px-3 text-xs font-medium text-[#DC2626] hover:bg-[#FEF2F2] disabled:opacity-60 cursor-pointer"
+              >
+                <Trash2 className="mr-1.5 size-3.5" />
+                Delete Draft
+              </button>
+            )
+          )}
           <button
             type="button"
-            onClick={() => handleSave("Draft")}
-            className="inline-flex h-8 items-center rounded-lg border border-[#E5E7EB] bg-white px-3 text-xs font-medium text-[#334155] hover:bg-[#F8FAFC] cursor-pointer"
+            disabled={isSubmitting}
+            onClick={() => void handleSave("Draft")}
+            className="inline-flex h-8 items-center rounded-lg border border-[#E5E7EB] bg-white px-3 text-xs font-medium text-[#334155] hover:bg-[#F8FAFC] disabled:opacity-60 cursor-pointer"
           >
             <Save className="mr-1.5 size-3.5" />
-            Save Draft
+            {isSubmitting ? "Saving..." : editingDraft ? "Update Draft" : "Save Draft"}
           </button>
           <button
             type="button"
-            onClick={() => handleSave("Submit")}
-            className="inline-flex h-8 items-center rounded-lg bg-[#1A73E8] px-4 text-xs font-semibold text-white hover:bg-[#1557B0] shadow-xs cursor-pointer"
+            disabled={isSubmitting}
+            onClick={() => void handleSave("Submit")}
+            className="inline-flex h-8 items-center rounded-lg bg-[#1A73E8] px-4 text-xs font-semibold text-white hover:bg-[#1557B0] disabled:opacity-60 shadow-xs cursor-pointer"
           >
             <Send className="mr-1.5 size-3.5" />
-            Submit Application
+            {isSubmitting ? "Submitting..." : "Submit Application"}
           </button>
         </div>
       </div>
@@ -1024,6 +1313,12 @@ export function VendorNewApplicationPortal() {
         </div>
 
         <div className="p-5 space-y-5">
+          {uploadError && (
+            <div className="rounded-lg border border-[#FECACA] bg-[#FEF2F2] px-3.5 py-2.5 text-xs font-medium text-[#B91C1C]">
+              {uploadError}
+            </div>
+          )}
+
           {/* Active Requirements Checklist */}
           <div className="rounded-xl border border-[#E5E7EB] bg-[#F8FAFC] p-3.5 flex flex-wrap items-center justify-between gap-2">
             <div className="space-y-2">
@@ -1076,54 +1371,104 @@ export function VendorNewApplicationPortal() {
               1. Identification Documents
             </p>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <div className="space-y-1">
-                <label className="block text-[13px] font-medium text-[#1E293B]">
-                  Passport Copy *
-                </label>
-                <div className="flex h-9 items-center gap-2 rounded-md border border-[#E5E7EB] bg-[#F8FAFC] px-2.5 text-xs">
-                  <label className="cursor-pointer rounded border border-[#D1D5DB] bg-[#F3F4F6] px-2 py-0.5 text-[11px] font-medium text-[#111111] hover:bg-[#E5E7EB]">
-                    Choose File
-                    <input
-                      type="file"
-                      accept=".pdf,.jpg,.jpeg,.png"
-                      onChange={(e) => handleSlotFileChange("passport", e)}
-                      className="sr-only"
-                    />
-                  </label>
-                  <span className="truncate text-[#475569]">
-                    {slotFiles.passport?.fileName ?? "No file chosen"}
-                  </span>
-                </div>
-                <p className="text-[10px] text-[#475569]">
-                  Clear scanned copy of student&apos;s passport (Auto-attached if AI scan was used).
-                </p>
-              </div>
-
-              <div className="space-y-1">
-                <label className="flex items-center gap-1.5 text-[13px] font-medium text-[#1E293B]">
-                  National ID / Aadhaar Card
-                  <span className="rounded border border-[#E5E7EB] px-1.5 py-0 text-[9px] text-[#475569]">
-                    OPTIONAL
-                  </span>
-                </label>
-                <div className="flex h-9 items-center gap-2 rounded-md border border-[#E5E7EB] bg-[#F8FAFC] px-2.5 text-xs">
-                  <label className="cursor-pointer rounded border border-[#D1D5DB] bg-[#F3F4F6] px-2 py-0.5 text-[11px] font-medium text-[#111111] hover:bg-[#E5E7EB]">
-                    Choose File
-                    <input
-                      type="file"
-                      accept=".pdf,.jpg,.jpeg,.png"
-                      onChange={(e) => handleSlotFileChange("aadhaar", e)}
-                      className="sr-only"
-                    />
-                  </label>
-                  <span className="truncate text-[#475569]">
-                    {slotFiles.aadhaar?.fileName ?? "No file chosen"}
-                  </span>
-                </div>
-                <p className="text-[10px] text-[#475569]">
-                  Aadhaar Card front and back scanned copy (Optional supporting identification).
-                </p>
-              </div>
+              {(
+                [
+                  {
+                    key: "passport",
+                    title: "Passport Copy *",
+                    optional: false,
+                    hint: "Clear scanned copy of student's passport (Auto-attached if AI scan was used).",
+                  },
+                  {
+                    key: "aadhaar",
+                    title: "National ID / Aadhaar Card",
+                    optional: true,
+                    hint: "Aadhaar Card front and back scanned copy (Optional supporting identification).",
+                  },
+                ] as const
+              ).map((item) => {
+                const fileMeta = slotFiles[item.key];
+                const isBusy = Boolean(uploadingSlots[item.key]);
+                return (
+                  <div key={item.key} className="space-y-1.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <label className="flex items-center gap-1.5 text-[13px] font-medium text-[#1E293B]">
+                        {item.title}
+                        {item.optional && (
+                          <span className="rounded border border-[#E5E7EB] px-1.5 py-0 text-[9px] text-[#475569]">
+                            OPTIONAL
+                          </span>
+                        )}
+                      </label>
+                      {isBusy ? (
+                        <span className="inline-flex items-center gap-1 rounded-full bg-[#FEF3C7] px-2 py-0.5 text-[10px] font-semibold text-[#92400E]">
+                          <Loader2 className="size-3 animate-spin" />
+                          Uploading...
+                        </span>
+                      ) : fileMeta ? (
+                        <span className="inline-flex items-center gap-1 rounded-full bg-[#DCFCE7] px-2 py-0.5 text-[10px] font-semibold text-[#15803D]">
+                          <CheckCircle2 className="size-3" />
+                          Uploaded
+                        </span>
+                      ) : null}
+                    </div>
+                    <div
+                      className={
+                        fileMeta
+                          ? "flex min-h-9 items-center justify-between gap-2 rounded-md border border-[#86EFAC] bg-[#F0FDF4] px-2.5 py-1.5 text-xs"
+                          : "flex min-h-9 items-center gap-2 rounded-md border border-[#E5E7EB] bg-[#F8FAFC] px-2.5 py-1.5 text-xs"
+                      }
+                    >
+                      <div className="flex min-w-0 items-center gap-2">
+                        <label className="shrink-0 cursor-pointer rounded border border-[#D1D5DB] bg-white px-2 py-0.5 text-[11px] font-medium text-[#111111] hover:bg-[#E5E7EB]">
+                          {isBusy ? "Uploading..." : fileMeta ? "Replace" : "Choose File"}
+                          <input
+                            type="file"
+                            disabled={isBusy}
+                            accept=".pdf,.jpg,.jpeg,.png"
+                            onChange={(e) => void handleSlotFileChange(item.key, e)}
+                            className="sr-only"
+                          />
+                        </label>
+                        <span
+                          className={
+                            fileMeta
+                              ? "truncate font-medium text-[#14532D]"
+                              : "truncate text-[#475569]"
+                          }
+                        >
+                          {fileMeta
+                            ? `${fileMeta.fileName} (${fileMeta.sizeLabel})`
+                            : "No file chosen"}
+                        </span>
+                      </div>
+                      {fileMeta && (
+                        <div className="flex shrink-0 items-center gap-1.5">
+                          {fileMeta.previewUrl && (
+                            <a
+                              href={fileMeta.previewUrl}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="text-[11px] font-semibold text-[#15803D] hover:underline"
+                            >
+                              View
+                            </a>
+                          )}
+                          <button
+                            type="button"
+                            onClick={() => clearSlotFile(item.key)}
+                            aria-label={`Remove ${item.title}`}
+                            className="rounded p-0.5 text-[#64748B] hover:bg-white hover:text-[#DC2626] cursor-pointer"
+                          >
+                            <X className="size-3.5" />
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                    <p className="text-[10px] text-[#475569]">{item.hint}</p>
+                  </div>
+                );
+              })}
             </div>
           </div>
 
@@ -1144,24 +1489,66 @@ export function VendorNewApplicationPortal() {
                   ? "Upload official IELTS Test Report Form (TRF) PDF or scan."
                   : slot.hint;
 
+                const fileMeta = slotFiles[slot.key];
+                const isBusy = Boolean(uploadingSlots[slot.key]);
                 return (
-                  <div key={slot.key} className="space-y-1">
-                    <label className="block text-[13px] font-medium text-[#1E293B]">
-                      {labelText}
-                    </label>
-                    <div className="flex h-9 items-center gap-2 rounded-md border border-[#E5E7EB] bg-[#F8FAFC] px-2.5 text-xs">
-                      <label className="shrink-0 cursor-pointer rounded border border-[#D1D5DB] bg-[#F3F4F6] px-2 py-0.5 text-[11px] font-medium text-[#111111] hover:bg-[#E5E7EB]">
-                        Choose File
-                        <input
-                          type="file"
-                          accept=".pdf,.jpg,.jpeg,.png"
-                          onChange={(e) => handleSlotFileChange(slot.key, e)}
-                          className="sr-only"
-                        />
+                  <div key={slot.key} className="space-y-1.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <label className="block truncate text-[13px] font-medium text-[#1E293B]">
+                        {labelText}
                       </label>
-                      <span className="truncate text-[#475569]">
-                        {slotFiles[slot.key]?.fileName ?? "No file chosen"}
-                      </span>
+                      {isBusy ? (
+                        <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#FEF3C7] px-2 py-0.5 text-[10px] font-semibold text-[#92400E]">
+                          <Loader2 className="size-3 animate-spin" />
+                          Uploading...
+                        </span>
+                      ) : fileMeta ? (
+                        <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#DCFCE7] px-2 py-0.5 text-[10px] font-semibold text-[#15803D]">
+                          <CheckCircle2 className="size-3" />
+                          Uploaded
+                        </span>
+                      ) : null}
+                    </div>
+                    <div
+                      className={
+                        fileMeta
+                          ? "flex min-h-9 items-center justify-between gap-2 rounded-md border border-[#86EFAC] bg-[#F0FDF4] px-2.5 py-1.5 text-xs"
+                          : "flex min-h-9 items-center gap-2 rounded-md border border-[#E5E7EB] bg-[#F8FAFC] px-2.5 py-1.5 text-xs"
+                      }
+                    >
+                      <div className="flex min-w-0 items-center gap-2">
+                        <label className="shrink-0 cursor-pointer rounded border border-[#D1D5DB] bg-white px-2 py-0.5 text-[11px] font-medium text-[#111111] hover:bg-[#E5E7EB]">
+                          {isBusy ? "Uploading..." : fileMeta ? "Replace" : "Choose File"}
+                          <input
+                            type="file"
+                            disabled={isBusy}
+                            accept=".pdf,.jpg,.jpeg,.png"
+                            onChange={(e) => void handleSlotFileChange(slot.key, e)}
+                            className="sr-only"
+                          />
+                        </label>
+                        <span
+                          className={
+                            fileMeta
+                              ? "truncate font-medium text-[#14532D]"
+                              : "truncate text-[#475569]"
+                          }
+                        >
+                          {fileMeta
+                            ? `${fileMeta.fileName} (${fileMeta.sizeLabel})`
+                            : "No file chosen"}
+                        </span>
+                      </div>
+                      {fileMeta && (
+                        <button
+                          type="button"
+                          onClick={() => clearSlotFile(slot.key)}
+                          aria-label={`Remove ${labelText}`}
+                          className="shrink-0 rounded p-0.5 text-[#64748B] hover:bg-white hover:text-[#DC2626] cursor-pointer"
+                        >
+                          <X className="size-3.5" />
+                        </button>
+                      )}
                     </div>
                     <p className="text-[10px] text-[#475569]">{hintText}</p>
                   </div>
@@ -1198,27 +1585,52 @@ export function VendorNewApplicationPortal() {
               />
             </label>
 
+            {isUploadingExtra && (
+              <div className="flex items-center gap-2 rounded-md border border-[#FDE68A] bg-[#FFFBEB] px-3 py-2 text-xs font-medium text-[#92400E]">
+                <Loader2 className="size-3.5 animate-spin" />
+                Uploading supporting document(s)...
+              </div>
+            )}
+
             {extraSupportingDocs.length > 0 && (
-              <div className="divide-y divide-[#F3F4F6] rounded-md border border-[#E5E7EB]">
+              <div className="divide-y divide-[#DCFCE7] rounded-md border border-[#86EFAC] bg-[#F0FDF4]">
                 {extraSupportingDocs.map((doc) => (
                   <div
                     key={doc.id}
-                    className="flex items-center justify-between px-3 py-2 text-xs"
+                    className="flex items-center justify-between gap-2 px-3 py-2 text-xs"
                   >
-                    <span className="font-mono text-[#111111]">
-                      {doc.fileName} ({doc.sizeLabel})
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setExtraSupportingDocs((prev) =>
-                          prev.filter((d) => d.id !== doc.id)
-                        )
-                      }
-                      className="text-[#DC2626] hover:underline cursor-pointer"
-                    >
-                      <Trash2 className="size-3.5" />
-                    </button>
+                    <div className="flex min-w-0 items-center gap-2">
+                      <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#DCFCE7] px-2 py-0.5 text-[10px] font-semibold text-[#15803D]">
+                        <CheckCircle2 className="size-3" />
+                        Uploaded
+                      </span>
+                      <span className="truncate font-medium text-[#14532D]">
+                        {doc.fileName} ({doc.sizeLabel})
+                      </span>
+                    </div>
+                    <div className="flex shrink-0 items-center gap-2">
+                      {doc.previewUrl && (
+                        <a
+                          href={doc.previewUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="text-[11px] font-semibold text-[#15803D] hover:underline"
+                        >
+                          View
+                        </a>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setExtraSupportingDocs((prev) =>
+                            prev.filter((d) => d.id !== doc.id)
+                          )
+                        }
+                        className="text-[#DC2626] hover:underline cursor-pointer"
+                      >
+                        <Trash2 className="size-3.5" />
+                      </button>
+                    </div>
                   </div>
                 ))}
               </div>
@@ -1248,19 +1660,21 @@ export function VendorNewApplicationPortal() {
       <div className="flex flex-wrap items-center justify-end gap-2.5 pt-2">
         <button
           type="button"
-          onClick={() => handleSave("Draft")}
-          className="inline-flex h-9 items-center rounded-lg border border-[#E5E7EB] bg-white px-4 text-xs font-medium text-[#334155] hover:bg-[#F8FAFC] cursor-pointer"
+          disabled={isSubmitting}
+          onClick={() => void handleSave("Draft")}
+          className="inline-flex h-9 items-center rounded-lg border border-[#E5E7EB] bg-white px-4 text-xs font-medium text-[#334155] hover:bg-[#F8FAFC] disabled:opacity-60 cursor-pointer"
         >
           <Save className="mr-1.5 size-3.5" />
-          Save Draft
+          {isSubmitting ? "Saving..." : "Save Draft"}
         </button>
         <button
           type="button"
-          onClick={() => handleSave("Submit")}
-          className="inline-flex h-9 items-center rounded-lg bg-[#1A73E8] px-5 text-xs font-semibold text-white hover:bg-[#1557B0] shadow-xs cursor-pointer"
+          disabled={isSubmitting}
+          onClick={() => void handleSave("Submit")}
+          className="inline-flex h-9 items-center rounded-lg bg-[#1A73E8] px-5 text-xs font-semibold text-white hover:bg-[#1557B0] disabled:opacity-60 shadow-xs cursor-pointer"
         >
           <Send className="mr-1.5 size-3.5" />
-          Submit Application
+          {isSubmitting ? "Submitting..." : "Submit Application"}
         </button>
       </div>
     </div>

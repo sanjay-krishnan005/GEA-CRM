@@ -1,6 +1,8 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
+import { useRoleContext } from "@/features/authentication/role-context";
+import { formatChatTime } from "@/lib/utils/format";
 import { MessageSquare, Plus, Search, Send } from "lucide-react";
 import { useCrmStore } from "@/features/crm-store/crm-store";
 import { Button } from "@/components/ui/button";
@@ -14,11 +16,13 @@ import { Textarea } from "@/components/ui/textarea";
 import { cn } from "cn";
 
 export function MasterChatPortal() {
+  const { activeUser } = useRoleContext();
   const {
     partners,
     chatThreads,
     startChatThread,
     replyChatThread,
+    refreshChatThreads,
     markThreadRead,
   } = useCrmStore();
 
@@ -34,6 +38,13 @@ export function MasterChatPortal() {
   );
   const [subject, setSubject] = useState("");
   const [messageBody, setMessageBody] = useState("");
+
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      void refreshChatThreads();
+    }, 4000);
+    return () => window.clearInterval(timer);
+  }, [refreshChatThreads]);
 
   const filtered = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -52,7 +63,7 @@ export function MasterChatPortal() {
     e.preventDefault();
     if (!activeThread || !replyText.trim()) return;
     replyChatThread(activeThread.id, replyText, {
-      senderName: "Super Admin (Central)",
+      senderName: (activeUser.fullName || "Super Admin"),
       senderRole: "admin",
     });
     setReplyText("");
@@ -65,7 +76,7 @@ export function MasterChatPortal() {
       recipient,
       subject: subject.trim(),
       message: messageBody.trim(),
-      senderName: "Super Admin (Central)",
+      senderName: (activeUser.fullName || "Super Admin"),
       senderRole: "admin",
       linkToGchat: true,
     });
@@ -155,7 +166,7 @@ export function MasterChatPortal() {
 
             <div className="flex-1 overflow-y-auto p-5 space-y-3 bg-[#E5ECF4]/50">
               {activeThread.messages.map((m) => {
-                const isMasterSide = m.senderRole !== "vendor";
+                const isMasterSide = m.senderRole === "admin";
                 return (
                   <div
                     key={m.id}
@@ -168,7 +179,7 @@ export function MasterChatPortal() {
                   >
                     <div className="mb-1 flex items-center justify-between gap-4 text-[10px] opacity-80">
                       <span className="font-semibold">{m.senderName}</span>
-                      <span>{m.sentAt}</span>
+                      <span>{formatChatTime(m.sentAt)}</span>
                     </div>
                     <p className="whitespace-pre-wrap leading-relaxed">
                       {m.body}

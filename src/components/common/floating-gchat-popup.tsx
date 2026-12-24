@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -16,12 +16,13 @@ import {
   CONSOLE_THEMES,
   type ConsoleRoleKey,
 } from "@/components/layout/workspace-shell";
+import { formatChatTime } from "@/lib/utils/format";
 import { cn } from "cn";
 
 export function FloatingGchatPopup() {
   const pathname = usePathname();
   const { activeRole, activeUser } = useRoleContext();
-  const { chatThreads, vendorProfile, replyChatThread, markThreadRead } =
+  const { chatThreads, activePartner, vendorProfile, startChatThread, replyChatThread, refreshChatThreads, markThreadRead } =
     useCrmStore();
 
   const [open, setOpen] = useState(false);
@@ -72,29 +73,53 @@ export function FloatingGchatPopup() {
     pathname.startsWith("/vendor/messages") ||
     pathname.startsWith("/admin/chat");
 
-  if (
+  const isHiddenRoute =
     pathname.startsWith("/login") ||
     pathname.startsWith("/forgot-password") ||
-    isInlineChatRoute
-  ) {
+    isInlineChatRoute;
+
+  useEffect(() => {
+    if (!open || isHiddenRoute) return;
+    void refreshChatThreads();
+    const timer = window.setInterval(() => {
+      void refreshChatThreads();
+    }, 4000);
+    return () => window.clearInterval(timer);
+  }, [open, isHiddenRoute, refreshChatThreads]);
+
+  if (isHiddenRoute) {
     return null;
   }
 
   function senderMeta() {
-    if (activeRole === "master_admin") {
-      return { senderName: "Super Admin (Central)", senderRole: "admin" as const };
-    }
-    if (activeRole === "operation") {
-      return { senderName: "Central Operations", senderRole: "operation" as const };
-    }
-    if (activeRole === "university") {
+    if (roleKey === "master_admin") {
       return {
-        senderName: `${activeUser.organizationName ?? "University"} Admissions`,
+        senderName: activeUser.fullName || "Super Admin",
+        senderRole: "admin" as const,
+      };
+    }
+    if (roleKey === "operation") {
+      return {
+        senderName: activeUser.fullName || "Operations",
+        senderRole: "operation" as const,
+      };
+    }
+    if (roleKey === "university") {
+      return {
+        senderName:
+          activeUser.fullName ||
+          activeUser.organizationName ||
+          "Admissions",
         senderRole: "university" as const,
       };
     }
+    const partnerLabel = vendorProfile.vendorName || activePartner.name;
+    const vendorName =
+      partnerLabel && activeUser.fullName && partnerLabel !== activeUser.fullName
+        ? `${activeUser.fullName} · ${partnerLabel}`
+        : activeUser.fullName || partnerLabel || "Partner";
     return {
-      senderName: vendorProfile.vendorName,
+      senderName: vendorName,
       senderRole: "vendor" as const,
     };
   }
@@ -109,8 +134,23 @@ export function FloatingGchatPopup() {
 
   function handleSend(e: React.FormEvent) {
     e.preventDefault();
-    if (!activeThread || !draft.trim()) return;
-    replyChatThread(activeThread.id, draft, senderMeta());
+    const text = draft.trim();
+    if (!text) return;
+    const meta = senderMeta();
+    if (!activeThread) {
+      const created = startChatThread({
+        recipient: "GEA Central & Operations",
+        subject: "Quick CRM Chat",
+        message: text,
+        senderName: meta.senderName,
+        senderRole: meta.senderRole,
+        linkToGchat: true,
+      });
+      setSelectedId(created.id);
+      setDraft("");
+      return;
+    }
+    replyChatThread(activeThread.id, text, meta);
     setDraft("");
   }
 
@@ -210,9 +250,8 @@ export function FloatingGchatPopup() {
                 const isOwn =
                   (roleKey === "vendor" && m.senderRole === "vendor") ||
                   (roleKey === "university" && m.senderRole === "university") ||
-                  (roleKey !== "vendor" &&
-                    roleKey !== "university" &&
-                    (m.senderRole === "admin" || m.senderRole === "operation"));
+                  (roleKey === "master_admin" && m.senderRole === "admin") ||
+                  (roleKey === "operation" && m.senderRole === "operation");
 
                 return (
                   <div
@@ -231,7 +270,7 @@ export function FloatingGchatPopup() {
                       )}
                     >
                       <span className="font-semibold truncate">{m.senderName}</span>
-                      <span>{m.sentAt}</span>
+                      <span>{formatChatTime(m.sentAt)}</span>
                     </div>
                     <p className="mt-1 whitespace-pre-wrap leading-relaxed">
                       {m.body}

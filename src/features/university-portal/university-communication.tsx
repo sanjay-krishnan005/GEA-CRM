@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
+import { formatChatTime } from "@/lib/utils/format";
 import {
   CheckCircle2,
   Mail,
@@ -24,6 +25,7 @@ export function UniversityCommunicationPortal() {
     mailLogs,
     startChatThread,
     replyChatThread,
+    refreshChatThreads,
     markThreadRead,
     sendMailWithCopy,
   } = useCrmStore();
@@ -78,6 +80,14 @@ export function UniversityCommunicationPortal() {
   const [subject, setSubject] = useState("");
   const [body, setBody] = useState("");
   const [notice, setNotice] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (tab !== "chat") return;
+    const timer = window.setInterval(() => {
+      void refreshChatThreads();
+    }, 4000);
+    return () => window.clearInterval(timer);
+  }, [tab, refreshChatThreads]);
 
   const activeThread = useMemo(
     () =>
@@ -265,7 +275,7 @@ export function UniversityCommunicationPortal() {
                     >
                       <div className="mb-1 flex items-center justify-between gap-4 text-xs opacity-80">
                         <span className="font-semibold">{m.senderName}</span>
-                        <span>{m.sentAt}</span>
+                        <span>{formatChatTime(m.sentAt)}</span>
                       </div>
                       <p className="leading-relaxed">{m.body}</p>
                     </div>

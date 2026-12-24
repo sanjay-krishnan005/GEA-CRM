@@ -16,6 +16,7 @@ import {
   Send,
   UserCheck,
 } from "lucide-react";
+import { useRoleContext } from "@/features/authentication/role-context";
 import { useCrmStore } from "@/features/crm-store/crm-store";
 import type {
   CrmStudentApplication,
@@ -61,6 +62,7 @@ const WORKFLOW_STAGES: WorkflowStage[] = [
 ];
 
 export function MasterApplicationsPortal() {
+  const { activeUser } = useRoleContext();
   const {
     applications,
     partners,
@@ -84,6 +86,9 @@ export function MasterApplicationsPortal() {
   const filteredApps = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     return applications.filter((a) => {
+      if (a.status === "Draft") {
+        return false;
+      }
       if (partnerFilter !== "ALL" && a.partnerId !== partnerFilter) {
         return false;
       }
@@ -112,13 +117,15 @@ export function MasterApplicationsPortal() {
     e.preventDefault();
     if (!reminderApp) return;
     const isVendor = reminderTarget === "Vendor";
+    const partnerEmail =
+      partners.find((p) => p.id === reminderApp.partnerId)?.email ?? "";
     sendMailWithCopy({
       applicationId: reminderApp.id,
       appRef: reminderApp.appRef,
       fromRole: "Super Admin",
-      fromEmail: "admin@gea-sk.com",
-      toRole: isVendor ? "Vendor" : "University",
-      toEmail: isVendor ? reminderApp.studentEmail : "operations@gea-sk.com",
+      fromEmail: activeUser.email || "admin@gea-sk.com",
+      toRole: isVendor ? "Vendor" : "Central (Super Admin & Operation)",
+      toEmail: isVendor ? partnerEmail : "",
       subject: `[Reminder] Action Needed: ${reminderApp.appRef} — ${reminderApp.firstName} ${reminderApp.lastName}`,
       bodyPreview: reminderNote.trim(),
       ccCentral: true,
