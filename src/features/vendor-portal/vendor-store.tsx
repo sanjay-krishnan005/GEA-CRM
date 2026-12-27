@@ -22,7 +22,9 @@ export function VendorPortalProvider({ children }: { children: React.ReactNode }
 export function useVendorPortal(): {
   profile: VendorPortalProfile;
   activePartner: PartnerRecord;
-  updateProfile: (patch: Partial<VendorPortalProfile>) => void;
+  updateProfile: (
+    patch: Partial<VendorPortalProfile> & { logoStorageKey?: string }
+  ) => Promise<{ ok: boolean; error?: string }>;
   applications: CrmStudentApplication[];
   addApplication: (input: CreateApplicationInput) => CrmStudentApplication;
   submitApplicationAsync: (

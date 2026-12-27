@@ -108,9 +108,11 @@ export async function POST(request: Request) {
     }
 
     case "update_partner": {
+      const targetPartnerId = String(p.partnerId || ctx.partnerId || "");
       if (
-        ctx.role !== "master_admin" &&
-        !(ctx.role === "vendor" && p.partnerId === ctx.partnerId)
+        !targetPartnerId ||
+        (ctx.role !== "master_admin" &&
+          !(ctx.role === "vendor" && targetPartnerId === ctx.partnerId))
       ) {
         return NextResponse.json({ error: "Forbidden" }, { status: 403 });
       }
@@ -120,11 +122,144 @@ export async function POST(request: Request) {
       if (patch.contactPerson !== undefined) updateObj.contact_person = patch.contactPerson;
       if (patch.email !== undefined) updateObj.email = patch.email;
       if (patch.contactNumber1 !== undefined) updateObj.contact_number_1 = patch.contactNumber1;
+      if (patch.contactNumber2 !== undefined) updateObj.contact_number_2 = patch.contactNumber2 || null;
+      if (patch.district !== undefined) updateObj.district = patch.district;
       if (patch.city !== undefined) updateObj.city = patch.city;
+      if (patch.state !== undefined) updateObj.state = patch.state;
       if (patch.country !== undefined) updateObj.country = patch.country;
+      if (patch.address !== undefined) updateObj.address = patch.address || null;
+      if (patch.website !== undefined) updateObj.website = patch.website || null;
+      if (patch.logoStorageKey !== undefined) updateObj.logo_storage_key = patch.logoStorageKey || null;
       if (patch.bankDetails !== undefined) updateObj.bank_details = patch.bankDetails;
       if (patch.agreement !== undefined) updateObj.agreement = patch.agreement;
-      await admin.from("partners").update(updateObj).eq("id", String(p.partnerId));
+
+      if (Object.keys(updateObj).length > 0) {
+        const { error: updErr } = await admin
+          .from("partners")
+          .update(updateObj)
+          .eq("id", targetPartnerId);
+        if (updErr) {
+          return NextResponse.json({ error: updErr.message }, { status: 500 });
+        }
+      }
+
+      if (ctx.role === "master_admin" && Array.isArray(patch.payoutSheet)) {
+        await admin
+          .from("partner_payout_rules")
+          .delete()
+          .eq("partner_id", targetPartnerId);
+        const rules = patch.payoutSheet as Array<Record<string, unknown>>;
+        if (rules.length > 0) {
+          await admin.from("partner_payout_rules").insert(
+            rules.map((r) => ({
+              partner_id: targetPartnerId,
+              level_or_program: r.levelOrProgram,
+              commission_type: r.commissionType === "Fixed" ? "Fixed" : "Percentage",
+              amount_or_rate: String(r.amountOrRate ?? ""),
+              currency: String(r.currency ?? "INR"),
+              notes: r.notes ?? null,
+            }))
+          );
+        }
+      }
+
+      const [partnerRes, rulesRes] = await Promise.all([
+        admin.from("partners").select("*").eq("id", targetPartnerId).single(),
+        admin
+          .from("partner_payout_rules")
+          .select("*")
+          .eq("partner_id", targetPartnerId)
+          .order("created_at", { ascending: true }),
+      ]);
+
+      return NextResponse.json({
+        ok: true,
+        partner: partnerRes.data
+          ? mapPartnerRow(
+              partnerRes.data,
+              (rulesRes.data ?? []).map((r) => ({
+                id: String(r.id),
+                levelOrProgram: String(r.level_or_program),
+                commissionType: r.commission_type === "Fixed" ? "Fixed" : "Percentage",
+                amountOrRate: String(r.amount_or_rate),
+                currency: String(r.currency ?? "INR"),
+                notes: r.notes ?? undefined,
+              }))
+            )
+          : undefined,
+      });
+    }
+
+    case "update_my_profile": {
+      const profileUpdate: Record<string, unknown> = {};
+      if (typeof p.fullName === "string" && p.fullName.trim()) {
+        profileUpdate.full_name = p.fullName.trim();
+      }
+      if (typeof p.avatarInitials === "string" && p.avatarInitials.trim()) {
+        profileUpdate.avatar_initials = p.avatarInitials.trim().slice(0, 4);
+      }
+      if (typeof p.timezone === "string" && p.timezone.trim()) {
+        profileUpdate.timezone = p.timezone.trim();
+      }
+      if (typeof p.organizationName === "string" && p.organizationName.trim()) {
+        profileUpdate.organization_name = p.organizationName.trim();
+      }
+      if (Object.keys(profileUpdate).length > 0) {
+        const { error: profErr } = await admin
+          .from("profiles")
+          .update(profileUpdate)
+          .eq("id", ctx.userId);
+        if (profErr) {
+          return NextResponse.json({ error: profErr.message }, { status: 500 });
+        }
+      }
+      return NextResponse.json({ ok: true });
+    }
+
+    case "mark_notification_read": {
+      const notificationId = String(p.notificationId || "");
+      const roleKey = ctx.role;
+      if (!notificationId) {
+        return NextResponse.json({ error: "notificationId required" }, { status: 400 });
+      }
+      const { data: notif } = await admin
+        .from("notifications")
+        .select("id, read_by_roles")
+        .eq("id", notificationId)
+        .maybeSingle();
+      if (notif) {
+        const current = Array.isArray(notif.read_by_roles)
+          ? (notif.read_by_roles as string[])
+          : [];
+        if (!current.includes(roleKey)) {
+          await admin
+            .from("notifications")
+            .update({ read_by_roles: [...current, roleKey] })
+            .eq("id", notificationId);
+        }
+      }
+      return NextResponse.json({ ok: true });
+    }
+
+    case "mark_all_notifications_read": {
+      const roleKey = ctx.role;
+      const { data: list } = await admin
+        .from("notifications")
+        .select("id, read_by_roles")
+        .contains("target_roles", [roleKey]);
+      const updates = (list ?? [])
+        .filter((n) => {
+          const cur = Array.isArray(n.read_by_roles) ? (n.read_by_roles as string[]) : [];
+          return !cur.includes(roleKey);
+        })
+        .map((n) => {
+          const cur = Array.isArray(n.read_by_roles) ? (n.read_by_roles as string[]) : [];
+          return admin
+            .from("notifications")
+            .update({ read_by_roles: [...cur, roleKey] })
+            .eq("id", n.id);
+        });
+      await Promise.all(updates);
       return NextResponse.json({ ok: true });
     }
 

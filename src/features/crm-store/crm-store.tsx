@@ -117,7 +117,9 @@ interface CrmStoreContextValue {
   updatePartner: (partnerId: string, patch: Partial<PartnerRecord>) => void;
   deletePartner: (partnerId: string) => void;
   vendorProfile: VendorPortalProfile;
-  updateVendorProfile: (patch: Partial<VendorPortalProfile>) => void;
+  updateVendorProfile: (
+    patch: Partial<VendorPortalProfile> & { logoStorageKey?: string }
+  ) => Promise<{ ok: boolean; error?: string }>;
   applications: CrmStudentApplication[];
   isStoreLoading: boolean;
   addApplication: (input: CreateApplicationInput) => CrmStudentApplication;
@@ -294,6 +296,7 @@ export function CrmStoreProvider({ children }: { children: React.ReactNode }) {
     isAuthLoading,
     partnerId: authPartnerId,
     activeUser,
+    refreshAuth,
   } = useRoleContext();
   const liveMode = isSupabaseConfigured();
   const [isStoreLoading, setIsStoreLoading] = useState<boolean>(liveMode);
@@ -615,6 +618,10 @@ export function CrmStoreProvider({ children }: { children: React.ReactNode }) {
     notificationId: string,
     role: CrmNotification["targetRoles"][number]
   ) {
+    void syncBackend("/api/crm/mutate", "POST", {
+      type: "mark_notification_read",
+      payload: { notificationId, role },
+    });
     setNotifications((prev) => {
       const next = prev.map((n) =>
         n.id === notificationId && !n.readByRoles.includes(role)
@@ -629,6 +636,10 @@ export function CrmStoreProvider({ children }: { children: React.ReactNode }) {
   function markAllNotificationsRead(
     role: CrmNotification["targetRoles"][number]
   ) {
+    void syncBackend("/api/crm/mutate", "POST", {
+      type: "mark_all_notifications_read",
+      payload: { role },
+    });
     setNotifications((prev) => {
       const next = prev.map((n) =>
         n.targetRoles.includes(role) && !n.readByRoles.includes(role)
@@ -793,7 +804,16 @@ export function CrmStoreProvider({ children }: { children: React.ReactNode }) {
   }
 
   function updatePartner(partnerId: string, patch: Partial<PartnerRecord>) {
-    void syncBackend("/api/crm/mutate", "POST", { type: "update_partner", payload: { partnerId, patch } });
+    void syncBackend("/api/crm/mutate", "POST", {
+      type: "update_partner",
+      payload: { partnerId, patch },
+    }).then((res) => {
+      if (res.ok && res.data?.partner) {
+        setPartners((prev) =>
+          prev.map((p) => (p.id === partnerId ? res.data.partner : p))
+        );
+      }
+    });
     const existing = partners.find((p) => p.id === partnerId);
     setPartners((prev) => {
       const next = prev.map((p) => (p.id === partnerId ? { ...p, ...patch } : p));
@@ -833,12 +853,79 @@ export function CrmStoreProvider({ children }: { children: React.ReactNode }) {
     }
   }
 
-  function updateVendorProfile(patch: Partial<VendorPortalProfile>) {
+  async function updateVendorProfile(
+    patch: Partial<VendorPortalProfile> & { logoStorageKey?: string }
+  ): Promise<{ ok: boolean; error?: string }> {
     setVendorProfile((prev) => {
       const next = { ...prev, ...patch };
       persist({ vendorProfile: next });
       return next;
     });
+
+    if (!isSupabaseConfigured() || !isLiveAuth) {
+      return { ok: true };
+    }
+
+    const calls: Promise<{ ok: boolean; data?: { partner?: PartnerRecord }; error?: string }>[] = [];
+
+    if (
+      patch.fullName !== undefined ||
+      patch.avatarInitials !== undefined ||
+      patch.timezone !== undefined ||
+      patch.vendorName !== undefined
+    ) {
+      calls.push(
+        syncBackend("/api/crm/mutate", "POST", {
+          type: "update_my_profile",
+          payload: {
+            fullName: patch.fullName,
+            avatarInitials: patch.avatarInitials,
+            timezone: patch.timezone,
+            organizationName: patch.vendorName,
+          },
+        })
+      );
+    }
+
+    const partnerPatch: Record<string, unknown> = {};
+    if (patch.vendorName !== undefined) partnerPatch.name = patch.vendorName;
+    if (patch.contactPerson !== undefined) partnerPatch.contactPerson = patch.contactPerson;
+    if (patch.vendorEmail !== undefined) partnerPatch.email = patch.vendorEmail;
+    if (patch.contactNumber1 !== undefined) partnerPatch.contactNumber1 = patch.contactNumber1;
+    if (patch.contactNumber2 !== undefined) partnerPatch.contactNumber2 = patch.contactNumber2;
+    if (patch.website !== undefined) partnerPatch.website = patch.website;
+    if (patch.address !== undefined) partnerPatch.address = patch.address;
+    if (patch.district !== undefined) partnerPatch.district = patch.district;
+    if (patch.city !== undefined) partnerPatch.city = patch.city;
+    if (patch.stateProvince !== undefined) partnerPatch.state = patch.stateProvince;
+    if (patch.country !== undefined) partnerPatch.country = patch.country;
+    if (patch.logoStorageKey !== undefined) partnerPatch.logoStorageKey = patch.logoStorageKey;
+
+    if (activePartner.id && Object.keys(partnerPatch).length > 0) {
+      calls.push(
+        syncBackend("/api/crm/mutate", "POST", {
+          type: "update_partner",
+          payload: { partnerId: activePartner.id, patch: partnerPatch },
+        }).then((res) => {
+          if (res.ok && res.data?.partner) {
+            setPartners((prev) =>
+              prev.map((p) => (p.id === activePartner.id ? res.data.partner : p))
+            );
+          }
+          return res;
+        })
+      );
+    }
+
+    const results = await Promise.all(calls);
+    const failed = results.find((r) => !r.ok);
+    if (failed) {
+      return { ok: false, error: failed.error || "Could not save profile changes." };
+    }
+    if (patch.fullName !== undefined || patch.avatarInitials !== undefined) {
+      await refreshAuth();
+    }
+    return { ok: true };
   }
 
   function buildOptimisticApplication(input: CreateApplicationInput): CrmStudentApplication {
