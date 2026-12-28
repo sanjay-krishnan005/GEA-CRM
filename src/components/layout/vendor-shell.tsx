@@ -13,7 +13,6 @@ import {
   Percent,
   User,
 } from "lucide-react";
-import { PARTNER_UNIVERSITIES } from "@/features/vendor-portal/mock-vendor-data";
 import {
   useVendorPortal,
   VendorPortalProvider,
@@ -60,7 +59,7 @@ const VENDOR_SECONDARY_ITEMS: WorkspaceNavItem[] = [
 ];
 
 function VendorShellInner({ children }: { children: React.ReactNode }) {
-  const { profile, applications } = useVendorPortal();
+  const { profile, applications, universities } = useVendorPortal();
 
   const getSearchHits = useCallback(
     (query: string): WorkspaceSearchHit[] => {
@@ -80,19 +79,22 @@ function VendorShellInner({ children }: { children: React.ReactNode }) {
           href: "/vendor/applications",
         }));
 
-      const uniHits = PARTNER_UNIVERSITIES.filter(
-        (u) =>
-          u.name.toLowerCase().includes(q) ||
-          u.country.toLowerCase().includes(q)
-      ).map((u) => ({
-        title: u.name,
-        subtitle: `${u.city}, ${u.country} · Apply Now`,
-        href: `/vendor/applications/new?universityId=${u.id}`,
-      }));
+      const uniHits = universities
+        .filter(
+          (u) =>
+            u.active &&
+            (u.name.toLowerCase().includes(q) ||
+              u.country.toLowerCase().includes(q))
+        )
+        .map((u) => ({
+          title: u.name,
+          subtitle: `${u.city}, ${u.country} · Apply Now`,
+          href: `/vendor/applications/new?universityId=${u.id}`,
+        }));
 
       return [...appHits, ...uniHits].slice(0, 6);
     },
-    [applications]
+    [applications, universities]
   );
 
   return (

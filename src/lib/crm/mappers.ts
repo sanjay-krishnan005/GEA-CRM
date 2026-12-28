@@ -8,6 +8,7 @@ import type {
   MailTrackEntry,
   MasterCountry,
   MasterCourse,
+  MasterUniversity,
   MasterExpenseRecord,
   MasterIncomeRecord,
   OperationFollowUpNote,
@@ -17,6 +18,7 @@ import type {
   StudentInvoiceRecord,
   VendorLoginEntry,
 } from "@/features/crm-store/crm-types";
+import { PARTNER_UNIVERSITIES } from "@/features/vendor-portal/mock-vendor-data";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type DbRow = Record<string, any>;
@@ -66,7 +68,8 @@ export function mapDocumentRow(row: DbRow): SingleEntryDocument {
     label: String(row.label ?? "Document"),
     fileName: String(row.file_name ?? ""),
     sizeLabel: String(row.size_label ?? ""),
-    previewUrl: row.drive_web_url ?? undefined,
+    previewUrl: undefined,
+    driveWebUrl: row.drive_web_url ?? undefined,
     sha256Hash: String(row.sha256_hash ?? ""),
     storageKey: String(row.storage_key ?? ""),
     uploadedByRole: (row.uploaded_by_role ?? "vendor") as SingleEntryDocument["uploadedByRole"],
@@ -331,5 +334,40 @@ export function mapLoginHistoryRow(row: DbRow): VendorLoginEntry {
     timeAndIp: String(row.time_and_ip ?? ""),
     device: String(row.device ?? ""),
     status: row.status as VendorLoginEntry["status"],
+  };
+}
+
+export function mapUniversityRow(
+  row: DbRow,
+  courseRows: DbRow[] = []
+): MasterUniversity {
+  const id = String(row.id);
+  const preset = PARTNER_UNIVERSITIES.find((u) => u.id === id);
+  const coursesByLevel: Record<string, string[]> = preset
+    ? { ...preset.coursesByLevel }
+    : {};
+
+  for (const c of courseRows) {
+    if (String(c.university_id ?? "") !== id) continue;
+    const lvl = String(c.study_level ?? "").trim();
+    const cname = String(c.course_name ?? "").trim();
+    if (!lvl || !cname) continue;
+    const existing = coursesByLevel[lvl] ?? [];
+    if (!existing.includes(cname)) {
+      coursesByLevel[lvl] = [...existing, cname];
+    }
+  }
+
+  return {
+    id,
+    name: String(row.name ?? ""),
+    city: String(row.city ?? ""),
+    country: String(row.country ?? ""),
+    levels: Array.isArray(row.levels) ? row.levels.map(String) : [],
+    intakes: Array.isArray(row.intakes) ? row.intakes.map(String) : [],
+    tuitionRange: String(row.tuition_range ?? ""),
+    admissionsEmail: row.admissions_email ?? undefined,
+    coursesByLevel,
+    active: row.active !== false,
   };
 }

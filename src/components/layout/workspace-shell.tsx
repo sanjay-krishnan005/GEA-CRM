@@ -4,12 +4,14 @@ import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
+  AlertCircle,
   Bell,
   CheckCheck,
   ChevronDown,
   LogOut,
   Menu,
   Search,
+  X,
 } from "lucide-react";
 import { useRoleContext } from "@/features/authentication/role-context";
 import { useCrmStore } from "@/features/crm-store/crm-store";
@@ -317,6 +319,8 @@ export function WorkspaceShell({
   const {
     notifications,
     isStoreLoading,
+    syncError,
+    clearSyncError,
     markNotificationRead,
     markAllNotificationsRead,
   } = useCrmStore();
@@ -621,6 +625,25 @@ export function WorkspaceShell({
                   : undefined
               }
             >
+              {syncError && (
+                <div
+                  role="alert"
+                  className="mb-4 flex items-center justify-between gap-3 rounded-xl border border-[#FCA5A5] bg-[#FEF2F2] px-4 py-3 text-sm font-medium text-[#991B1B]"
+                >
+                  <div className="flex items-center gap-2 min-w-0">
+                    <AlertCircle className="size-4 shrink-0 text-[#DC2626]" />
+                    <span className="truncate">{syncError}</span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={clearSyncError}
+                    aria-label="Dismiss error"
+                    className="rounded-lg p-1 text-[#991B1B] hover:bg-[#FEE2E2] cursor-pointer shrink-0"
+                  >
+                    <X className="size-4" />
+                  </button>
+                </div>
+              )}
               {children}
             </div>
           </div>

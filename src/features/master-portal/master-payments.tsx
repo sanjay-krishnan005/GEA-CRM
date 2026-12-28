@@ -7,10 +7,12 @@ import {
   FileText,
   FileUp,
   Plus,
+  Trash2,
 } from "lucide-react";
 import { useCrmStore } from "@/features/crm-store/crm-store";
 import { uploadCrmFile } from "@/lib/supabase/upload-file";
 import type { StudentInvoiceRecord } from "@/features/crm-store/crm-types";
+import { paginateItems, TablePagination } from "@/components/common/table-pagination";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -34,13 +36,18 @@ export function MasterPaymentsPortal() {
     applications,
     addStudentInvoice,
     reconcileInvoice,
+    deleteInvoice,
   } = useCrmStore();
 
   const [partnerFilter, setPartnerFilter] = useState("ALL");
   const [statusFilter, setStatusFilter] = useState("ALL");
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
   const [previewInvoice, setPreviewInvoice] =
     useState<StudentInvoiceRecord | null>(null);
   const [reconcileTarget, setReconcileTarget] =
+    useState<StudentInvoiceRecord | null>(null);
+  const [deleteTarget, setDeleteTarget] =
     useState<StudentInvoiceRecord | null>(null);
   const [addOpen, setAddOpen] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
@@ -62,6 +69,8 @@ export function MasterPaymentsPortal() {
   const [pdfName, setPdfName] = useState("");
   const [pdfUrl, setPdfUrl] = useState<string | undefined>(undefined);
   const [pdfStorageKey, setPdfStorageKey] = useState<string | undefined>(undefined);
+  const [isUploadingPdf, setIsUploadingPdf] = useState(false);
+  const [pdfUploadError, setPdfUploadError] = useState<string | null>(null);
   const [subVendorName, setSubVendorName] = useState("");
 
   const partnerApps = useMemo(
@@ -83,6 +92,12 @@ export function MasterPaymentsPortal() {
       return true;
     });
   }, [invoices, partnerFilter, statusFilter]);
+
+  const { slice: pagedInvoices, safePage } = paginateItems(
+    filteredInvoices,
+    page,
+    pageSize
+  );
 
   function openReconcile(inv: StudentInvoiceRecord) {
     setReconcileTarget(inv);
@@ -254,7 +269,7 @@ export function MasterPaymentsPortal() {
               </tr>
             </thead>
             <tbody className="divide-y divide-[#F3F4F6]">
-              {filteredInvoices.length === 0 ? (
+              {pagedInvoices.length === 0 ? (
                 <tr>
                   <td
                     colSpan={7}
@@ -264,7 +279,7 @@ export function MasterPaymentsPortal() {
                   </td>
                 </tr>
               ) : (
-                filteredInvoices.map((inv) => (
+                pagedInvoices.map((inv) => (
                   <tr key={inv.id} className="hover:bg-[#F8FAFC]">
                     <td className="px-4 py-3.5 whitespace-nowrap">
                       <p className="font-mono text-xs font-bold text-[#5B21B6]">
@@ -361,6 +376,16 @@ export function MasterPaymentsPortal() {
                       >
                         Update
                       </Button>
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        aria-label={`Delete ${inv.invoiceNumber}`}
+                        onClick={() => setDeleteTarget(inv)}
+                        className="h-8 rounded-lg border-[#FCA5A5] px-2.5 text-xs text-[#991B1B] hover:bg-[#FEF2F2] cursor-pointer"
+                      >
+                        <Trash2 className="size-3.5" />
+                      </Button>
                     </td>
                   </tr>
                 ))
@@ -368,6 +393,13 @@ export function MasterPaymentsPortal() {
             </tbody>
           </table>
         </div>
+        <TablePagination
+          totalItems={filteredInvoices.length}
+          page={safePage}
+          pageSize={pageSize}
+          onPageChange={setPage}
+          onPageSizeChange={setPageSize}
+        />
       </div>
 
       {/* Simple Add Invoice Dialog */}
@@ -466,23 +498,45 @@ export function MasterPaymentsPortal() {
               <label className="flex flex-col items-center justify-center rounded-xl border-2 border-dashed border-[#C4B5FD] bg-[#F5F3FF]/60 px-4 py-3.5 text-center cursor-pointer hover:bg-[#EDE9FE]/50">
                 <FileUp className="size-5 text-[#6D28D9]" />
                 <span className="mt-1 text-xs font-semibold text-[#4C1D95]">
-                  {pdfName || "Choose Invoice PDF"}
+                  {isUploadingPdf
+                    ? "Uploading Invoice PDF..."
+                    : pdfName || "Choose Invoice PDF"}
                 </span>
                 <input
                   type="file"
+                  disabled={isUploadingPdf}
                   accept=".pdf,.jpg,.jpeg,.png"
                   onChange={async (e) => {
                     const f = e.target.files?.[0];
-                    if (f) {
-                      const up = await uploadCrmFile(f, "invoices", selectedAppId || undefined);
+                    e.target.value = "";
+                    if (!f) return;
+                    setPdfUploadError(null);
+                    setIsUploadingPdf(true);
+                    try {
+                      const up = await uploadCrmFile(
+                        f,
+                        "invoices",
+                        selectedAppId || undefined
+                      );
+                      if (!up.ok) {
+                        setPdfUploadError(up.error || `Failed to upload ${f.name}.`);
+                        return;
+                      }
                       setPdfName(up.fileName);
                       setPdfUrl(up.previewUrl);
                       setPdfStorageKey(up.storageKey);
+                    } finally {
+                      setIsUploadingPdf(false);
                     }
                   }}
                   className="sr-only"
                 />
               </label>
+              {pdfUploadError && (
+                <p className="text-xs font-medium text-[#DC2626]">
+                  {pdfUploadError}
+                </p>
+              )}
             </div>
 
             <div className="space-y-1">
@@ -507,9 +561,10 @@ export function MasterPaymentsPortal() {
               </Button>
               <Button
                 type="submit"
-                className="h-9 rounded-lg bg-[#6D28D9] px-5 font-semibold text-white hover:bg-[#5B21B6] cursor-pointer"
+                disabled={isUploadingPdf}
+                className="h-9 rounded-lg bg-[#6D28D9] px-5 font-semibold text-white hover:bg-[#5B21B6] disabled:opacity-60 cursor-pointer"
               >
-                Save Invoice
+                {isUploadingPdf ? "Uploading..." : "Save Invoice"}
               </Button>
             </div>
           </form>
@@ -616,7 +671,17 @@ export function MasterPaymentsPortal() {
                 </p>
               </div>
               <div className="p-5 bg-[#F1F5F9]">
-                {previewInvoice.invoicePdfUrl ? (
+                {previewInvoice.invoicePdfUrl &&
+                /\.(png|jpe?g|webp|gif)$/i.test(previewInvoice.invoicePdfName) ? (
+                  <div className="flex max-h-[65vh] justify-center overflow-auto rounded-xl border border-[#E5E7EB] bg-white p-3">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={previewInvoice.invoicePdfUrl}
+                      alt={previewInvoice.invoicePdfName}
+                      className="max-h-[58vh] w-auto object-contain"
+                    />
+                  </div>
+                ) : previewInvoice.invoicePdfUrl ? (
                   <iframe
                     title={previewInvoice.invoicePdfName}
                     src={previewInvoice.invoicePdfUrl}
@@ -665,6 +730,49 @@ export function MasterPaymentsPortal() {
               </div>
             </>
           )}
+        </DialogContent>
+      </Dialog>
+
+      {/* Delete Invoice Confirmation Dialog */}
+      <Dialog
+        open={Boolean(deleteTarget)}
+        onOpenChange={(open) => {
+          if (!open) setDeleteTarget(null);
+        }}
+      >
+        <DialogContent className="sm:max-w-md rounded-xl border border-[#E5E7EB] bg-white p-6">
+          <DialogTitle className="text-base font-bold text-[#0F172A]">
+            Delete Invoice?
+          </DialogTitle>
+          <p className="mt-2 text-sm text-[#475569]">
+            Are you sure you want to delete invoice{" "}
+            <span className="font-mono font-semibold text-[#0F172A]">
+              {deleteTarget?.invoiceNumber}
+            </span>{" "}
+            ({deleteTarget?.particular})?
+          </p>
+          <div className="mt-5 flex justify-end gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setDeleteTarget(null)}
+              className="h-9 rounded-lg border-[#E5E7EB] text-sm cursor-pointer"
+            >
+              Cancel
+            </Button>
+            <Button
+              type="button"
+              onClick={() => {
+                if (!deleteTarget) return;
+                deleteInvoice(deleteTarget.id);
+                setNotice(`Deleted invoice ${deleteTarget.invoiceNumber}.`);
+                setDeleteTarget(null);
+              }}
+              className="h-9 rounded-lg bg-[#DC2626] px-4 text-sm font-semibold text-white hover:bg-[#B91C1C] cursor-pointer"
+            >
+              Delete Invoice
+            </Button>
+          </div>
         </DialogContent>
       </Dialog>
     </div>

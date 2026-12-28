@@ -3,6 +3,7 @@
 import React, { useMemo, useState } from "react";
 import { Search } from "lucide-react";
 import { useCrmStore } from "@/features/crm-store/crm-store";
+import { paginateItems, TablePagination } from "@/components/common/table-pagination";
 import { Input } from "@/components/ui/input";
 import { formatDateTime } from "@/lib/utils/format";
 
@@ -18,6 +19,8 @@ const TARGET_BADGE: Record<string, string> = {
 export function AdminAuditLogsView() {
   const { auditLogs } = useCrmStore();
   const [searchQuery, setSearchQuery] = useState("");
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(20);
 
   const filteredLogs = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -30,6 +33,12 @@ export function AdminAuditLogsView() {
         log.summary.toLowerCase().includes(q)
     );
   }, [auditLogs, searchQuery]);
+
+  const { slice: pagedLogs, safePage } = paginateItems(
+    filteredLogs,
+    page,
+    pageSize
+  );
 
   return (
     <div className="space-y-6">
@@ -74,7 +83,17 @@ export function AdminAuditLogsView() {
               </tr>
             </thead>
             <tbody className="divide-y divide-[#F3F4F6]">
-              {filteredLogs.map((entry) => (
+              {pagedLogs.length === 0 ? (
+                <tr>
+                  <td
+                    colSpan={6}
+                    className="px-6 py-10 text-center text-sm text-[#475569]"
+                  >
+                    No audit events match your search.
+                  </td>
+                </tr>
+              ) : (
+                pagedLogs.map((entry) => (
                 <tr key={entry.id} className="hover:bg-[#F5F3FF]/35">
                   <td className="px-5 py-3.5 text-xs text-[#475569] whitespace-nowrap">
                     {formatDateTime(entry.timestamp)}
@@ -102,10 +121,18 @@ export function AdminAuditLogsView() {
                     {entry.summary}
                   </td>
                 </tr>
-              ))}
+                ))
+              )}
             </tbody>
           </table>
         </div>
+        <TablePagination
+          totalItems={filteredLogs.length}
+          page={safePage}
+          pageSize={pageSize}
+          onPageChange={setPage}
+          onPageSizeChange={setPageSize}
+        />
       </div>
     </div>
   );

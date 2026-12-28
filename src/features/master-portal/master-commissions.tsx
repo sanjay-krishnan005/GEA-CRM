@@ -4,6 +4,7 @@ import React, { useMemo, useState } from "react";
 import { CheckCircle2, Percent, Wallet } from "lucide-react";
 import { useCrmStore } from "@/features/crm-store/crm-store";
 import type { CommissionStatementRecord } from "@/features/crm-store/crm-types";
+import { paginateItems, TablePagination } from "@/components/common/table-pagination";
 import { Button } from "@/components/ui/button";
 import { formatDateShort } from "@/lib/utils/format";
 import { cn } from "cn";
@@ -18,12 +19,20 @@ const STAGE_BADGE: Record<string, string> = {
 export function MasterCommissionsPortal() {
   const { commissions, partners, updateCommissionStage } = useCrmStore();
   const [partnerFilter, setPartnerFilter] = useState("ALL");
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
   const [notice, setNotice] = useState<string | null>(null);
 
   const filtered = useMemo(() => {
     if (partnerFilter === "ALL") return commissions;
     return commissions.filter((c) => c.partnerId === partnerFilter);
   }, [commissions, partnerFilter]);
+
+  const { slice: pagedCommissions, safePage } = paginateItems(
+    filtered,
+    page,
+    pageSize
+  );
 
   const grossTotal = filtered.reduce(
     (s, c) => s + (c.grossCommission || c.commissionAmount),
@@ -137,7 +146,17 @@ export function MasterCommissionsPortal() {
               </tr>
             </thead>
             <tbody className="divide-y divide-[#F3F4F6]">
-              {filtered.map((com) => (
+              {pagedCommissions.length === 0 ? (
+                <tr>
+                  <td
+                    colSpan={7}
+                    className="px-6 py-10 text-center text-sm text-[#475569]"
+                  >
+                    No commission statements match this filter.
+                  </td>
+                </tr>
+              ) : (
+                pagedCommissions.map((com) => (
                 <tr key={com.id} className="hover:bg-[#F8FAFC]">
                   <td className="px-4 py-3.5 whitespace-nowrap">
                     <p className="font-mono text-xs font-bold text-[#0F172A]">
@@ -229,10 +248,18 @@ export function MasterCommissionsPortal() {
                     )}
                   </td>
                 </tr>
-              ))}
+              ))
+              )}
             </tbody>
           </table>
         </div>
+        <TablePagination
+          totalItems={filtered.length}
+          page={safePage}
+          pageSize={pageSize}
+          onPageChange={setPage}
+          onPageSizeChange={setPageSize}
+        />
       </div>
     </div>
   );

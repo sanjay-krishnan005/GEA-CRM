@@ -11,7 +11,7 @@ import {
   Plus,
   Trash2,
 } from "lucide-react";
-import { PARTNER_UNIVERSITIES } from "@/features/crm-store/crm-seed";
+// Universities loaded dynamically from useCrmStore()
 import { useCrmStore } from "@/features/crm-store/crm-store";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -43,6 +43,10 @@ export function MasterDataPortal() {
     addCountry,
     toggleCountryActive,
     deleteCountry,
+    universities,
+    addUniversity,
+    toggleUniversityActive,
+    deleteUniversity,
     masterCourses,
     addMasterCourse,
     deleteMasterCourse,
@@ -56,9 +60,19 @@ export function MasterDataPortal() {
   const [newCountryIso, setNewCountryIso] = useState("");
   const [newCountryCurrency, setNewCountryCurrency] = useState("EUR");
 
+  // Add Partner University
+  const [uniName, setUniName] = useState("");
+  const [uniCity, setUniCity] = useState("");
+  const [uniCountry, setUniCountry] = useState("Germany");
+  const [uniLevels, setUniLevels] = useState("Bachelor's Degree, Master's Degree");
+  const [uniIntakes, setUniIntakes] = useState("Autumn 2026, Spring 2027");
+  const [uniTuition, setUniTuition] = useState("");
+  const [uniEmail, setUniEmail] = useState("");
+  const [savingUni, setSavingUni] = useState(false);
+
   // Add Course Commission Rule
   const [ruleUniId, setRuleUniId] = useState(
-    PARTNER_UNIVERSITIES[0]?.id ?? "uni-kth"
+    universities[0]?.id ?? "uni-kth"
   );
   const [ruleCourseName, setRuleCourseName] = useState("");
   const [ruleLevel, setRuleLevel] = useState("Master's Degree");
@@ -80,12 +94,49 @@ export function MasterDataPortal() {
     setNewCountryIso("");
   }
 
+  async function handleAddUniversity(e: React.FormEvent) {
+    e.preventDefault();
+    if (!uniName.trim()) return;
+    setSavingUni(true);
+    try {
+      const parsedLevels = uniLevels
+        .split(",")
+        .map((x) => x.trim())
+        .filter(Boolean);
+      const parsedIntakes = uniIntakes
+        .split(",")
+        .map((x) => x.trim())
+        .filter(Boolean);
+      const res = await addUniversity({
+        name: uniName.trim(),
+        city: uniCity.trim() || "Main Campus",
+        country: uniCountry.trim() || "Global",
+        levels: parsedLevels.length > 0 ? parsedLevels : ["Bachelor's Degree", "Master's Degree"],
+        intakes: parsedIntakes.length > 0 ? parsedIntakes : ["Autumn 2026"],
+        tuitionRange: uniTuition.trim() || "As per offer",
+        admissionsEmail: uniEmail.trim() || undefined,
+        active: true,
+      });
+      if (!res.ok) {
+        setNotice(res.error || "Failed to add university.");
+        return;
+      }
+      setNotice(`Added partner university "${uniName.trim()}".`);
+      setUniName("");
+      setUniCity("");
+      setUniTuition("");
+      setUniEmail("");
+    } finally {
+      setSavingUni(false);
+    }
+  }
+
   function handleAddCourseRule(e: React.FormEvent) {
     e.preventDefault();
-    if (!ruleCourseName.trim()) return;
+    if (!ruleCourseName.trim() || universities.length === 0) return;
     const uni =
-      PARTNER_UNIVERSITIES.find((u) => u.id === ruleUniId) ??
-      PARTNER_UNIVERSITIES[0];
+      universities.find((u) => u.id === ruleUniId) ??
+      universities[0];
     const created = addMasterCourse({
       universityId: uni.id,
       universityName: uni.name,
@@ -124,7 +175,7 @@ export function MasterDataPortal() {
               },
               {
                 key: "universities",
-                label: `Universities (${PARTNER_UNIVERSITIES.length})`,
+                label: `Universities (${universities.length})`,
                 icon: Building2,
               },
               {
@@ -276,36 +327,184 @@ export function MasterDataPortal() {
 
       {/* 2. Partner Universities */}
       {activeTab === "universities" && (
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-          {PARTNER_UNIVERSITIES.map((uni) => {
-            const linkedCourses = masterCourses.filter(
-              (c) => c.universityId === uni.id
-            ).length;
-            return (
-              <div
-                key={uni.id}
-                className="rounded-xl border border-[#E5E7EB] bg-white p-5 space-y-2.5"
-              >
-                <div className="flex items-center justify-between">
-                  <span className="rounded-full bg-[#EDE9FE] px-2.5 py-0.5 text-xs font-semibold text-[#5B21B6]">
-                    {uni.country}
-                  </span>
-                  <span className="text-xs font-medium text-[#64748B]">
-                    {linkedCourses} rule{linkedCourses === 1 ? "" : "s"}
-                  </span>
-                </div>
-                <h3 className="text-base font-bold text-[#0F172A]">
-                  {uni.name}
-                </h3>
-                <p className="text-xs text-[#475569]">
-                  {uni.city}, {uni.country} · {uni.tuitionRange}
-                </p>
-                <p className="text-xs font-medium text-[#166534]">
-                  Intakes: {uni.intakes.join(", ")}
-                </p>
+        <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+          <div className="lg:col-span-8 grid grid-cols-1 gap-4 md:grid-cols-2">
+            {universities.length === 0 ? (
+              <div className="md:col-span-2 rounded-xl border border-[#E5E7EB] bg-white p-8 text-center text-sm text-[#475569]">
+                No partner universities configured yet. Add your first university on the right.
               </div>
-            );
-          })}
+            ) : (
+              universities.map((uni) => {
+                const linkedCourses = masterCourses.filter(
+                  (c) => c.universityId === uni.id
+                ).length;
+                return (
+                  <div
+                    key={uni.id}
+                    className="rounded-xl border border-[#E5E7EB] bg-white p-5 flex flex-col justify-between gap-3"
+                  >
+                    <div className="space-y-2">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="rounded-full bg-[#EDE9FE] px-2.5 py-0.5 text-xs font-semibold text-[#5B21B6]">
+                          {uni.country}
+                        </span>
+                        <span
+                          className={cn(
+                            "rounded-full px-2.5 py-0.5 text-[11px] font-semibold",
+                            uni.active
+                              ? "bg-[#DCFCE7] text-[#166534]"
+                              : "bg-[#E2E8F0] text-[#475569]"
+                          )}
+                        >
+                          {uni.active ? "Active" : "Paused"} · {linkedCourses} rule
+                          {linkedCourses === 1 ? "" : "s"}
+                        </span>
+                      </div>
+                      <h3 className="text-base font-bold text-[#0F172A]">
+                        {uni.name}
+                      </h3>
+                      <p className="text-xs text-[#475569]">
+                        {uni.city}, {uni.country} · {uni.tuitionRange}
+                      </p>
+                      <p className="text-xs text-[#334155]">
+                        <strong>Levels:</strong> {uni.levels.join(", ") || "—"}
+                      </p>
+                      <p className="text-xs font-medium text-[#166534]">
+                        Intakes: {uni.intakes.join(", ") || "—"}
+                      </p>
+                      {uni.admissionsEmail && (
+                        <p className="text-xs text-[#475569]">
+                          Admissions: {uni.admissionsEmail}
+                        </p>
+                      )}
+                    </div>
+
+                    <div className="flex items-center justify-end gap-2 border-t border-[#F1F5F9] pt-3">
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        onClick={() => toggleUniversityActive(uni.id)}
+                        className="h-8 rounded-lg px-2.5 text-xs cursor-pointer"
+                      >
+                        {uni.active ? "Pause" : "Activate"}
+                      </Button>
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        aria-label={`Delete ${uni.name}`}
+                        onClick={async () => {
+                          const res = await deleteUniversity(uni.id);
+                          setNotice(
+                            res.ok
+                              ? `Removed "${uni.name}".`
+                              : res.error || "Could not remove university."
+                          );
+                        }}
+                        className="h-8 rounded-lg border-[#FCA5A5] px-2 text-xs text-[#991B1B] cursor-pointer"
+                      >
+                        <Trash2 className="size-3.5" />
+                      </Button>
+                    </div>
+                  </div>
+                );
+              })
+            )}
+          </div>
+
+          <form
+            onSubmit={(e) => void handleAddUniversity(e)}
+            className="rounded-xl border border-[#E5E7EB] bg-white p-5 lg:col-span-4 space-y-3.5 self-start"
+          >
+            <h3 className="text-sm font-bold text-[#0F172A]">
+              Add Partner University
+            </h3>
+            <div className="space-y-1">
+              <label className="block text-xs font-semibold text-[#334155]">
+                University Name *
+              </label>
+              <Input
+                value={uniName}
+                onChange={(e) => setUniName(e.target.value)}
+                placeholder="e.g. RWTH Aachen University"
+                required
+              />
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <div className="space-y-1">
+                <label className="block text-xs font-semibold text-[#334155]">
+                  City *
+                </label>
+                <Input
+                  value={uniCity}
+                  onChange={(e) => setUniCity(e.target.value)}
+                  placeholder="e.g. Aachen"
+                  required
+                />
+              </div>
+              <div className="space-y-1">
+                <label className="block text-xs font-semibold text-[#334155]">
+                  Country *
+                </label>
+                <Input
+                  value={uniCountry}
+                  onChange={(e) => setUniCountry(e.target.value)}
+                  placeholder="e.g. Germany"
+                  required
+                />
+              </div>
+            </div>
+            <div className="space-y-1">
+              <label className="block text-xs font-semibold text-[#334155]">
+                Degree Levels (comma separated)
+              </label>
+              <Input
+                value={uniLevels}
+                onChange={(e) => setUniLevels(e.target.value)}
+                placeholder="Bachelor's Degree, Master's Degree"
+              />
+            </div>
+            <div className="space-y-1">
+              <label className="block text-xs font-semibold text-[#334155]">
+                Available Intakes (comma separated)
+              </label>
+              <Input
+                value={uniIntakes}
+                onChange={(e) => setUniIntakes(e.target.value)}
+                placeholder="Winter 2026 (Oct), Summer 2027 (Apr)"
+              />
+            </div>
+            <div className="space-y-1">
+              <label className="block text-xs font-semibold text-[#334155]">
+                Tuition Range
+              </label>
+              <Input
+                value={uniTuition}
+                onChange={(e) => setUniTuition(e.target.value)}
+                placeholder="e.g. €1,500 – €3,000 / sem"
+              />
+            </div>
+            <div className="space-y-1">
+              <label className="block text-xs font-semibold text-[#334155]">
+                Admissions Email (Optional)
+              </label>
+              <Input
+                type="email"
+                value={uniEmail}
+                onChange={(e) => setUniEmail(e.target.value)}
+                placeholder="admissions@university.edu"
+              />
+            </div>
+            <Button
+              type="submit"
+              disabled={savingUni}
+              className="h-9 w-full rounded-lg bg-[#6D28D9] text-xs font-semibold text-white hover:bg-[#5B21B6] disabled:opacity-60 cursor-pointer"
+            >
+              <Plus className="mr-1.5 size-3.5" />
+              {savingUni ? "Saving..." : "Save University"}
+            </Button>
+          </form>
         </div>
       )}
 
@@ -373,7 +572,7 @@ export function MasterDataPortal() {
                 onChange={(e) => setRuleUniId(e.target.value)}
                 className="h-10 w-full rounded-xl border border-[#E5E7EB] bg-white px-3 text-sm"
               >
-                {PARTNER_UNIVERSITIES.map((u) => (
+                {universities.map((u) => (
                   <option key={u.id} value={u.id}>
                     {u.name}
                   </option>

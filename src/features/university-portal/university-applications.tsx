@@ -18,8 +18,10 @@ import {
 } from "lucide-react";
 import { useCrmStore } from "@/features/crm-store/crm-store";
 import type { CrmStudentApplication } from "@/features/crm-store/crm-types";
+import { uploadCrmFile } from "@/lib/supabase/upload-file";
 import { isUniversityVisibleApplication } from "@/features/university-portal/university-visibility";
 import { CrmDocumentPreviewButton } from "@/components/common/crm-document-preview";
+import { paginateItems, TablePagination } from "@/components/common/table-pagination";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -54,6 +56,8 @@ export function UniversityApplicationsPortal() {
   const { applications, issueUniversityDecision } = useCrmStore();
   const [searchQuery, setSearchQuery] = useState("");
   const [filterMode, setFilterMode] = useState("all");
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
   const [notice, setNotice] = useState<string | null>(null);
 
   const visibleApps = useMemo(() => {
@@ -72,6 +76,12 @@ export function UniversityApplicationsPortal() {
         return matchesSearch && matchesFilter;
       });
   }, [applications, searchQuery, filterMode]);
+
+  const { slice: pagedApps, safePage } = paginateItems(
+    visibleApps,
+    page,
+    pageSize
+  );
 
   return (
     <div className="space-y-6">
@@ -139,7 +149,7 @@ export function UniversityApplicationsPortal() {
               </tr>
             </thead>
             <tbody className="divide-y divide-[#F3F4F6]">
-              {visibleApps.length === 0 ? (
+              {pagedApps.length === 0 ? (
                 <tr>
                   <td
                     colSpan={6}
@@ -149,7 +159,7 @@ export function UniversityApplicationsPortal() {
                   </td>
                 </tr>
               ) : (
-                visibleApps.map((app) => {
+                pagedApps.map((app) => {
                   const offerKey = app.offerStatus ?? "Pending";
                   const badge = OFFER_BADGE[offerKey] ?? {
                     label: offerKey,
@@ -215,6 +225,13 @@ export function UniversityApplicationsPortal() {
             </tbody>
           </table>
         </div>
+        <TablePagination
+          totalItems={visibleApps.length}
+          page={safePage}
+          pageSize={pageSize}
+          onPageChange={setPage}
+          onPageSizeChange={setPageSize}
+        />
       </div>
     </div>
   );
@@ -235,6 +252,7 @@ function UniversityDecisionSheet({
     conditions?: string;
     offerLetterName?: string;
     offerLetterUrl?: string;
+    offerLetterStorageKey?: string;
   }) => void;
 }) {
   const [open, setOpen] = useState(false);
@@ -251,6 +269,11 @@ function UniversityDecisionSheet({
   const [offerFileUrl, setOfferFileUrl] = useState<string | undefined>(
     application.offerLetterUrl
   );
+  const [offerStorageKey, setOfferStorageKey] = useState<string | undefined>(
+    undefined
+  );
+  const [isUploadingOffer, setIsUploadingOffer] = useState(false);
+  const [offerUploadError, setOfferUploadError] = useState<string | null>(null);
 
   // Show verified/shared documents first (fallback to application documents)
   const permittedDocs = application.documents.some((d) => d.sharedWithUniversity)
@@ -536,20 +559,46 @@ function UniversityDecisionSheet({
                 </label>
                 <label className="inline-flex h-10 items-center gap-2 rounded-xl border border-[#E5E7EB] bg-white px-4 text-xs font-semibold text-[#0F172A] hover:bg-[#F9FAFB] cursor-pointer">
                   <FileUp className="size-4 text-[#B45309]" />
-                  {offerFileName || "Choose Offer Letter PDF"}
+                  {isUploadingOffer
+                    ? "Uploading Offer Letter..."
+                    : offerFileName || "Choose Offer Letter PDF"}
                   <input
                     type="file"
+                    disabled={isUploadingOffer}
                     accept=".pdf,.jpg,.jpeg,.png"
-                    onChange={(e) => {
+                    onChange={async (e) => {
                       const f = e.target.files?.[0];
-                      if (f) {
-                        setOfferFileName(f.name);
-                        setOfferFileUrl(URL.createObjectURL(f));
+                      e.target.value = "";
+                      if (!f) return;
+                      setOfferUploadError(null);
+                      setIsUploadingOffer(true);
+                      try {
+                        const up = await uploadCrmFile(
+                          f,
+                          "offer-letters",
+                          application.appRef
+                        );
+                        if (!up.ok) {
+                          setOfferUploadError(
+                            up.error || `Failed to upload ${f.name}.`
+                          );
+                          return;
+                        }
+                        setOfferFileName(up.fileName);
+                        setOfferFileUrl(up.previewUrl);
+                        setOfferStorageKey(up.storageKey);
+                      } finally {
+                        setIsUploadingOffer(false);
                       }
                     }}
                     className="sr-only"
                   />
                 </label>
+                {offerUploadError && (
+                  <p className="text-xs font-medium text-[#DC2626]">
+                    {offerUploadError}
+                  </p>
+                )}
               </div>
             </div>
           )}
@@ -560,6 +609,7 @@ function UniversityDecisionSheet({
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
             <Button
               type="button"
+              disabled={isUploadingOffer}
               onClick={() => {
                 onDecision({
                   decision: "Conditional Offer",
@@ -567,16 +617,18 @@ function UniversityDecisionSheet({
                   conditions,
                   offerLetterName: offerFileName,
                   offerLetterUrl: offerFileUrl,
+                  offerLetterStorageKey: offerStorageKey,
                 });
                 setOpen(false);
               }}
-              className="h-9 rounded-lg bg-[#D97706] text-xs font-semibold text-white hover:bg-[#B45309] cursor-pointer"
+              className="h-9 rounded-lg bg-[#D97706] text-xs font-semibold text-white hover:bg-[#B45309] disabled:opacity-60 cursor-pointer"
             >
               <Award className="mr-1.5 size-3.5" />
               Conditional Offer
             </Button>
             <Button
               type="button"
+              disabled={isUploadingOffer}
               onClick={() => {
                 onDecision({
                   decision: "Unconditional Offer",
@@ -584,10 +636,11 @@ function UniversityDecisionSheet({
                   conditions,
                   offerLetterName: offerFileName,
                   offerLetterUrl: offerFileUrl,
+                  offerLetterStorageKey: offerStorageKey,
                 });
                 setOpen(false);
               }}
-              className="h-9 rounded-lg bg-[#16A34A] text-xs font-semibold text-white hover:bg-[#15803D] cursor-pointer"
+              className="h-9 rounded-lg bg-[#16A34A] text-xs font-semibold text-white hover:bg-[#15803D] disabled:opacity-60 cursor-pointer"
             >
               <CheckCircle2 className="mr-1.5 size-3.5" />
               Unconditional Offer

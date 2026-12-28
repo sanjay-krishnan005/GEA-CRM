@@ -149,6 +149,8 @@ export async function PATCH(
       sizeLabel: string;
       storageKey?: string;
       sha256Hash?: string;
+      driveFileId?: string | null;
+      driveWebUrl?: string | null;
     }>;
     patch?: {
       status?: string;
@@ -346,7 +348,7 @@ export async function PATCH(
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
     if (body.extraDocs?.length) {
-      await admin.from("application_documents").insert(
+      const { error: extraErr } = await admin.from("application_documents").insert(
         body.extraDocs.map((d) => ({
           application_id: id,
           slot_key: d.slotKey,
@@ -355,12 +357,17 @@ export async function PATCH(
           size_label: d.sizeLabel,
           sha256_hash: d.sha256Hash || "uploaded",
           storage_key: d.storageKey || `${app.app_ref}/${d.fileName}`,
+          drive_file_id: d.driveFileId ?? null,
+          drive_web_url: d.driveWebUrl ?? null,
           uploaded_by_role: "vendor",
           uploaded_by_user_id: ctx.userId,
         }))
       );
+      if (extraErr) {
+        return NextResponse.json({ error: extraErr.message }, { status: 500 });
+      }
     }
-    const { data: updated } = await admin
+    const { data: updated, error: resubmitErr } = await admin
       .from("applications")
       .update({
         status: "Pending Verification",
@@ -369,6 +376,12 @@ export async function PATCH(
       .eq("id", id)
       .select("*")
       .single();
+    if (resubmitErr || !updated) {
+      return NextResponse.json(
+        { error: resubmitErr?.message || "Failed to resubmit application" },
+        { status: 500 }
+      );
+    }
 
     const subject = `[${app.app_ref}] Partner Submitted Update — ${app.first_name} ${app.last_name}`;
     const text = `${app.vendor_name} submitted updated files for ${app.app_ref} to GEA Operations.`;
@@ -424,11 +437,14 @@ export async function PATCH(
     if (typeof body.docPatch.sharedWithUniversity === "boolean") {
       updateDoc.shared_with_university = body.docPatch.sharedWithUniversity;
     }
-    await admin
+    const { error: toggleDocErr } = await admin
       .from("application_documents")
       .update(updateDoc)
       .eq("id", body.documentId)
       .eq("application_id", id);
+    if (toggleDocErr) {
+      return NextResponse.json({ error: toggleDocErr.message }, { status: 500 });
+    }
     return NextResponse.json({ ok: true });
   }
 
@@ -446,7 +462,13 @@ export async function PATCH(
     if (body.patch.referenceLink !== undefined) {
       updatePayload.reference_link = body.patch.referenceLink;
     }
-    await admin.from("applications").update(updatePayload).eq("id", id);
+    const { error: stageErr } = await admin
+      .from("applications")
+      .update(updatePayload)
+      .eq("id", id);
+    if (stageErr) {
+      return NextResponse.json({ error: stageErr.message }, { status: 500 });
+    }
 
     if (body.patch.workflowStage === "University") {
       await admin.from("notifications").insert({
@@ -544,7 +566,7 @@ export async function PATCH(
         ? "Vendor"
         : app.workflow_stage;
 
-    await admin
+    const { error: decErr } = await admin
       .from("applications")
       .update({
         offer_status: body.decision,
@@ -557,6 +579,59 @@ export async function PATCH(
           body.offerLetterStorageKey ?? app.offer_letter_storage_key,
       })
       .eq("id", id);
+
+    if (decErr) {
+      return NextResponse.json({ error: decErr.message }, { status: 500 });
+    }
+
+    if (isOffer) {
+      const { data: existingOfferCom } = await admin
+        .from("commission_statements")
+        .select("id")
+        .eq("application_id", id)
+        .maybeSingle();
+
+      if (existingOfferCom) {
+        await admin
+          .from("commission_statements")
+          .update({ stage: "Offer Received" })
+          .eq("id", existingOfferCom.id);
+      } else {
+        const { data: rule } = await admin
+          .from("master_courses")
+          .select("annual_tuition, gross_commission_percent, partner_share_percent, currency")
+          .eq("university_id", app.university_id)
+          .ilike("course_name", `%${app.program_name}%`)
+          .maybeSingle();
+
+        const tuitionFee = Number(rule?.annual_tuition ?? 1450000);
+        const grossPct = Number(rule?.gross_commission_percent ?? 20);
+        const partnerSharePercent = Number(rule?.partner_share_percent ?? 75);
+        const grossCommission = Math.round((tuitionFee * grossPct) / 100);
+        const commissionAmount = Math.round(
+          (grossCommission * partnerSharePercent) / 100
+        );
+        const geaNetMargin = Math.max(0, grossCommission - commissionAmount);
+
+        await admin.from("commission_statements").insert({
+          statement_number: "",
+          application_id: id,
+          app_ref: app.app_ref,
+          student_name: `${app.first_name} ${app.last_name}`,
+          university_name: app.university_name,
+          partner_id: app.partner_id,
+          partner_code: app.partner_code,
+          vendor_name: app.vendor_name,
+          tuition_fee: tuitionFee,
+          gross_commission: grossCommission,
+          partner_share_percent: partnerSharePercent,
+          commission_amount: commissionAmount,
+          gea_net_margin: geaNetMargin,
+          currency: String(rule?.currency ?? "INR"),
+          stage: "Offer Received",
+        });
+      }
+    }
 
     await admin.from("notifications").insert({
       title: `${body.decision}: ${app.app_ref}`,
@@ -626,7 +701,7 @@ export async function PATCH(
     if (!["university", "master_admin"].includes(ctx.role)) {
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
-    await admin
+    const { error: enrolErr } = await admin
       .from("applications")
       .update({
         enrolled_at: new Date().toISOString(),
@@ -634,6 +709,9 @@ export async function PATCH(
         workflow_stage: "Commission Statement",
       })
       .eq("id", id);
+    if (enrolErr) {
+      return NextResponse.json({ error: enrolErr.message }, { status: 500 });
+    }
 
     // Auto-create commission statement using master_courses rule if none exists yet
     const { data: existingCom } = await admin

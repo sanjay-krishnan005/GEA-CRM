@@ -3,13 +3,14 @@
 import React, { useState } from "react";
 import { Building2, CheckCircle2, Mail, ShieldCheck, UserPlus } from "lucide-react";
 import { useRoleContext } from "@/features/authentication/role-context";
-import { PARTNER_UNIVERSITIES } from "@/features/crm-store/crm-seed";
+import { useCrmStore } from "@/features/crm-store/crm-store";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
 export function MasterSettingsPortal() {
   const { activeUser } = useRoleContext();
+  const { universities } = useCrmStore();
   const [autoCcCentral, setAutoCcCentral] = useState(true);
   const [requireBankBeforeSettlement, setRequireBankBeforeSettlement] =
     useState(true);
@@ -22,7 +23,7 @@ export function MasterSettingsPortal() {
     "operation" | "university" | "master_admin"
   >("operation");
   const [inviteUniversityId, setInviteUniversityId] = useState(
-    PARTNER_UNIVERSITIES[0]?.id ?? "uni-kth"
+    universities[0]?.id ?? "uni-kth"
   );
   const [inviting, setInviting] = useState(false);
 
@@ -31,7 +32,8 @@ export function MasterSettingsPortal() {
     if (!inviteName.trim() || !inviteEmail.trim()) return;
     setInviting(true);
     try {
-      const uni = PARTNER_UNIVERSITIES.find((u) => u.id === inviteUniversityId);
+      const resolvedUniId = inviteUniversityId || universities[0]?.id || "";
+      const uni = universities.find((u) => u.id === resolvedUniId);
       const res = await fetch("/api/admin/users", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -39,7 +41,7 @@ export function MasterSettingsPortal() {
           fullName: inviteName.trim(),
           email: inviteEmail.trim(),
           role: inviteRole,
-          universityId: inviteRole === "university" ? inviteUniversityId : null,
+          universityId: inviteRole === "university" ? resolvedUniId : null,
           organizationName:
             inviteRole === "university"
               ? uni?.name ?? "Partner University"
@@ -185,7 +187,7 @@ export function MasterSettingsPortal() {
                 onChange={(e) => setInviteUniversityId(e.target.value)}
                 className="h-9 w-full rounded-lg border border-[#E5E7EB] bg-white px-3 text-sm text-[#111827]"
               >
-                {PARTNER_UNIVERSITIES.map((u) => (
+                {universities.map((u) => (
                   <option key={u.id} value={u.id}>
                     {u.name}
                   </option>

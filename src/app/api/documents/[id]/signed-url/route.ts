@@ -112,6 +112,13 @@ export async function GET(
     storageKey = doc.storage_key;
   }
 
+  if (!storageKey || storageKey.startsWith("vault/")) {
+    return NextResponse.json(
+      { error: "File binary is not uploaded to cloud storage yet." },
+      { status: 404 }
+    );
+  }
+
   const { data: signed, error } = await admin.storage
     .from(bucket)
     .createSignedUrl(storageKey, 120);

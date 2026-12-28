@@ -61,6 +61,7 @@ export interface SingleEntryDocument {
   fileName: string;
   sizeLabel: string;
   previewUrl?: string;
+  driveWebUrl?: string;
   sha256Hash: string;
   storageKey: string;
   uploadedByRole: "vendor" | "master" | "operation";
@@ -330,6 +331,19 @@ export interface VendorPortalProfile {
   stateProvince: string;
   country: string;
   logoFileName?: string;
+}
+
+export interface MasterUniversity {
+  id: string;
+  name: string;
+  city: string;
+  country: string;
+  levels: string[];
+  intakes: string[];
+  tuitionRange: string;
+  admissionsEmail?: string;
+  coursesByLevel: Record<string, string[]>;
+  active: boolean;
 }
 
 export interface OperationFollowUpNote {

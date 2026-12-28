@@ -27,6 +27,7 @@ import type {
   StudentAppStatus,
 } from "@/features/crm-store/crm-types";
 import { CrmDocumentPreviewButton } from "@/components/common/crm-document-preview";
+import { paginateItems, TablePagination } from "@/components/common/table-pagination";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -78,6 +79,8 @@ export function OperationApplicationsPortal() {
   const [partnerFilter, setPartnerFilter] = useState("ALL");
   const [statusFilter, setStatusFilter] = useState("all");
   const [searchQuery, setSearchQuery] = useState("");
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
   const [reminderApp, setReminderApp] =
     useState<CrmStudentApplication | null>(null);
   const [reminderTarget, setReminderTarget] = useState<
@@ -111,6 +114,8 @@ export function OperationApplicationsPortal() {
       );
     });
   }, [submittedApps, partnerFilter, statusFilter, searchQuery]);
+
+  const { slice: pagedApps, safePage } = paginateItems(filtered, page, pageSize);
 
   function getPartnerEmail(app: CrmStudentApplication) {
     return (
@@ -305,7 +310,7 @@ export function OperationApplicationsPortal() {
               </tr>
             </thead>
             <tbody className="divide-y divide-[#F3F4F6]">
-              {filtered.length === 0 ? (
+              {pagedApps.length === 0 ? (
                 <tr>
                   <td
                     colSpan={7}
@@ -315,7 +320,7 @@ export function OperationApplicationsPortal() {
                   </td>
                 </tr>
               ) : (
-                filtered.map((app) => {
+                pagedApps.map((app) => {
                   const appMails = mailLogs.filter(
                     (m) => m.applicationId === app.id || m.appRef === app.appRef
                   );
@@ -432,6 +437,13 @@ export function OperationApplicationsPortal() {
             </tbody>
           </table>
         </div>
+        <TablePagination
+          totalItems={filtered.length}
+          page={safePage}
+          pageSize={pageSize}
+          onPageChange={setPage}
+          onPageSizeChange={setPageSize}
+        />
       </div>
 
       {/* Send Reminder Modal */}

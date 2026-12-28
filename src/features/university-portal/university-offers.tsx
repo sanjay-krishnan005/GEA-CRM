@@ -146,7 +146,19 @@ export function UniversityOffersPortal() {
                 </p>
               </div>
               <div className="p-5 bg-[#F1F5F9]">
-                {previewApp.offerLetterUrl ? (
+                {previewApp.offerLetterUrl &&
+                /\.(png|jpe?g|webp|gif)$/i.test(
+                  previewApp.offerLetterName || ""
+                ) ? (
+                  <div className="flex max-h-[65vh] justify-center overflow-auto rounded-xl border border-[#E5E7EB] bg-white p-3">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={previewApp.offerLetterUrl}
+                      alt={previewApp.offerLetterName || "Offer Letter"}
+                      className="max-h-[58vh] w-auto object-contain"
+                    />
+                  </div>
+                ) : previewApp.offerLetterUrl ? (
                   <iframe
                     title="Offer Letter Preview"
                     src={previewApp.offerLetterUrl}

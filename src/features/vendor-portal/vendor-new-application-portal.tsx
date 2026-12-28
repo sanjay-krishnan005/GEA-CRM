@@ -22,7 +22,6 @@ import {
   User,
   X,
 } from "lucide-react";
-import { PARTNER_UNIVERSITIES } from "@/features/vendor-portal/mock-vendor-data";
 import { useVendorPortal } from "@/features/vendor-portal/vendor-store";
 import { uploadCrmFile } from "@/lib/supabase/upload-file";
 import { Input } from "@/components/ui/input";
@@ -132,6 +131,7 @@ function VendorNewApplicationForm({
 }) {
   const router = useRouter();
   const {
+    universities,
     submitApplicationAsync,
     updateDraftApplicationAsync,
     deleteDraftApplicationAsync,
@@ -142,12 +142,12 @@ function VendorNewApplicationForm({
 
   const initialUniId = editingDraft
     ? (
-        PARTNER_UNIVERSITIES.find(
+        universities.find(
           (u) =>
             u.id === editingDraft.universityId ||
             u.name === editingDraft.universityName
-        ) ?? PARTNER_UNIVERSITIES[0]
-      ).id
+        ) ?? universities[0]
+      )?.id ?? editingDraft.universityId ?? ""
     : prefill.uni ?? "";
 
   // Applying Agent
@@ -274,13 +274,19 @@ function VendorNewApplicationForm({
   const [slotFiles, setSlotFiles] = useState<SlotFileMap>(() => {
     const map: SlotFileMap = {};
     for (const doc of editingDraft?.documents ?? []) {
+      const signedPreview =
+        doc.previewUrl ||
+        (doc.storageKey && !doc.storageKey.startsWith("vault/")
+          ? `/api/documents/${doc.id}/signed-url?redirect=1`
+          : undefined);
       if (doc.slotKey !== "other") {
         map[doc.slotKey] = {
           fileName: doc.fileName,
           sizeLabel: doc.sizeLabel,
-          previewUrl: doc.previewUrl,
+          previewUrl: signedPreview,
           storageKey: doc.storageKey,
           sha256Hash: doc.sha256Hash,
+          driveWebUrl: doc.driveWebUrl,
         };
       }
     }
@@ -304,9 +310,14 @@ function VendorNewApplicationForm({
         id: doc.id,
         fileName: doc.fileName,
         sizeLabel: doc.sizeLabel,
-        previewUrl: doc.previewUrl,
+        previewUrl:
+          doc.previewUrl ||
+          (doc.storageKey && !doc.storageKey.startsWith("vault/")
+            ? `/api/documents/${doc.id}/signed-url?redirect=1`
+            : undefined),
         storageKey: doc.storageKey,
         sha256Hash: doc.sha256Hash,
+        driveWebUrl: doc.driveWebUrl,
       }))
   );
 
@@ -316,7 +327,10 @@ function VendorNewApplicationForm({
   const [aiMessage, setAiMessage] = useState<string | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
 
-  const selectedUniversity = PARTNER_UNIVERSITIES.find(
+  const activeUniversities = universities.filter(
+    (u) => u.active || u.id === universityId
+  );
+  const selectedUniversity = universities.find(
     (u) => u.id === universityId
   );
   const availableLevels = selectedUniversity?.levels ?? [];
@@ -338,27 +352,58 @@ function VendorNewApplicationForm({
     if (!file) return;
     e.target.value = "";
     setUploadError(null);
+    setAiMessage(null);
     setUploadingSlots((prev) => ({ ...prev, passport: true }));
     try {
-      const uploaded = await uploadCrmFile(file, "application-docs");
+      const body = new FormData();
+      body.append("file", file);
+
+      const [uploaded, ocrRes] = await Promise.all([
+        uploadCrmFile(file, "application-docs"),
+        fetch("/api/ocr/passport", { method: "POST", body }).catch(() => null),
+      ]);
+
       if (!uploaded.ok) {
         setUploadError(uploaded.error || "Failed to upload passport copy.");
         return;
       }
-      setFirstName("Rohan");
-      setLastName("Verma");
-      setPassportNumber("P8492014");
-      setDateOfBirth("2002-08-14");
-      setGender("Male");
-      setNationality("India");
-      setPermanentAddress("14 Indiranagar, Bengaluru, Karnataka, India");
+
       setSlotFiles((prev) => ({
         ...prev,
         passport: uploaded,
       }));
-      setAiMessage(
-        `Extracted details from ${file.name} and uploaded to Passport Copy.`
-      );
+
+      if (ocrRes && ocrRes.ok) {
+        const ocrData = (await ocrRes.json()) as {
+          extracted?: boolean;
+          message?: string;
+          fields?: {
+            firstName?: string;
+            lastName?: string;
+            passportNumber?: string;
+            dateOfBirth?: string;
+            gender?: "Male" | "Female" | "Other";
+            nationality?: string;
+            permanentAddress?: string;
+          };
+        };
+        if (ocrData.extracted && ocrData.fields) {
+          const f = ocrData.fields;
+          if (f.firstName) setFirstName(f.firstName);
+          if (f.lastName) setLastName(f.lastName);
+          if (f.passportNumber) setPassportNumber(f.passportNumber);
+          if (f.dateOfBirth) setDateOfBirth(f.dateOfBirth);
+          if (f.gender) setGender(f.gender);
+          if (f.nationality) setNationality(f.nationality);
+          if (f.permanentAddress) setPermanentAddress(f.permanentAddress);
+        }
+        setAiMessage(
+          ocrData.message ||
+            `Passport uploaded from ${file.name} to Passport Copy.`
+        );
+      } else {
+        setAiMessage(`Passport uploaded from ${file.name} to Passport Copy.`);
+      }
     } finally {
       setUploadingSlots((prev) => ({ ...prev, passport: false }));
     }
@@ -584,10 +629,13 @@ function VendorNewApplicationForm({
             }
           : undefined,
       academicNotes: academicNotes.trim() || undefined,
-      universityId: selectedUniversity?.id ?? "uni-tue",
+      universityId: selectedUniversity?.id ?? universities[0]?.id ?? "uni-tue",
       universityName:
-        selectedUniversity?.name ?? "Technical University of Munich (TUM)",
-      destinationCountry: selectedUniversity?.country ?? "Germany",
+        selectedUniversity?.name ??
+        universities[0]?.name ??
+        "Technical University of Munich (TUM)",
+      destinationCountry:
+        selectedUniversity?.country ?? universities[0]?.country ?? "Germany",
       studyLevel: studyLevel || "Bachelor's Degree",
       programName: programFinal,
       targetIntake: targetIntake || "Autumn 2026",
@@ -752,8 +800,17 @@ function VendorNewApplicationForm({
               <Upload className="size-4" />
             </div>
             <p className="mt-2 text-xs font-medium text-[#0F172A]">
-              Drop student passport here, or{" "}
-              <span className="text-[#1A73E8] underline">browse document</span>
+              {uploadingSlots.passport ? (
+                <span className="inline-flex items-center gap-1.5 text-[#1A73E8]">
+                  <Loader2 className="size-3.5 animate-spin" />
+                  Uploading &amp; reading passport...
+                </span>
+              ) : (
+                <>
+                  Drop student passport here, or{" "}
+                  <span className="text-[#1A73E8] underline">browse document</span>
+                </>
+              )}
             </p>
             <p className="mt-1 text-[11px] text-[#475569]">
               Supports Multi-page PDF or Photo (JPG, PNG, WEBP) • Max 15MB
@@ -1188,7 +1245,7 @@ function VendorNewApplicationForm({
               className="h-10 w-full rounded-lg border border-[#E5E7EB] bg-[#F8FAFC] px-3 text-sm text-[#0F172A]"
             >
               <option value="">— Select University —</option>
-              {PARTNER_UNIVERSITIES.map((uni) => (
+              {activeUniversities.map((uni) => (
                 <option key={uni.id} value={uni.id}>
                   {uni.name} ({uni.country})
                 </option>
@@ -1540,14 +1597,26 @@ function VendorNewApplicationForm({
                         </span>
                       </div>
                       {fileMeta && (
-                        <button
-                          type="button"
-                          onClick={() => clearSlotFile(slot.key)}
-                          aria-label={`Remove ${labelText}`}
-                          className="shrink-0 rounded p-0.5 text-[#64748B] hover:bg-white hover:text-[#DC2626] cursor-pointer"
-                        >
-                          <X className="size-3.5" />
-                        </button>
+                        <div className="flex shrink-0 items-center gap-1.5">
+                          {fileMeta.previewUrl && (
+                            <a
+                              href={fileMeta.previewUrl}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="text-[11px] font-semibold text-[#15803D] hover:underline"
+                            >
+                              View
+                            </a>
+                          )}
+                          <button
+                            type="button"
+                            onClick={() => clearSlotFile(slot.key)}
+                            aria-label={`Remove ${labelText}`}
+                            className="rounded p-0.5 text-[#64748B] hover:bg-white hover:text-[#DC2626] cursor-pointer"
+                          >
+                            <X className="size-3.5" />
+                          </button>
+                        </div>
                       )}
                     </div>
                     <p className="text-[10px] text-[#475569]">{hintText}</p>

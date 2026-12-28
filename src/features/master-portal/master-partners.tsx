@@ -188,7 +188,7 @@ export function MasterPartnersPortal({
           organizationName: partner.name,
         }),
       });
-      const data = (await res.json()) as { mode?: string; error?: string };
+      const data = (await res.json().catch(() => ({}))) as { mode?: string; error?: string };
       if (!res.ok) {
         setNotice(data.error || `Unable to invite ${partner.email}.`);
       } else if (data.mode === "preview") {
@@ -200,6 +200,12 @@ export function MasterPartnersPortal({
           `Activation invite sent via Resend to ${partner.email} (${partner.partnerCode}).`
         );
       }
+    } catch (err) {
+      setNotice(
+        err instanceof Error
+          ? err.message
+          : `Network error while sending invite to ${partner.email}.`
+      );
     } finally {
       setInvitingPartnerId(null);
     }

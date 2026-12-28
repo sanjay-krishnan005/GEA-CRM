@@ -24,6 +24,7 @@ import type {
   WorkflowStage,
 } from "@/features/crm-store/crm-types";
 import { CrmDocumentPreviewButton } from "@/components/common/crm-document-preview";
+import { paginateItems, TablePagination } from "@/components/common/table-pagination";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -73,6 +74,8 @@ export function MasterApplicationsPortal() {
 
   const [partnerFilter, setPartnerFilter] = useState("ALL");
   const [searchQuery, setSearchQuery] = useState("");
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
   const [reminderApp, setReminderApp] =
     useState<CrmStudentApplication | null>(null);
   const [reminderTarget, setReminderTarget] = useState<
@@ -104,6 +107,12 @@ export function MasterApplicationsPortal() {
       );
     });
   }, [applications, partnerFilter, searchQuery]);
+
+  const { slice: pagedApps, safePage } = paginateItems(
+    filteredApps,
+    page,
+    pageSize
+  );
 
   function openReminderModal(app: CrmStudentApplication) {
     setReminderApp(app);
@@ -208,7 +217,7 @@ export function MasterApplicationsPortal() {
               </tr>
             </thead>
             <tbody className="divide-y divide-[#F3F4F6]">
-              {filteredApps.length === 0 ? (
+              {pagedApps.length === 0 ? (
                 <tr>
                   <td
                     colSpan={7}
@@ -218,7 +227,7 @@ export function MasterApplicationsPortal() {
                   </td>
                 </tr>
               ) : (
-                filteredApps.map((app) => {
+                pagedApps.map((app) => {
                   const appMails = mailLogs.filter(
                     (m) => m.applicationId === app.id || m.appRef === app.appRef
                   );
@@ -324,6 +333,13 @@ export function MasterApplicationsPortal() {
             </tbody>
           </table>
         </div>
+        <TablePagination
+          totalItems={filteredApps.length}
+          page={safePage}
+          pageSize={pageSize}
+          onPageChange={setPage}
+          onPageSizeChange={setPageSize}
+        />
       </div>
 
       {/* Reminder Dialog */}

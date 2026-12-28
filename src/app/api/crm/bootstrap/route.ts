@@ -16,6 +16,7 @@ import {
   mapNotificationRow,
   mapOperationNoteRow,
   mapPartnerRow,
+  mapUniversityRow,
 } from "@/lib/crm/mappers";
 import {
   createSupabaseServerClient,
@@ -67,6 +68,7 @@ export async function GET(request: Request) {
 
   const [
     countriesRes,
+    universitiesRes,
     coursesRes,
     partnersRes,
     rulesRes,
@@ -85,6 +87,7 @@ export async function GET(request: Request) {
     loginRes,
   ] = await Promise.all([
     supabase.from("master_countries").select("*").order("created_at", { ascending: true }),
+    supabase.from("universities").select("*").order("created_at", { ascending: true }),
     isUni ? Promise.resolve({ data: [] }) : supabase.from("master_courses").select("*").order("created_at", { ascending: true }),
     isUni ? Promise.resolve({ data: [] }) : supabase.from("partners").select("*").order("created_at", { ascending: true }),
     isUni ? Promise.resolve({ data: [] }) : supabase.from("partner_payout_rules").select("*").order("created_at", { ascending: true }),
@@ -204,6 +207,9 @@ export async function GET(request: Request) {
     notifications: (notifRes.data ?? []).map(mapNotificationRow),
     auditLogs: (auditRes.data ?? []).map(mapAuditLogRow),
     countries: (countriesRes.data ?? []).map(mapCountryRow),
+    universities: (universitiesRes.data ?? []).map((u) =>
+      mapUniversityRow(u, coursesRes.data ?? [])
+    ),
     masterCourses: (coursesRes.data ?? []).map(mapCourseRow),
     loginHistory: (loginRes.data ?? []).map(mapLoginHistoryRow),
   });

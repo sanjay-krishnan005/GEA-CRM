@@ -9,7 +9,7 @@ import {
   FileText,
   Globe2,
 } from "lucide-react";
-import { PARTNER_UNIVERSITIES } from "@/features/vendor-portal/mock-vendor-data";
+import { useVendorPortal } from "@/features/vendor-portal/vendor-store";
 
 const DOCUMENT_GUIDE = [
   {
@@ -31,6 +31,9 @@ const DOCUMENT_GUIDE = [
 ];
 
 export function VendorUniversitiesView() {
+  const { universities } = useVendorPortal();
+  const activeUnis = universities.filter((u) => u.active);
+
   return (
     <div className="space-y-6">
       <div>
@@ -69,10 +72,10 @@ export function VendorUniversitiesView() {
       {/* Partner Universities */}
       <section className="space-y-3">
         <h2 className="text-base font-semibold text-[#0F172A]">
-          Partner Universities ({PARTNER_UNIVERSITIES.length})
+          Partner Universities ({activeUnis.length})
         </h2>
         <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-          {PARTNER_UNIVERSITIES.map((uni) => (
+          {activeUnis.map((uni) => (
             <div
               key={uni.id}
               className="rounded-xl border border-[#E5E7EB] bg-white p-5 flex flex-col justify-between gap-4"

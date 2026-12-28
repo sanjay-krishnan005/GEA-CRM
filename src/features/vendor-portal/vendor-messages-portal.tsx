@@ -11,7 +11,6 @@ import {
   Send,
   X,
 } from "lucide-react";
-import { PARTNER_UNIVERSITIES } from "@/features/vendor-portal/mock-vendor-data";
 import { useVendorPortal } from "@/features/vendor-portal/vendor-store";
 import { Button } from "@/components/ui/button";
 import {
@@ -25,7 +24,7 @@ import { cn } from "cn";
 
 export function VendorMessagesPortal() {
   const { refreshChatThreads } = useCrmStore();
-  const { conversations, startConversation, replyToConversation } =
+  const { conversations, universities, startConversation, replyToConversation } =
     useVendorPortal();
 
   useEffect(() => {
@@ -273,7 +272,7 @@ export function VendorMessagesPortal() {
                 <option value="GEA-SK Administration">
                   GEA-SK Central Operations
                 </option>
-                {PARTNER_UNIVERSITIES.map((uni) => (
+                {universities.filter((u) => u.active).map((uni) => (
                   <option key={uni.id} value={uni.name}>
                     {uni.name} Admissions
                   </option>

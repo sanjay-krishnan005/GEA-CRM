@@ -25,6 +25,7 @@ import type {
 import { useVendorPortal } from "@/features/vendor-portal/vendor-store";
 import { uploadCrmFile } from "@/lib/supabase/upload-file";
 import { CrmDocumentPreviewButton } from "@/components/common/crm-document-preview";
+import { paginateItems, TablePagination } from "@/components/common/table-pagination";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -91,6 +92,8 @@ export function VendorApplicationsPortal() {
   const [sortBy, setSortBy] = useState("newest");
   const [appliedSearch, setAppliedSearch] = useState("");
   const [appliedStatus, setAppliedStatus] = useState("all");
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
 
   const statusCards = useMemo(() => {
     const countOf = (st: StudentAppStatus) =>
@@ -171,6 +174,12 @@ export function VendorApplicationsPortal() {
     }
     return [...list].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
   }, [applications, selectedCard, appliedStatus, appliedSearch, sortBy]);
+
+  const { slice: pagedApps, safePage } = paginateItems(
+    filteredApps,
+    page,
+    pageSize
+  );
 
   function handleApplyFilter(e: React.FormEvent) {
     e.preventDefault();
@@ -346,7 +355,7 @@ export function VendorApplicationsPortal() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#F1F5F9]">
-                {filteredApps.map((app) => (
+                {pagedApps.map((app) => (
                   <tr key={app.id} className="hover:bg-[#F8FAFC] transition-colors">
                     <td className="px-5 py-3.5 font-mono text-xs font-semibold text-[#1967D2] whitespace-nowrap">
                       {app.appRef}
@@ -433,6 +442,13 @@ export function VendorApplicationsPortal() {
             </table>
           </div>
         )}
+        <TablePagination
+          totalItems={filteredApps.length}
+          page={safePage}
+          pageSize={pageSize}
+          onPageChange={setPage}
+          onPageSizeChange={setPageSize}
+        />
       </div>
     </div>
   );
@@ -465,6 +481,10 @@ function StudentDossierSheet({
   const [fixFileUrl, setFixFileUrl] = useState<string | undefined>(undefined);
   const [fixStorageKey, setFixStorageKey] = useState<string | undefined>(undefined);
   const [fixSha256, setFixSha256] = useState<string | undefined>(undefined);
+  const [fixDriveFileId, setFixDriveFileId] = useState<string | null | undefined>(undefined);
+  const [fixDriveWebUrl, setFixDriveWebUrl] = useState<string | null | undefined>(undefined);
+  const [isUploadingFix, setIsUploadingFix] = useState(false);
+  const [fixUploadError, setFixUploadError] = useState<string | null>(null);
   const [resubmitNotice, setResubmitNotice] = useState<string | null>(null);
 
   const appMailLogs = useMemo(
@@ -496,6 +516,7 @@ function StudentDossierSheet({
   }
 
   function handlePartnerSubmitOrResubmit() {
+    if (isUploadingFix) return;
     const extraDocs = fixFileName
       ? [
           {
@@ -506,6 +527,8 @@ function StudentDossierSheet({
             previewUrl: fixFileUrl,
             storageKey: fixStorageKey,
             sha256Hash: fixSha256,
+            driveFileId: fixDriveFileId,
+            driveWebUrl: fixDriveWebUrl,
           },
         ]
       : undefined;
@@ -515,6 +538,9 @@ function StudentDossierSheet({
     setFixFileUrl(undefined);
     setFixStorageKey(undefined);
     setFixSha256(undefined);
+    setFixDriveFileId(undefined);
+    setFixDriveWebUrl(undefined);
+    setFixUploadError(null);
     setResubmitNotice(
       "Submitted to GEA-SK Operations for verification. An update email has been logged."
     );
@@ -633,20 +659,41 @@ function StudentDossierSheet({
                       <label className="flex h-8 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-dashed border-[#93C5FD] bg-[#F8FAFC] px-3 text-xs font-medium text-[#1967D2] hover:bg-[#E8F0FE]">
                         <FileUp className="size-3.5" />
                         <span className="truncate">
-                          {fixFileName || "Choose PDF or Image"}
+                          {isUploadingFix
+                            ? "Uploading..."
+                            : fixFileName || "Choose PDF or Image"}
                         </span>
                         <input
                           type="file"
+                          disabled={isUploadingFix}
                           accept=".pdf,.jpg,.jpeg,.png"
                           onChange={async (e) => {
                             const f = e.target.files?.[0];
-                            if (f) {
-                              const up = await uploadCrmFile(f, "application-docs", application.appRef);
+                            e.target.value = "";
+                            if (!f) return;
+                            setFixUploadError(null);
+                            setIsUploadingFix(true);
+                            try {
+                              const up = await uploadCrmFile(
+                                f,
+                                "application-docs",
+                                application.appRef
+                              );
+                              if (!up.ok) {
+                                setFixUploadError(
+                                  up.error || `Failed to upload ${f.name}.`
+                                );
+                                return;
+                              }
                               setFixFileName(up.fileName);
                               setFixFileSize(up.sizeLabel);
                               setFixFileUrl(up.previewUrl);
                               setFixStorageKey(up.storageKey);
                               setFixSha256(up.sha256Hash);
+                              setFixDriveFileId(up.driveFileId);
+                              setFixDriveWebUrl(up.driveWebUrl);
+                            } finally {
+                              setIsUploadingFix(false);
                             }
                           }}
                           className="sr-only"
@@ -654,6 +701,11 @@ function StudentDossierSheet({
                       </label>
                     </div>
                   </div>
+                  {fixUploadError && (
+                    <p className="text-xs font-medium text-[#DC2626]">
+                      {fixUploadError}
+                    </p>
+                  )}
 
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     {resubmitNotice ? (

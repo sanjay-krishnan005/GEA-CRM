@@ -4,12 +4,14 @@ import React, { useMemo, useState } from "react";
 import {
   CheckCircle2,
   Download,
+  Pencil,
   Plus,
   Receipt,
   Trash2,
 } from "lucide-react";
 import { useCrmStore } from "@/features/crm-store/crm-store";
 import type { MasterExpenseRecord } from "@/features/crm-store/crm-types";
+import { paginateItems, TablePagination } from "@/components/common/table-pagination";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -20,13 +22,17 @@ import { Input } from "@/components/ui/input";
 import { cn } from "cn";
 
 export function MasterExpensesPortal() {
-  const { expenses, addExpense, updateExpenseStatus, deleteExpense } =
+  const { expenses, addExpense, updateExpense, updateExpenseStatus, deleteExpense } =
     useCrmStore();
 
   const [categoryFilter, setCategoryFilter] = useState<
     "ALL" | MasterExpenseRecord["category"]
   >("ALL");
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
   const [addOpen, setAddOpen] = useState(false);
+  const [editingExpense, setEditingExpense] =
+    useState<MasterExpenseRecord | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
 
   const [date, setDate] = useState("2026-12-20");
@@ -52,23 +58,64 @@ export function MasterExpensesPortal() {
     return expenses.filter((e) => e.category === categoryFilter);
   }, [expenses, categoryFilter]);
 
+  const { slice: pagedExpenses, safePage } = paginateItems(
+    filteredExpenses,
+    page,
+    pageSize
+  );
+
+  function openAddDialog() {
+    setEditingExpense(null);
+    setDate(new Date().toISOString().slice(0, 10));
+    setParticular("");
+    setCategory("Operating Expense");
+    setAmount("");
+    setStatus("Pending");
+    setInvoiceRef("");
+    setAddOpen(true);
+  }
+
+  function openEditDialog(exp: MasterExpenseRecord) {
+    setEditingExpense(exp);
+    setDate(exp.date);
+    setParticular(exp.particular);
+    setCategory(exp.category);
+    setAmount(String(exp.amount));
+    setStatus(exp.status);
+    setInvoiceRef(exp.invoiceRef ?? "");
+    setAddOpen(true);
+  }
+
   function handleAddExpense(e: React.FormEvent) {
     e.preventDefault();
     const amt = Number(amount);
     if (!particular.trim() || !amt || amt <= 0) return;
 
-    const created = addExpense({
-      date,
-      particular: particular.trim(),
-      category,
-      amount: amt,
-      currency: "INR",
-      status,
-      invoiceRef: invoiceRef.trim() || undefined,
-    });
-    setNotice(
-      `Recorded "${created.particular}" (₹${created.amount.toLocaleString("en-IN")}) under ${created.category}.`
-    );
+    if (editingExpense) {
+      updateExpense(editingExpense.id, {
+        date,
+        particular: particular.trim(),
+        category,
+        amount: amt,
+        status,
+        invoiceRef: invoiceRef.trim() || undefined,
+      });
+      setNotice(`Updated "${particular.trim()}".`);
+    } else {
+      const created = addExpense({
+        date,
+        particular: particular.trim(),
+        category,
+        amount: amt,
+        currency: "INR",
+        status,
+        invoiceRef: invoiceRef.trim() || undefined,
+      });
+      setNotice(
+        `Recorded "${created.particular}" (₹${created.amount.toLocaleString("en-IN")}) under ${created.category}.`
+      );
+    }
+    setEditingExpense(null);
     setParticular("");
     setAmount("");
     setInvoiceRef("");
@@ -123,7 +170,7 @@ export function MasterExpensesPortal() {
           </Button>
           <Button
             type="button"
-            onClick={() => setAddOpen(true)}
+            onClick={openAddDialog}
             className="h-9 rounded-lg bg-[#6D28D9] px-4 text-xs font-semibold text-white hover:bg-[#5B21B6] cursor-pointer"
           >
             <Plus className="mr-1.5 size-4" />
@@ -211,7 +258,17 @@ export function MasterExpensesPortal() {
               </tr>
             </thead>
             <tbody className="divide-y divide-[#F3F4F6]">
-              {filteredExpenses.map((exp) => (
+              {pagedExpenses.length === 0 ? (
+                <tr>
+                  <td
+                    colSpan={6}
+                    className="px-6 py-10 text-center text-sm text-[#475569]"
+                  >
+                    No expenses or payouts match this category yet.
+                  </td>
+                </tr>
+              ) : (
+                pagedExpenses.map((exp) => (
                 <tr key={exp.id} className="hover:bg-[#F8FAFC]">
                   <td className="px-4 py-3.5 whitespace-nowrap text-xs font-medium text-[#334155]">
                     {exp.date}
@@ -265,6 +322,16 @@ export function MasterExpensesPortal() {
                       type="button"
                       size="sm"
                       variant="outline"
+                      aria-label={`Edit ${exp.particular}`}
+                      onClick={() => openEditDialog(exp)}
+                      className="h-8 rounded-lg border-[#E5E7EB] px-2.5 text-xs text-[#334155] hover:bg-[#F8FAFC] cursor-pointer"
+                    >
+                      <Pencil className="size-3.5" />
+                    </Button>
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
                       aria-label={`Delete ${exp.particular}`}
                       onClick={() => {
                         deleteExpense(exp.id);
@@ -276,18 +343,32 @@ export function MasterExpensesPortal() {
                     </Button>
                   </td>
                 </tr>
-              ))}
+                ))
+              )}
             </tbody>
           </table>
         </div>
+        <TablePagination
+          totalItems={filteredExpenses.length}
+          page={safePage}
+          pageSize={pageSize}
+          onPageChange={setPage}
+          onPageSizeChange={setPageSize}
+        />
       </div>
 
-      {/* Add Expense Dialog */}
-      <Dialog open={addOpen} onOpenChange={setAddOpen}>
+      {/* Add / Edit Expense Dialog */}
+      <Dialog
+        open={addOpen}
+        onOpenChange={(open) => {
+          setAddOpen(open);
+          if (!open) setEditingExpense(null);
+        }}
+      >
         <DialogContent className="sm:max-w-md rounded-xl border border-[#E5E7EB] bg-white p-0 overflow-hidden shadow-2xl">
           <div className="border-b border-[#E5E7EB] bg-[#F8FAFC] px-6 py-4">
             <DialogTitle className="text-base font-bold text-[#0F172A]">
-              Add Expense or Payout
+              {editingExpense ? "Edit Expense or Payout" : "Add Expense or Payout"}
             </DialogTitle>
           </div>
           <form onSubmit={handleAddExpense} className="p-6 space-y-4 text-sm">

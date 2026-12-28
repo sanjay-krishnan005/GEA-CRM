@@ -9,6 +9,7 @@ import type {
   CrmChatThread,
   CrmStudentApplication,
   MailTrackEntry,
+  MasterUniversity,
   PartnerRecord,
   StudentInvoiceRecord,
   VendorLoginEntry,
@@ -47,6 +48,8 @@ export function useVendorPortal(): {
       previewUrl?: string;
       storageKey?: string;
       sha256Hash?: string;
+      driveFileId?: string | null;
+      driveWebUrl?: string | null;
     }>
   ) => void;
   invoices: StudentInvoiceRecord[];
@@ -78,6 +81,7 @@ export function useVendorPortal(): {
     linkToGchat?: boolean;
   }) => CrmChatThread;
   replyToConversation: (threadId: string, body: string) => void;
+  universities: MasterUniversity[];
   loginHistory: VendorLoginEntry[];
 } {
   const crm = useCrmStore();
@@ -151,6 +155,7 @@ export function useVendorPortal(): {
         senderName: vendorSenderLabel,
         senderRole: "vendor",
       }),
+    universities: crm.universities,
     loginHistory: crm.loginHistory,
   };
 }

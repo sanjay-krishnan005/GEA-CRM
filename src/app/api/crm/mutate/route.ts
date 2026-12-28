@@ -5,10 +5,12 @@ import {
   mapCountryRow,
   mapCourseRow,
   mapExpenseRow,
+  mapIncomeRow,
   mapInvoiceRow,
   mapMailLogRow,
   mapOperationNoteRow,
   mapPartnerRow,
+  mapUniversityRow,
 } from "@/lib/crm/mappers";
 import { dispatchAndLogCrmEmail, resolveCrmDirectory } from "@/lib/email/crm-mailer";
 import { isPlaceholderEmail } from "@/lib/email/resend-client";
@@ -267,7 +269,20 @@ export async function POST(request: Request) {
       if (ctx.role !== "master_admin") {
         return NextResponse.json({ error: "Forbidden" }, { status: 403 });
       }
-      await admin.from("partners").delete().eq("id", String(p.partnerId));
+      const { error: delPartnerErr } = await admin
+        .from("partners")
+        .delete()
+        .eq("id", String(p.partnerId));
+      if (delPartnerErr) {
+        return NextResponse.json(
+          {
+            error: delPartnerErr.message.includes("foreign key")
+              ? "Cannot delete a partner that still has applications or invoices."
+              : delPartnerErr.message,
+          },
+          { status: 400 }
+        );
+      }
       return NextResponse.json({ ok: true });
     }
 
@@ -347,7 +362,7 @@ export async function POST(request: Request) {
       if (ctx.role !== "master_admin") {
         return NextResponse.json({ error: "Forbidden" }, { status: 403 });
       }
-      await admin
+      const { error: reconErr } = await admin
         .from("student_invoices")
         .update({
           payment_status: p.paymentStatus,
@@ -355,6 +370,44 @@ export async function POST(request: Request) {
           reconciliation_note: p.reconciliationNote ?? null,
         })
         .eq("id", String(p.invoiceId));
+      if (reconErr) {
+        return NextResponse.json({ error: reconErr.message }, { status: 500 });
+      }
+      return NextResponse.json({ ok: true });
+    }
+
+    case "delete_invoice": {
+      if (ctx.role !== "master_admin") {
+        return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+      }
+      const invoiceId = String(p.invoiceId || "");
+      const { data: existingInv } = await admin
+        .from("student_invoices")
+        .select("id, invoice_number, invoice_pdf_storage_key")
+        .eq("id", invoiceId)
+        .maybeSingle();
+
+      const { error: delInvErr } = await admin
+        .from("student_invoices")
+        .delete()
+        .eq("id", invoiceId);
+      if (delInvErr) {
+        return NextResponse.json({ error: delInvErr.message }, { status: 500 });
+      }
+      if (existingInv?.invoice_pdf_storage_key) {
+        await admin.storage
+          .from("invoices")
+          .remove([String(existingInv.invoice_pdf_storage_key)])
+          .catch(() => null);
+      }
+      await admin.from("audit_logs").insert({
+        actor_name: ctx.fullName,
+        actor_role: "Super Admin",
+        action: "Deleted invoice",
+        target_type: "Invoice",
+        target_ref: existingInv?.invoice_number || invoiceId,
+        summary: `Removed invoice ${existingInv?.invoice_number || invoiceId}.`,
+      });
       return NextResponse.json({ ok: true });
     }
 
@@ -362,13 +415,16 @@ export async function POST(request: Request) {
       if (ctx.role !== "master_admin") {
         return NextResponse.json({ error: "Forbidden" }, { status: 403 });
       }
-      await admin
+      const { error: comErr } = await admin
         .from("commission_statements")
         .update({
           stage: p.stage,
           settlement_ref: p.settlementRef ?? null,
         })
         .eq("id", String(p.commissionId));
+      if (comErr) {
+        return NextResponse.json({ error: comErr.message }, { status: 500 });
+      }
       return NextResponse.json({ ok: true });
     }
 
@@ -376,26 +432,67 @@ export async function POST(request: Request) {
       if (ctx.role !== "master_admin") {
         return NextResponse.json({ error: "Forbidden" }, { status: 403 });
       }
-      const { data: exp } = await admin.from("master_expenses").insert({
-        date: p.date,
-        particular: p.particular,
-        category: p.category,
-        amount: p.amount,
-        currency: p.currency ?? "INR",
-        status: p.status ?? "Pending",
-        invoice_ref: p.invoiceRef ?? null,
-      }).select("*").single();
-      return NextResponse.json({ ok: true, expense: exp ? mapExpenseRow(exp) : undefined });
+      const { data: exp, error: expErr } = await admin
+        .from("master_expenses")
+        .insert({
+          date: p.date,
+          particular: p.particular,
+          category: p.category,
+          amount: p.amount,
+          currency: p.currency ?? "INR",
+          status: p.status ?? "Pending",
+          invoice_ref: p.invoiceRef ?? null,
+        })
+        .select("*")
+        .single();
+      if (expErr || !exp) {
+        return NextResponse.json(
+          { error: expErr?.message || "Failed to record expense" },
+          { status: 500 }
+        );
+      }
+      return NextResponse.json({ ok: true, expense: mapExpenseRow(exp) });
+    }
+
+    case "update_expense": {
+      if (ctx.role !== "master_admin") {
+        return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+      }
+      const patch = (p.patch ?? {}) as Record<string, unknown>;
+      const upd: Record<string, unknown> = {};
+      if (patch.date !== undefined) upd.date = patch.date;
+      if (patch.particular !== undefined) upd.particular = patch.particular;
+      if (patch.category !== undefined) upd.category = patch.category;
+      if (patch.amount !== undefined) upd.amount = patch.amount;
+      if (patch.status !== undefined) upd.status = patch.status;
+      if (patch.invoiceRef !== undefined) upd.invoice_ref = patch.invoiceRef || null;
+
+      const { data: exp, error: expUpdErr } = await admin
+        .from("master_expenses")
+        .update(upd)
+        .eq("id", String(p.expenseId))
+        .select("*")
+        .single();
+      if (expUpdErr || !exp) {
+        return NextResponse.json(
+          { error: expUpdErr?.message || "Failed to update expense" },
+          { status: 500 }
+        );
+      }
+      return NextResponse.json({ ok: true, expense: mapExpenseRow(exp) });
     }
 
     case "update_expense_status": {
       if (ctx.role !== "master_admin") {
         return NextResponse.json({ error: "Forbidden" }, { status: 403 });
       }
-      await admin
+      const { error: expUpdErr } = await admin
         .from("master_expenses")
         .update({ status: p.status })
         .eq("id", String(p.expenseId));
+      if (expUpdErr) {
+        return NextResponse.json({ error: expUpdErr.message }, { status: 500 });
+      }
       return NextResponse.json({ ok: true });
     }
 
@@ -403,7 +500,66 @@ export async function POST(request: Request) {
       if (ctx.role !== "master_admin") {
         return NextResponse.json({ error: "Forbidden" }, { status: 403 });
       }
-      await admin.from("master_expenses").delete().eq("id", String(p.expenseId));
+      const { error: expDelErr } = await admin
+        .from("master_expenses")
+        .delete()
+        .eq("id", String(p.expenseId));
+      if (expDelErr) {
+        return NextResponse.json({ error: expDelErr.message }, { status: 500 });
+      }
+      return NextResponse.json({ ok: true });
+    }
+
+    case "add_income": {
+      if (ctx.role !== "master_admin") {
+        return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+      }
+      const { data: inc, error: incErr } = await admin
+        .from("master_incomes")
+        .insert({
+          date: p.date,
+          particular: p.particular,
+          stream: p.stream === "Local" ? "Local" : "Central",
+          amount: Number(p.amount ?? 0),
+          currency: p.currency ?? "INR",
+          status: p.status === "Pending" ? "Pending" : "Received",
+        })
+        .select("*")
+        .single();
+      if (incErr || !inc) {
+        return NextResponse.json(
+          { error: incErr?.message || "Failed to record income" },
+          { status: 500 }
+        );
+      }
+      return NextResponse.json({ ok: true, income: mapIncomeRow(inc) });
+    }
+
+    case "update_income_status": {
+      if (ctx.role !== "master_admin") {
+        return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+      }
+      const { error: incUpdErr } = await admin
+        .from("master_incomes")
+        .update({ status: p.status === "Pending" ? "Pending" : "Received" })
+        .eq("id", String(p.incomeId));
+      if (incUpdErr) {
+        return NextResponse.json({ error: incUpdErr.message }, { status: 500 });
+      }
+      return NextResponse.json({ ok: true });
+    }
+
+    case "delete_income": {
+      if (ctx.role !== "master_admin") {
+        return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+      }
+      const { error: incDelErr } = await admin
+        .from("master_incomes")
+        .delete()
+        .eq("id", String(p.incomeId));
+      if (incDelErr) {
+        return NextResponse.json({ error: incDelErr.message }, { status: 500 });
+      }
       return NextResponse.json({ ok: true });
     }
 
@@ -552,27 +708,40 @@ export async function POST(request: Request) {
       if (!["master_admin", "operation"].includes(ctx.role)) {
         return NextResponse.json({ error: "Forbidden" }, { status: 403 });
       }
-      const { data: noteRow } = await admin.from("operation_notes").insert({
-        application_id: p.applicationId,
-        app_ref: p.appRef,
-        student_name: p.studentName,
-        target_role: p.targetRole,
-        note: p.note,
-        follow_up_date: p.followUpDate,
-        status: "Open",
-        created_by: ctx.fullName,
-      }).select("*").single();
-      return NextResponse.json({ ok: true, note: noteRow ? mapOperationNoteRow(noteRow) : undefined });
+      const { data: noteRow, error: noteErr } = await admin
+        .from("operation_notes")
+        .insert({
+          application_id: p.applicationId,
+          app_ref: p.appRef,
+          student_name: p.studentName,
+          target_role: p.targetRole,
+          note: p.note,
+          follow_up_date: p.followUpDate,
+          status: "Open",
+          created_by: ctx.fullName,
+        })
+        .select("*")
+        .single();
+      if (noteErr || !noteRow) {
+        return NextResponse.json(
+          { error: noteErr?.message || "Failed to save note" },
+          { status: 500 }
+        );
+      }
+      return NextResponse.json({ ok: true, note: mapOperationNoteRow(noteRow) });
     }
 
     case "toggle_note": {
       if (!["master_admin", "operation"].includes(ctx.role)) {
         return NextResponse.json({ error: "Forbidden" }, { status: 403 });
       }
-      await admin
+      const { error: toggleNoteErr } = await admin
         .from("operation_notes")
         .update({ status: p.nextStatus })
         .eq("id", String(p.noteId));
+      if (toggleNoteErr) {
+        return NextResponse.json({ error: toggleNoteErr.message }, { status: 500 });
+      }
       return NextResponse.json({ ok: true });
     }
 
@@ -580,49 +749,148 @@ export async function POST(request: Request) {
       if (!["master_admin", "operation"].includes(ctx.role)) {
         return NextResponse.json({ error: "Forbidden" }, { status: 403 });
       }
-      await admin.from("operation_notes").delete().eq("id", String(p.noteId));
+      const { error: delNoteErr } = await admin
+        .from("operation_notes")
+        .delete()
+        .eq("id", String(p.noteId));
+      if (delNoteErr) {
+        return NextResponse.json({ error: delNoteErr.message }, { status: 500 });
+      }
       return NextResponse.json({ ok: true });
     }
 
     case "add_country":
     case "toggle_country":
     case "delete_country":
+    case "add_university":
+    case "toggle_university":
+    case "delete_university":
     case "add_course":
     case "delete_course": {
       if (ctx.role !== "master_admin") {
         return NextResponse.json({ error: "Forbidden" }, { status: 403 });
       }
       if (body.type === "add_country") {
-        const { data: country } = await admin.from("master_countries").insert({
-          name: p.name,
-          iso_code: p.isoCode,
-          currency: p.currency,
-          active: p.active ?? true,
-        }).select("*").single();
-        return NextResponse.json({ ok: true, country: country ? mapCountryRow(country) : undefined });
+        const { data: country, error: ctryErr } = await admin
+          .from("master_countries")
+          .insert({
+            name: p.name,
+            iso_code: p.isoCode,
+            currency: p.currency,
+            active: p.active ?? true,
+          })
+          .select("*")
+          .single();
+        if (ctryErr || !country) {
+          return NextResponse.json(
+            { error: ctryErr?.message || "Failed to add country" },
+            { status: 500 }
+          );
+        }
+        return NextResponse.json({ ok: true, country: mapCountryRow(country) });
       } else if (body.type === "toggle_country") {
-        await admin
+        const { error: toggleCtryErr } = await admin
           .from("master_countries")
           .update({ active: p.active })
           .eq("id", String(p.countryId));
+        if (toggleCtryErr) {
+          return NextResponse.json({ error: toggleCtryErr.message }, { status: 500 });
+        }
       } else if (body.type === "delete_country") {
-        await admin.from("master_countries").delete().eq("id", String(p.countryId));
+        const { error: delCtryErr } = await admin
+          .from("master_countries")
+          .delete()
+          .eq("id", String(p.countryId));
+        if (delCtryErr) {
+          return NextResponse.json({ error: delCtryErr.message }, { status: 500 });
+        }
+      } else if (body.type === "add_university") {
+        const rawName = String(p.name ?? "").trim();
+        if (!rawName) {
+          return NextResponse.json({ error: "University name is required" }, { status: 400 });
+        }
+        const slug = rawName
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, "-")
+          .replace(/^-|-$/g, "")
+          .slice(0, 18);
+        const uniId =
+          typeof p.id === "string" && p.id.trim()
+            ? p.id.trim()
+            : `uni-${slug || "inst"}-${String(Date.now()).slice(-4)}`;
+        const { data: uni, error: uniErr } = await admin
+          .from("universities")
+          .insert({
+            id: uniId,
+            name: rawName,
+            city: String(p.city ?? "").trim() || "Main Campus",
+            country: String(p.country ?? "").trim() || "Global",
+            levels: Array.isArray(p.levels) ? p.levels : ["Bachelor's Degree", "Master's Degree"],
+            intakes: Array.isArray(p.intakes) ? p.intakes : ["Autumn 2026"],
+            tuition_range: String(p.tuitionRange ?? "").trim() || "As per offer",
+            admissions_email: p.admissionsEmail ? String(p.admissionsEmail).trim() : null,
+            active: p.active ?? true,
+          })
+          .select("*")
+          .single();
+        if (uniErr || !uni) {
+          return NextResponse.json({ error: uniErr?.message || "Failed to add university" }, { status: 500 });
+        }
+        return NextResponse.json({ ok: true, university: mapUniversityRow(uni, []) });
+      } else if (body.type === "toggle_university") {
+        const { error: toggleUniErr } = await admin
+          .from("universities")
+          .update({ active: Boolean(p.active) })
+          .eq("id", String(p.universityId));
+        if (toggleUniErr) {
+          return NextResponse.json({ error: toggleUniErr.message }, { status: 500 });
+        }
+      } else if (body.type === "delete_university") {
+        const { error: delUniErr } = await admin
+          .from("universities")
+          .delete()
+          .eq("id", String(p.universityId));
+        if (delUniErr) {
+          return NextResponse.json(
+            {
+              error:
+                "University is already referenced by existing applications or course rules. Pause it instead.",
+            },
+            { status: 400 }
+          );
+        }
       } else if (body.type === "add_course") {
-        const { data: course } = await admin.from("master_courses").insert({
-          university_id: p.universityId,
-          university_name: p.universityName,
-          country: p.country,
-          study_level: p.studyLevel,
-          course_name: p.courseName,
-          annual_tuition: p.annualTuition,
-          currency: p.currency ?? "INR",
-          gross_commission_percent: p.grossCommissionPercent,
-          partner_share_percent: p.partnerSharePercent,
-          active: true,
-        }).select("*").single();
-        return NextResponse.json({ ok: true, course: course ? mapCourseRow(course) : undefined });
+        const { data: course, error: courseErr } = await admin
+          .from("master_courses")
+          .insert({
+            university_id: p.universityId,
+            university_name: p.universityName,
+            country: p.country,
+            study_level: p.studyLevel,
+            course_name: p.courseName,
+            annual_tuition: p.annualTuition,
+            currency: p.currency ?? "INR",
+            gross_commission_percent: p.grossCommissionPercent,
+            partner_share_percent: p.partnerSharePercent,
+            active: true,
+          })
+          .select("*")
+          .single();
+        if (courseErr || !course) {
+          return NextResponse.json(
+            { error: courseErr?.message || "Failed to add course rule" },
+            { status: 500 }
+          );
+        }
+        return NextResponse.json({ ok: true, course: mapCourseRow(course) });
       } else if (body.type === "delete_course") {
-        await admin.from("master_courses").delete().eq("id", String(p.courseId));
+        const { error: delCourseErr } = await admin
+          .from("master_courses")
+          .delete()
+          .eq("id", String(p.courseId));
+        if (delCourseErr) {
+          return NextResponse.json({ error: delCourseErr.message }, { status: 500 });
+        }
       }
       return NextResponse.json({ ok: true });
     }

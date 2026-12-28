@@ -10,6 +10,7 @@ import {
 import type { StudentInvoiceRecord } from "@/features/crm-store/crm-types";
 import { useVendorPortal } from "@/features/vendor-portal/vendor-store";
 import { uploadCrmFile } from "@/lib/supabase/upload-file";
+import { paginateItems, TablePagination } from "@/components/common/table-pagination";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -45,8 +46,17 @@ export function VendorPaymentsPortal() {
   );
   const [invoicePdfStorageKey, setInvoicePdfStorageKey] = useState<string | undefined>(undefined);
   const [subVendorName, setSubVendorName] = useState("");
+  const [isUploadingPdf, setIsUploadingPdf] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
+
+  const { slice: pagedInvoices, safePage } = paginateItems(
+    invoices,
+    page,
+    pageSize
+  );
 
   const totalAmount = invoices.reduce((sum, i) => sum + i.amountInvoiced, 0);
   const reconciledCount = invoices.filter(
@@ -55,12 +65,22 @@ export function VendorPaymentsPortal() {
 
   async function handlePdfSelect(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
+    e.target.value = "";
     if (!file) return;
-    const up = await uploadCrmFile(file, "invoices", applicationId || undefined);
-    setInvoicePdfName(up.fileName);
-    setInvoicePdfUrl(up.previewUrl);
-    setInvoicePdfStorageKey(up.storageKey);
     setFormError(null);
+    setIsUploadingPdf(true);
+    try {
+      const up = await uploadCrmFile(file, "invoices", applicationId || undefined);
+      if (!up.ok) {
+        setFormError(up.error || `Could not upload ${file.name}.`);
+        return;
+      }
+      setInvoicePdfName(up.fileName);
+      setInvoicePdfUrl(up.previewUrl);
+      setInvoicePdfStorageKey(up.storageKey);
+    } finally {
+      setIsUploadingPdf(false);
+    }
   }
 
   function handleAddInvoice(e: React.FormEvent) {
@@ -196,7 +216,7 @@ export function VendorPaymentsPortal() {
               </tr>
             </thead>
             <tbody className="divide-y divide-[#F3F4F6]">
-              {invoices.length === 0 ? (
+              {pagedInvoices.length === 0 ? (
                 <tr>
                   <td
                     colSpan={6}
@@ -206,7 +226,7 @@ export function VendorPaymentsPortal() {
                   </td>
                 </tr>
               ) : (
-                invoices.map((inv) => (
+                pagedInvoices.map((inv) => (
                   <tr
                     key={inv.id}
                     className="hover:bg-[#F8FAFC] transition-colors"
@@ -271,6 +291,13 @@ export function VendorPaymentsPortal() {
             </tbody>
           </table>
         </div>
+        <TablePagination
+          totalItems={invoices.length}
+          page={safePage}
+          pageSize={pageSize}
+          onPageChange={setPage}
+          onPageSizeChange={setPageSize}
+        />
       </div>
 
       {/* Add Invoice Modal (with Sub-Vendor optional field at the bottom) */}
@@ -360,10 +387,13 @@ export function VendorPaymentsPortal() {
               <label className="flex flex-col items-center justify-center rounded-xl border-2 border-dashed border-[#93C5FD] bg-[#E8F0FE]/50 px-4 py-4 text-center cursor-pointer hover:bg-[#E8F0FE] transition-colors">
                 <FileUp className="size-5 text-[#1A73E8]" />
                 <p className="mt-1 text-xs font-semibold text-[#1967D2]">
-                  {invoicePdfName || "Click to upload Invoice PDF"}
+                  {isUploadingPdf
+                    ? "Uploading Invoice PDF..."
+                    : invoicePdfName || "Click to upload Invoice PDF"}
                 </p>
                 <input
                   type="file"
+                  disabled={isUploadingPdf}
                   accept=".pdf,.jpg,.jpeg,.png"
                   onChange={handlePdfSelect}
                   className="sr-only"
@@ -394,9 +424,10 @@ export function VendorPaymentsPortal() {
               </Button>
               <Button
                 type="submit"
-                className="h-9 rounded-lg bg-[#1A73E8] px-4 text-sm font-semibold text-white hover:bg-[#1557B0] cursor-pointer"
+                disabled={isUploadingPdf}
+                className="h-9 rounded-lg bg-[#1A73E8] px-4 text-sm font-semibold text-white hover:bg-[#1557B0] disabled:opacity-60 cursor-pointer"
               >
-                Upload &amp; Save
+                {isUploadingPdf ? "Uploading..." : "Upload & Save"}
               </Button>
             </div>
           </form>
