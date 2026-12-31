@@ -325,7 +325,7 @@ export function WorkspaceShell({
     markAllNotificationsRead,
   } = useCrmStore();
   const isInitialLiveLoad =
-    isSupabaseConfigured() && (isAuthLoading || isStoreLoading);
+    isSupabaseConfigured() && (isAuthLoading || (isLiveAuth && isStoreLoading));
 
   const [mobileOpen, setMobileOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");

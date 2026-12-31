@@ -1,6 +1,7 @@
 "use client";
 
 import React, { createContext, useCallback, useContext, useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 import { useRoleContext } from "@/features/authentication/role-context";
 import { createSupabaseBrowserClient, isSupabaseConfigured } from "@/lib/supabase/client";
 import {
@@ -321,6 +322,7 @@ export function CrmStoreProvider({ children }: { children: React.ReactNode }) {
     activeUser,
     refreshAuth,
   } = useRoleContext();
+  const pathname = usePathname() || "";
   const liveMode = isSupabaseConfigured();
   const [isStoreLoading, setIsStoreLoading] = useState<boolean>(liveMode);
   const [syncError, setSyncError] = useState<string | null>(null);
@@ -484,56 +486,30 @@ export function CrmStoreProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     if (isSupabaseConfigured()) {
-      const path =
-        typeof window !== "undefined" ? window.location.pathname : "";
       const isPublicAuthPage =
-        path.startsWith("/login") ||
-        path.startsWith("/forgot-password") ||
-        path.startsWith("/set-password");
+        pathname.startsWith("/login") ||
+        pathname.startsWith("/forgot-password") ||
+        pathname.startsWith("/set-password");
 
-      if (!isLiveAuth && !isAuthLoading && hasBootstrappedRef.current) {
-        hasBootstrappedRef.current = false;
-        setApplications([]);
-        setPartners([]);
-        setNotifications([]);
-        return;
+      if (!isLiveAuth && !isAuthLoading) {
+        const resetTimer = window.setTimeout(() => {
+          if (hasBootstrappedRef.current) {
+            hasBootstrappedRef.current = false;
+            setApplications([]);
+            setPartners([]);
+            setNotifications([]);
+          }
+          setIsStoreLoading(false);
+        }, 0);
+        return () => window.clearTimeout(resetTimer);
       }
 
-      if (!isPublicAuthPage && (isLiveAuth || !hasBootstrappedRef.current)) {
+      if (isLiveAuth && !isPublicAuthPage && !hasBootstrappedRef.current) {
         const timer = window.setTimeout(() => {
+          setIsStoreLoading(true);
           void refreshBootstrap();
         }, 0);
-        const client = isLiveAuth ? createSupabaseBrowserClient() : null;
-        if (!client) {
-          return () => window.clearTimeout(timer);
-        }
-        const channel = client
-          .channel("crm-realtime")
-          .on(
-            "postgres_changes",
-            { event: "*", schema: "public", table: "applications" },
-            () => void refreshBootstrap()
-          )
-          .on(
-            "postgres_changes",
-            { event: "*", schema: "public", table: "notifications" },
-            () => void refreshBootstrap()
-          )
-          .on(
-            "postgres_changes",
-            { event: "*", schema: "public", table: "chat_threads" },
-            () => void refreshChatThreads()
-          )
-          .on(
-            "postgres_changes",
-            { event: "*", schema: "public", table: "chat_messages" },
-            () => void refreshChatThreads()
-          )
-          .subscribe();
-        return () => {
-          window.clearTimeout(timer);
-          void client.removeChannel(channel);
-        };
+        return () => window.clearTimeout(timer);
       }
       return;
     }
@@ -620,7 +596,39 @@ export function CrmStoreProvider({ children }: { children: React.ReactNode }) {
       }
     }, 0);
     return () => window.clearTimeout(id);
-  }, [isLiveAuth, isAuthLoading, refreshBootstrap, refreshChatThreads]);
+  }, [pathname, isLiveAuth, isAuthLoading, refreshBootstrap]);
+
+  useEffect(() => {
+    if (!isSupabaseConfigured() || !isLiveAuth) return;
+    const client = createSupabaseBrowserClient();
+    if (!client) return;
+    const channel = client
+      .channel("crm-realtime")
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "applications" },
+        () => void refreshBootstrap()
+      )
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "notifications" },
+        () => void refreshBootstrap()
+      )
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "chat_threads" },
+        () => void refreshChatThreads()
+      )
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "chat_messages" },
+        () => void refreshChatThreads()
+      )
+      .subscribe();
+    return () => {
+      void client.removeChannel(channel);
+    };
+  }, [isLiveAuth, refreshBootstrap, refreshChatThreads]);
 
   function persist(patch: PersistedCrmState) {
     if (isSupabaseConfigured()) return;
