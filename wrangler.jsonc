@@ -13,5 +13,10 @@
       "binding": "WORKER_SELF_REFERENCE",
       "service": "gea-sk-crm"
     }
-  ]
+  ],
+  "vars": {
+    "NEXT_PUBLIC_APP_URL": "https://gea-sk-crm.cgsrihan.workers.dev",
+    "NEXT_PUBLIC_APP_NAME": "GEA-SK CRM",
+    "NEXT_PUBLIC_ENABLE_DEMO_MODE": "false"
+  }
 }
